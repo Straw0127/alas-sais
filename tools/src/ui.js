@@ -1113,7 +1113,7 @@
     $('clock-t').textContent = c.h + ':' + mm + ' AM';
     var where = isC1() ? T('pos')[g.p.travel ? g.p.travel.to : g.p.pos] : T('rooms')[g.p.travel ? g.p.travel.to : g.p.room];
     $('clock-n').textContent = (g.chapter ? T('ch_n', g.chapter) + ' · ' : '') + T('night_n', g.night).toUpperCase() + ' · ' + String(where).toUpperCase();
-    $('runBtn').style.display = isC1() ? 'none' : '';
+    $('runBtn').style.display = isC1() || game.chapter === 2 ? 'none' : '';   // Chapters 1-2: no walk/run, you just go
     // the phone's battery: five bars (its flashlight is the phone's own)
     var bars = Math.max(0, Math.min(5, Math.ceil(g.p.battery / 20 - 1e-6))), bi = $('batt-img');
     if (bi.getAttribute('data-n') !== String(bars)) { bi.src = 'assets/ui/bat_' + bars + '.webp'; bi.setAttribute('data-n', bars); bi.alt = bars + ' / 5'; }
@@ -1849,7 +1849,7 @@
     }, 1650 + DL));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
-    var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
+    var sk = curCh === 2 && { kal: 1, malik: 1, silip: 1, bangungot: 1 }[who] ? who + '_c2' : cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
     var oh = $('over-hint'); oh.innerHTML = '';
     if (tips && tips.length) {
       var ht = document.createElement('b'); ht.className = 'surv-t'; ht.textContent = T('surv_t'); oh.appendChild(ht);
@@ -2101,7 +2101,7 @@
         return;
       }
       if (keyRoom[e.key]) go(keyRoom[e.key]);
-      if (k === 'r') act('run'); if (k === 'h') act('hide'); if (k === 'e') primary();
+      if (k === 'r' && game && game.chapter === 3) act('run'); if (k === 'h') act('hide'); if (k === 'e') primary();
       if (k === 't') act('tv'); if (k === 'l') act('lights'); if (k === 'q') act('salt'); if (k === 'b') act('breaker');
       if (k === 'f') { heldKeys.f = true; doHold('light', true); }
       if (k === ' ') { e.preventDefault(); var hn = holdName(); if (hn) doHold(hn, true); heldKeys.space = hn; }

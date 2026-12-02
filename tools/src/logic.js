@@ -188,7 +188,7 @@ var AS = (function () {
       if (p.travel) return false;
       p.lastActT = g.time;
       var room = p.room;
-      if (a === 'run') { p.run = !p.run; return true; }
+      if (a === 'run') { if (CH2) return false; p.run = !p.run; return true; }   // Chapter 2: no running
       if (a === 'door' && room === 'bedroom' && !p.hidden) {
         H.door = !H.door; p.holdDoor = false;
         emit(H.door ? 'door_close' : 'door_open');
