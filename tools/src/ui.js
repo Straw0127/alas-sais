@@ -993,7 +993,11 @@
       if (li.getAttribute('data-k') !== lk) { li.src = IMGDIR(lk) + lk + '.jpg'; li.setAttribute('data-k', lk); li._ok = false; css(li, 'opacity', '0'); (li.decode ? li.decode() : Promise.resolve()).then(function () { if (li.getAttribute('data-k') === lk) li._ok = true; }, function () { li._ok = true; }); }
       var lkK = kOf(lk), bxo = beam[0] + pan.x * (lkK - 1) * 1280;
       var m = 'radial-gradient(circle at ' + bxo + 'px ' + beam[1] + 'px, #000 0, #000 120px, rgba(0,0,0,.6) 190px, transparent 280px)';
-      if (li._m !== m) { li._m = m; li.style.webkitMaskImage = li.style.maskImage = m; } css(li, 'opacity', li._ok === false ? '0' : '1');
+      if (li._m !== m) { li._m = m; li.style.webkitMaskImage = li.style.maskImage = m; }
+      // Chapter 1: from the middle of the room the torch does not reach through the doorway; the door stays dark
+      var dOp = 1;
+      if (isC1() && game.p.pos === 'center') { var fr = bxo / (lkK * 1280), ed = Math.min(fr - 0.335, 0.475 - fr); if (ed > -0.04) dOp = ed > 0 ? 0.08 : 1 - (1 - 0.08) * (1 + ed / 0.04); }
+      css(li, 'opacity', li._ok === false ? '0' : dOp.toFixed(2));
     } else css(li, 'opacity', '0');
     if (pz && (!game || game.over || game.p.room !== 'kitchen' || game.p.travel || game.house.power)) puzzleClose();
     if (isC1()) c1Overlays(); else if (game.chapter === 3) c3Overlays(); else if (ovlSig || ovlWant) { ovlSig = ovlWant = ''; $('ovl').innerHTML = ''; }
