@@ -26,15 +26,16 @@
     'hide_cabinet', 'hide_sofa', 'turn_whoosh', 'run_pant', 'nervous_breath', 'floor_creak', 'steps_run_cement', 'flashlight_on', 'salt_throw', 'tv_click_off',
     'ringtone', 'phone_pickup', 'phone_hangup', 'line_static',
     'wing_flap', 'wing_flap_far', 'wind_gust', 'beetles', 'beetle_scatter', 'aparador_creak', 'kumot_breath', 'theme_menu',
-    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out', 'js_impact', 'js_static'];
+    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out', 'js_impact', 'js_static', 'mbox_tune', 'mbox_wind'];
   IMG.push('c1_door_k3', 'c1_win_shadow2', 'c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18', 'c1_hub', 'c1_hub_open', 'c1_hub_kumot', 'c1_hub_lit', 'c1_door_ajar', 'c1_peek_0', 'c1_peek_2', 'c1_peek_3', 'c1_door_closed', 'c1_win_closed', 'c1_win_shadow', 'c1_win_open',
     'c1_win_s1', 'c1_win_s2', 'c1_win_s3', 'hero_barang', 'c1_under', 'c1_under_kumot', 'c1_under_kin', 'c1_under_klift');
   for (var _i = 0; _i < 5; _i++) IMG.push('c1_cab_' + _i, 'c1_cab_' + _i + '_lit');
   IMG.push('c1p_hub_c', 'c1p_hub_o', 'c1p_hub_c0', 'c1p_hub_o0', 'c1p_hub_lit');   // the dead-bulb room: candle lit / out
   var VOICE = [];
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
-  if (typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
-  if (typeof PROLOGUE !== 'undefined') Object.keys(PROLOGUE).forEach(function (n) { PROLOGUE[n].forEach(function (_, i) { VOICE.push('pro_' + n + '_' + pad2(i)); }); });
+  var NO_VOICE = true;   // no voice-over anywhere: calls are text on the screen (ring, pick-up, line hiss, hang-up stay)
+  if (!NO_VOICE && typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
+  if (!NO_VOICE && typeof PROLOGUE !== 'undefined') Object.keys(PROLOGUE).forEach(function (n) { PROLOGUE[n].forEach(function (_, i) { VOICE.push('pro_' + n + '_' + pad2(i)); }); });
   var WHO_IMG = { kumot: 'js_kumot_7', malik: 'js_malikmata_7', kal: 'js_kalansing_7', silip: 'js_silip_7', barang: 'js_barang_7', bangungot: 'js_bangungot_7' };
   var WHO_SFX = { kumot: 'jumpscare_kumot', malik: 'jumpscare_malikmata', kal: 'jumpscare_kalansing', silip: 'jumpscare_silip', barang: 'jumpscare_barang', bangungot: 'jumpscare_kumot' };
   // the phone is a Blender-rendered handset with its call screen drawn in Python (render/phone_ui.py): pick the picture
@@ -189,7 +190,7 @@
 
   // ------------------------------------------------------------ screens
   var game = null, raf = 0, lastT = 0, paused = false, nightIdx = 0, nightStart = 0, msgQ = [], msgT = 0, capT = 0, deathTimer = 0, introShown = false;
-  function show(id) { ['scr-load', 'scr-menu', 'scr-settings', 'scr-nights', 'scr-custom', 'scr-credits', 'scr-phone', 'scr-intro', 'scr-pause', 'scr-win', 'scr-over', 'scr-end', 'scr-exit', 'scr-warn'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
+  function show(id) { ['scr-load', 'scr-menu', 'scr-settings', 'scr-nights', 'scr-custom', 'scr-credits', 'scr-phone', 'scr-story', 'scr-intro', 'scr-pause', 'scr-win', 'scr-over', 'scr-end', 'scr-exit', 'scr-warn'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
   var settingsFrom = 'scr-menu';
 
   function renderTexts() {
@@ -294,7 +295,7 @@
     preloadScares();
     customRun = null;
     curCh = ch || curCh || 1;
-    if (curCh === 1 && idx === 0 && !save.pro.c1 && !window.__AS_NOCALL) { return prologue('c1', function () { save.pro.c1 = true; store(); startNight(0, 1); }); }
+    if (curCh === 1 && idx === 0 && !save.pro.c1 && !window.__AS_NOCALL) { return story('c1', function () { prologue('c1', function () { save.pro.c1 = true; store(); startNight(0, 1); }); }); }
     stopMenu();
     save.cur = { ch: curCh, n: idx + 1 }; save.played = true; store();   // Continue always points at the night you last played
     nightIdx = idx; if (call) endCall(true); stopAll();
@@ -303,6 +304,7 @@
     var n = idx + 1;
     $('intro-n').textContent = T('night_n', n);
     $('intro-name').textContent = curCh <= 3 ? T('ch_n', curCh) + ' · ' + T('c' + curCh + '_night_names')[idx] : T('night_names')[idx];
+    var sl = curCh <= 3 && T('c' + curCh + '_story'); $('intro-story').textContent = sl && sl[idx] ? sl[idx] : '';   // a line of the story, each night
     var rules = $('intro-rules'); rules.innerHTML = '';
     var list = curCh === 1 ? C1_RULES[n] : curCh === 2 ? C2_RULES[n] : curCh === 3 ? C3_RULES[n] : (idx === 4 ? [] : (STR.en.intro_rules[n] || []));
     // remind earlier threats briefly on later nights
@@ -315,9 +317,9 @@
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
-      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? 'c1p_hub_c' : 'menu_bed') + '.jpg';   // Chapter 1: the candle by the door fim.alt = '';
-      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? 'candle_rule_t' : 'fan_rule_t');
-      var fp = document.createElement('div'); fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
+      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? (idx === 4 ? 'c1p_hub_c0' : 'c1p_hub_c') : 'menu_bed') + '.jpg'; fim.alt = '';   // Chapter 1: the candle by the door fim.alt = '';
+      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? (idx === 4 ? 'mbox_rule_t' : 'candle_rule_t') : 'fan_rule_t');
+      var fp = document.createElement('div'); fp.textContent = curCh === 1 && idx === 4 ? T('mbox_rule') : T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
     rules.classList.toggle('many', rules.children.length >= 3);
@@ -1027,6 +1029,9 @@
   // ------------------------------------------------------------ HUD
   function renderHUD() {
     var g = game, c = g.clock();
+    var mbx = $('mbox'), mbOn = isC1() && g.musicbox && g.p.pos === 'center' && !g.p.travel;   // night 5: hold the music box to wind it
+    css(mbx, 'display', mbOn ? '' : 'none');
+    if (mbOn) { css($('mbox-f'), 'width', Math.round(g.house.mbox || 0) + '%'); mbx.classList.toggle('low', (g.house.mbox || 0) < 25); var ml = T(g.p.winding ? 'mbox_winding' : 'mbox_hold'); if ($('mbox-l').textContent !== ml) $('mbox-l').textContent = ml; }
     var mm = c.m < 10 ? '0' + c.m : '' + c.m;
     $('clock-t').textContent = c.h + ':' + mm + ' AM';
     var where = isC1() ? T('pos')[g.p.travel ? g.p.travel.to : g.p.pos] : T('rooms')[g.p.travel ? g.p.travel.to : g.p.room];
@@ -1309,7 +1314,7 @@
         S.push({ id: 'door', x: d1[0], y: d1[1], w: d1[2], h: d1[3], label: T('s_door'), tap: function () { c1Go('door'); } });
         S.push({ id: 'cabinet', x: c1_[0], y: c1_[1], w: c1_[2], h: c1_[3], label: T('s_cabinet'), tap: function () { c1Go('cabinet'); } });
         S.push({ id: 'curtain', x: w1[0], y: w1[1], w: w1[2], h: w1[3], label: T('s_window'), tap: function () { c1Go('window'); } });
-        if (!game.house.candle) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
+        if (!game.house.candle && !game.musicbox) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
         break;
       case 'door':     // anywhere: double-tap = flashlight down the hall (again = off), hold = shut the door and keep it shut
         S.push({ id: 'door', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_door_use'), hold: 'door', dbl: function () { act('peek'); } });
@@ -1406,6 +1411,13 @@
     // beetles inside the aparador, louder the further the door has opened
     if (g.b.on && !amb.beetles) amb.beetles = play('beetles', { bus: 'amb', loop: true, vol: 0 });
     if (amb.beetles) setLoopVol(amb.beetles, [0, 0.04, 0.08, 0.14, 0.24][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.5));
+    if (g.musicbox) {   // night 5: Lola's music box
+      var mb = g.house.mbox || 0;
+      if (mb > 0 && !amb.mbox) amb.mbox = play('mbox_tune', { bus: 'amb', loop: true, vol: 0 });
+      if (mb <= 0 && amb.mbox) { stop(amb.mbox, 0.4); amb.mbox = null; }
+      if (amb.mbox) { setLoopVol(amb.mbox, (pos === 'center' ? 0.42 : 0.2) * Math.min(1, 0.35 + mb / 60)); try { amb.mbox.src.playbackRate.value = 0.78 + 0.22 * Math.min(1, mb / 40); } catch (e) {} }
+      if (p.winding && !amb.wind) amb.wind = play('mbox_wind', { loop: true, vol: 0.5 }); if (!p.winding && amb.wind) { stop(amb.wind, 0.05); amb.wind = null; }
+    }
     // her breathing: you hear her coming. Faint down the hall, plain from anywhere in the room once she is at the door
     // (no need to shine the light then), loudest with your ear at the gap, and right over you once she is inside.
     if (g.k.on && !amb.kbreath) amb.kbreath = play('kumot_breath', { bus: 'sfx', loop: true, vol: 0 });
@@ -1797,6 +1809,27 @@
 
   // ------------------------------------------------------------ prologue: Tita Cora's call before the chapter starts (outside the game)
   var pp = null;
+  // the opening story: a few cards over the house, tap to go on (or skip); then Tita Cora's call
+  function story(key, done) {
+    var cards = T('story_' + key); if (!cards || !cards.length) { done(); return; }
+    stopMenu(); stopAll();
+    initAudio().then(function () {
+      var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false;
+      var el = $('scr-story'), bg = $('st-bg'), tx = $('st-t');
+      $('st-skip').textContent = T('story_skip'); $('st-tap').textContent = T('story_tap');
+      function end() { if (fin) return; fin = true; stop(amb_, 0.6); el.onclick = null; done(); }
+      function next() {
+        if (busy) return; i++; if (i >= cards.length) { end(); return; }
+        busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
+        setTimeout(function () {
+          bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
+          bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
+        }, i ? 650 : 50);
+      }
+      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };
+      show('scr-story'); next();
+    });
+  }
   function prologue(key, done) {
     stopMenu(); stopAll();
     var lines = (typeof PROLOGUE !== 'undefined') && PROLOGUE[key];
@@ -1864,6 +1897,12 @@
   // ------------------------------------------------------------ wiring
   function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', function (e) { e.preventDefault(); play('flashlight_click', { vol: 0.3, bus: 'sfx' }); fn(e); }); }
   function wire() {
+    (function () {   // the music box: press and hold to wind
+      var mb = $('mbox'); if (!mb) return;
+      var down = function (e) { e.preventDefault(); e.stopPropagation(); if (game && !paused) game.hold('wind', true); };
+      var up = function () { if (game) game.hold('wind', false); };
+      mb.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { mb.addEventListener(ev, up); });
+    })();
     panWire();
     on('load-go', function () { initAudio().then(function () { goFull(); show('scr-warn'); }); });
     // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame.

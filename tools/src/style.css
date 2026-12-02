@@ -511,3 +511,23 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-load .wlogo{filter:drop-shadow(0 0 18px rgba(255,160,80,.25)) drop-shadow(0 6px 14px #000)}
 @media (prefers-reduced-motion:reduce){#scr-load::before,#scr-warn::before,.warn-ico{animation:none}}
 #scr-warn>.warnbox{top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%);width:min(700px,90%);max-height:92%;padding:22px 34px !important}
+
+/* Night 5: Lola's music box (hold to wind) */
+#mbox{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:150px;padding:8px 10px 10px;border-radius:14px;background:rgba(14,10,8,.78);border:1px solid rgba(201,154,91,.5);text-align:center;cursor:pointer;touch-action:none;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#mbox svg{width:58px;height:44px;display:block;margin:0 auto 2px}
+#mbox b{display:block;font:600 11px Oswald,sans-serif;letter-spacing:.12em;color:#e9d6b0;text-transform:uppercase}
+#mbox i{display:block;height:6px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#mbox u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a5b,#f0d39a)}
+#mbox.low u{background:#c0392b}#mbox.low{animation:mblow 1s steps(2) infinite}
+@keyframes mblow{50%{border-color:rgba(192,57,43,.9)}}
+
+/* the opening story cards */
+#scr-story{background:#000;cursor:pointer}
+#scr-story .bg{opacity:0;transition:opacity 1.2s ease;filter:blur(1.5px) saturate(.8)}
+#st-shade{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,.25),rgba(0,0,0,.9))}
+#st-t{position:absolute;left:10%;right:10%;top:50%;transform:translateY(-50%);margin:0;text-align:center;font:400 27px/1.55 'Special Elite',Georgia,serif;color:#efe3cc;text-shadow:0 2px 10px #000;opacity:0;transition:opacity 1s ease}
+#st-t.last{font:700 54px/1.2 Oswald,sans-serif;letter-spacing:.08em;color:#d23a2a;text-transform:uppercase}
+#st-skip{position:absolute;right:22px;top:18px;padding:6px 14px;font-size:14px;opacity:.75}
+#st-tap{position:absolute;left:0;right:0;bottom:22px;text-align:center;opacity:.6;animation:tapblink 2.2s ease-in-out infinite}
+@keyframes tapblink{50%{opacity:.25}}
+#intro-story{max-width:760px;margin:2px auto 6px;font:400 15px/1.5 'Special Elite',Georgia,serif;color:#d9c8a6;opacity:.92}

@@ -9,7 +9,7 @@ var C1 = (function () {
     { k: [1], s: [1], P: { k: 0.25, s: 0.30, fan: 0.81 } },
     { s: [1], b: [1], P: { s: 0.30, b: 0.30, fan: 0.82 } },   // night 3: window and aparador only (no door), 30% each
     { k: [1], s: [1], b: [1], P: { k: 0.15, s: 0.35, b: 0.15, fan: 0.83 } },
-    { k: [1], s: [1], b: [1], P: { k: 0.35, s: 0.20, b: 0.15, fan: 0.84 }, blackout: 4 }
+    { k: [1], s: [1], b: [1], P: { k: 0.35, s: 0.20, b: 0.15, fan: 0.84 }, musicbox: true }   // no power in the barrio, no candles left: Lola's music box
   ];
   var MOVE = { center: { door: 0.45, window: 0.45, cabinet: 0.5, bed: 0.55 } };
   // walking inside Lola's room: the length of each walking clip, at a brisk pace (x0.8). The bed is a crawl, not a walk.
@@ -55,14 +55,18 @@ var C1 = (function () {
     var tier = g.night <= 2 ? 0 : g.night <= 5 ? 1 : 2;
     var GAP = [[150, 240], [70, 115], [36, 60]][tier];
     function gap() { return GAP[0] + rng() * (GAP[1] - GAP[0]); }
-    g.house.fan = true; g.house.candle = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
+    g.house.fan = true; g.house.candle = !N.musicbox; g.musicbox = !!N.musicbox; g.house.mbox = N.musicbox ? 60 : 0; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
     var S_UP = 2.5, S_DRAIN = 100 / 65;
     function energy(dt) {
       var p = g.p, e0 = p.energy, H = g.house;
       // the candle by the door (the bulb is dead): now and then a draught puts it out. Lit: sanity comes back. Out: it drains,
       // and the room is so dark your flashlight comes on by itself (and eats the battery) until you light it again
-      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
-      if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
+      if (!g.musicbox && g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
+      if (g.musicbox) {   // night 5: wind Lola's music box (hold); while it plays you stay calm, as it runs down you don't
+        if (p.winding && p.pos === 'center' && !p.travel) { var m0 = H.mbox; H.mbox = Math.min(100, H.mbox + dt * 34); if (m0 <= 0 && H.mbox > 0) emit('mbox', { on: true }); }
+        else if (H.mbox > 0) { var m1 = H.mbox; H.mbox = Math.max(0, H.mbox - dt * (100 / 48)); if (m1 > 25 && H.mbox <= 25) emit('mbox_low'); if (H.mbox <= 0) emit('mbox', { on: false }); }
+        if (H.mbox > 0) p.energy = Math.min(100, p.energy + dt * S_UP); else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
+      } else if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
       else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
       if (e0 > 30 && p.energy <= 30) emit('tired', { lvl: 1 });
       if (e0 > 12 && p.energy <= 12) emit('tired', { lvl: 2 });
@@ -82,7 +86,7 @@ var C1 = (function () {
         case 'go':
           if (arg === p.pos || ['center', 'door', 'window', 'cabinet'].indexOf(arg) < 0) return false;
           if (p.pos === 'bed') return false;
-          releaseAll();
+          releaseAll(); if (p.winding) { p.winding = false; emit('winding', { on: false }); }
           p.travel = { from: p.pos, to: arg, t: moveTime(p.pos, arg) }; p.travel.left = p.travel.t;
           emit('travel', { from: p.pos, to: arg, t: p.travel.t }); return true;
         case 'hide':
@@ -95,7 +99,7 @@ var C1 = (function () {
           releaseAll(); p.travel = { from: 'bed', to: 'center', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'bed', to: 'center', t: MOVE.center.bed, unhide: true }); return true;
         case 'candle':   // light the candle again (one tap, from the middle of the room)
-          if (p.pos !== 'center' || g.house.candle) return false;
+          if (p.pos !== 'center' || g.house.candle || g.musicbox) return false;
           g.house.candle = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('candle', { on: true });
           return true;
         case 'curtain':
@@ -125,7 +129,8 @@ var C1 = (function () {
         if (v && !p.holdDoor) { emit('door_shut'); p.peek = 0; }
         if (!v && p.holdDoor) emit('door_release');
         p.holdDoor = v;
-      } else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
+      } else if (what === 'wind') { var w_ = !!on && g.musicbox && p.pos === 'center'; if (w_ !== !!p.winding) emit('winding', { on: w_ }); p.winding = w_; }
+      else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
       else if (what === 'breath') { var b = !!on && p.pos === 'bed' && p.breath > 0.05; if (b && !p.holdBreath) emit('breath_in'); p.holdBreath = b; }
       else if (what === 'light') {}   // the flashlight is always on (no battery): it simply follows your finger
     };

@@ -525,6 +525,26 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-load .wlogo{filter:drop-shadow(0 0 18px rgba(255,160,80,.25)) drop-shadow(0 6px 14px #000)}
 @media (prefers-reduced-motion:reduce){#scr-load::before,#scr-warn::before,.warn-ico{animation:none}}
 #scr-warn>.warnbox{top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%);width:min(700px,90%);max-height:92%;padding:22px 34px !important}
+
+/* Night 5: Lola's music box (hold to wind) */
+#mbox{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:150px;padding:8px 10px 10px;border-radius:14px;background:rgba(14,10,8,.78);border:1px solid rgba(201,154,91,.5);text-align:center;cursor:pointer;touch-action:none;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#mbox svg{width:58px;height:44px;display:block;margin:0 auto 2px}
+#mbox b{display:block;font:600 11px Oswald,sans-serif;letter-spacing:.12em;color:#e9d6b0;text-transform:uppercase}
+#mbox i{display:block;height:6px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#mbox u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a5b,#f0d39a)}
+#mbox.low u{background:#c0392b}#mbox.low{animation:mblow 1s steps(2) infinite}
+@keyframes mblow{50%{border-color:rgba(192,57,43,.9)}}
+
+/* the opening story cards */
+#scr-story{background:#000;cursor:pointer}
+#scr-story .bg{opacity:0;transition:opacity 1.2s ease;filter:blur(1.5px) saturate(.8)}
+#st-shade{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,.25),rgba(0,0,0,.9))}
+#st-t{position:absolute;left:10%;right:10%;top:50%;transform:translateY(-50%);margin:0;text-align:center;font:400 27px/1.55 'Special Elite',Georgia,serif;color:#efe3cc;text-shadow:0 2px 10px #000;opacity:0;transition:opacity 1s ease}
+#st-t.last{font:700 54px/1.2 Oswald,sans-serif;letter-spacing:.08em;color:#d23a2a;text-transform:uppercase}
+#st-skip{position:absolute;right:22px;top:18px;padding:6px 14px;font-size:14px;opacity:.75}
+#st-tap{position:absolute;left:0;right:0;bottom:22px;text-align:center;opacity:.6;animation:tapblink 2.2s ease-in-out infinite}
+@keyframes tapblink{50%{opacity:.25}}
+#intro-story{max-width:760px;margin:2px auto 6px;font:400 15px/1.5 'Special Elite',Georgia,serif;color:#d9c8a6;opacity:.92}
 </style>
 </head>
 <body>
@@ -574,6 +594,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
       <div class="ph-btns"><button type="button" id="ph-ans" class="ph-g">Answer</button><button type="button" id="ph-dec" class="ph-r">Decline</button></div>
     </div>
   </div>
+  <div id="mbox" class="pe" style="display:none"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="6" y="18" width="52" height="24" rx="3" fill="#5a3a22" stroke="#c99a5b" stroke-width="2"/><path d="M6 18 L12 8 H52 L58 18" fill="#6e4829" stroke="#c99a5b" stroke-width="2"/><circle cx="32" cy="30" r="4" fill="#c99a5b"/><path d="M58 28 h4 v-6 h3" stroke="#c99a5b" stroke-width="2.4" fill="none"/></svg><b id="mbox-l"></b><i><u id="mbox-f"></u></i></div>
   <div id="flash" class="layer"></div>
   <div id="scare"><img id="scare-bg" alt=""><img id="scare-img" alt=""></div>
 
@@ -659,6 +680,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
     <div><button class="cta back" id="c-back" type="button" data-t="back"></button></div>
   </div></div>
 
+  <div id="scr-story" class="scr"><img id="st-bg" class="bg" alt=""><div id="st-shade"></div><p id="st-t"></p><button class="cta" id="st-skip" type="button"></button><p class="note" id="st-tap"></p></div>
   <div id="scr-phone" class="scr">
     <img id="pp-bg" alt="">
     <div class="pp-wrap">
@@ -678,6 +700,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
     <p class="sub">12:00 AM</p>
     <h1 class="logo" id="intro-n" style="font-size:72px"></h1>
     <p class="sub" id="intro-name"></p>
+    <p class="story" id="intro-story"></p>
     <div id="intro-rules" style="display:flex;flex-direction:column;gap:12px;align-items:center"></div>
     <button class="cta red" id="intro-go" type="button" data-t="begin"></button>
   </div></div>
@@ -743,13 +766,18 @@ var STR = {
     h_light: 'Hold on the dark to use the flashlight', h_breath: 'HOLD anywhere to hold your breath', h_run: 'Running is fast but loud', run_on: 'RUN', run_off: 'WALK',
     ph_calling: 'INCOMING CALL', ph_answer: 'Answer', ph_decline: 'Decline', ph_mute: 'End call', ph_live: 'ON CALL', ph_ended: 'CALL ENDED', ph_who: 'Tita Cora',
     a_close_short: 'Close', a_lights: 'Light switch', a_salt_jar: 'Asin', a_door: 'Door',
-    c1_all: 'The door, the curtain, the aparador. All three are awake tonight.', c1_final: 'At 4:00 AM a draught puts the candle out. Light it again, and save your flashlight.',
+    c1_all: 'The door, the curtain, the aparador. All three are awake tonight.', c1_final: 'No power, no candles. Keep Lola\'s music box wound.',
     c1_end: 'The bell rings over San Lucio. Sunlight comes through the window bars. Your phone buzzes: "You made it, anak. Tonight you sleep in the sala. Lock the bedroom."',
     h_door1: 'Double-tap: flashlight · Press and HOLD anywhere: keep the door shut',
     chapters: 'Chapters', custom_night: 'Custom Night', soon: 'Coming soon', ch_n: 'Chapter {n}',
     ch_names: { 1: "Lola's Bedroom", 2: 'The Hallway', 3: 'The Whole House' },
     ch_desc: { 1: 'Five nights. You never leave the bedroom.', 2: 'Five nights. The hallway, the living room and the kitchen. The bedroom is locked.', 3: 'Seven nights. Every room is open now.' },
-    c1_night_names: ['Listen at the Door', 'The Window', 'The Aparador', 'All of Them', 'Brownout'],
+    mbox_hold: 'Hold to wind', mbox_winding: 'Winding…', mbox_rule_t: 'Sanity · Lola\'s music box',
+    mbox_rule: 'No power in the whole barrio, and the last candle has burned down. Lola\'s old music box is all that keeps you calm: hold it to wind it (from the middle of the room). While it plays your sanity comes back; as it runs down it slows, and when it stops your sanity drains. Careful: the music covers small sounds.',
+    story_skip: 'Skip ›', story_tap: 'Tap to continue',
+    story_c1: [['menu_candle_off', 'Lola Pilar died on a Tuesday, at six in the morning.'], ['menu_candle', 'The old folks say a house must not be left empty for forty days after a death. Someone has to keep watch, every night, until six.'], ['hallway_empty_c', 'The family went home to the province for the burial. You stayed behind. You are Migo.'], ['menu_candle', 'Lola had rules. Close the door. Close the curtain. Never leave the aparador open.'], ['menu_candle_off', 'She never said why. And tonight, the bulb in her room will not turn on.'], ['menu_candle', 'Survive until six.']],
+    c1_story: ['The first night. Only one candle left, on the stool by the door.', 'Something tapped the window glass last night. The neighbours say it was only a bat.', 'The aparador was open this morning. You are sure you closed it.', 'Tita Cora found Lola\'s letters: the aparador came from San Lucio, from a woman people paid to curse their enemies.', 'A storm took the power from the whole barrio, and the last candle has burned down. All you have left is Lola\'s music box.'],
+    c1_night_names: ['Listen at the Door', 'The Window', 'The Aparador', 'All of Them', 'The Music Box'],
     cu_start: 'Start', cu_rec: 'Best: {n}', cu_none: 'No record yet', cu_won: 'Survived! {n} points',
     cu_modes: [['Quiet House', 'all at 5'], ['Wide Awake', 'all at 10'], ['Midnight', 'all at 15'], ['Bangungot', 'all at 20'], ['Only the Door', 'Kumot 20'], ['Glass and Wood', 'Silip 20 · Barang 20'], ['Kitchen & Sala', 'Malikmata 15 · Kalansing 15'], ['Brownout', 'all at 10, candles only']],
     c2_end: 'The hallway goes quiet as the sky turns grey. Tita Cora says the house is not finished with you.', c3_end: 'The sun comes up over the whole house. Tita Cora\'s car is outside. You walk out the front door and do not look back.',
@@ -837,13 +865,18 @@ var STR = {
     h_light: 'Pindutin nang matagal ang dilim para sa flashlight', h_breath: 'PINDUTIN nang matagal kahit saan para pigilan ang hininga', h_run: 'Mabilis ang takbo pero maingay', run_on: 'TAKBO', run_off: 'LAKAD',
     ph_calling: 'TUMATAWAG', ph_answer: 'Sagutin', ph_decline: 'Tanggihan', ph_mute: 'Ibaba', ph_live: 'KAUSAP', ph_ended: 'TAPOS ANG TAWAG', ph_who: 'Tita Cora',
     a_close_short: 'Isara', a_lights: 'Switch ng ilaw', a_salt_jar: 'Asin', a_door: 'Pinto',
-    c1_all: 'Ang pinto, ang kurtina, ang aparador. Gising silang tatlo ngayong gabi.', c1_final: 'Pagsapit ng alas-kuwatro, papatayin ng hangin ang kandila. Sindihan ulit, at tipirin ang flashlight.',
+    c1_all: 'Ang pinto, ang kurtina, ang aparador. Gising silang tatlo ngayong gabi.', c1_final: 'Walang kuryente, walang kandila. Susian palagi ang music box ni Lola.',
     c1_end: 'Tumunog ang kampana sa San Lucio. Pumasok ang araw sa rehas ng bintana. Nag-text si Tita: "Nakaraos ka, anak. Mamayang gabi, sa sala ka na matulog. I-lock mo ang kwarto."',
     h_door1: 'Double-tap: flashlight · Pindutin nang MATAGAL kahit saan: isara ang pinto',
     chapters: 'Mga Kabanata', custom_night: 'Custom Night', soon: 'Malapit na', ch_n: 'Kabanata {n}',
     ch_names: { 1: 'Ang Kwarto ni Lola', 2: 'Ang Pasilyo', 3: 'Ang Buong Bahay' },
     ch_desc: { 1: 'Limang gabi. Hindi ka lalabas ng kwarto.', 2: 'Limang gabi. Pasilyo, sala at kusina. Naka-lock ang kwarto.', 3: 'Pitong gabi. Bukas na ang lahat ng kwarto.' },
-    c1_night_names: ['Pakinggan ang Pinto', 'Ang Bintana', 'Ang Aparador', 'Silang Lahat', 'Brownout'],
+    mbox_hold: 'I-hold para susian', mbox_winding: 'Sinususian…', mbox_rule_t: 'Sanity · Music box ni Lola',
+    mbox_rule: 'Walang kuryente sa buong baryo, at naubos na ang huling kandila. Ang lumang music box ni Lola na lang ang nagpapakalma sa iyo: i-hold para susian (mula sa gitna ng kwarto). Habang tumutugtog, bumabalik ang sanity mo; habang nauubos ang susi, bumabagal ito, at kapag huminto, nababawasan ang sanity mo. Ingat: tinatakpan ng tugtog ang mahihinang tunog.',
+    story_skip: 'Laktawan ›', story_tap: 'I-tap para magpatuloy',
+    story_c1: [['menu_candle_off', 'Namatay si Lola Pilar noong Martes, alas-sais ng umaga.'], ['menu_candle', 'Sabi ng matatanda, hindi dapat iwanang walang tao ang bahay sa loob ng apatnapung araw pagkamatay ng isang tao. Kailangang may magbantay gabi-gabi, hanggang alas-sais.'], ['hallway_empty_c', 'Umuwi ang pamilya sa probinsya para sa libing. Ikaw ang naiwan. Ikaw si Migo.'], ['menu_candle', 'May mga bilin si Lola. Isara ang pinto. Isara ang kurtina. Huwag iiwanang bukas ang aparador.'], ['menu_candle_off', 'Hindi niya sinabi kung bakit. At ngayong gabi, ayaw nang sumindi ng bumbilya sa kwarto niya.'], ['menu_candle', 'Abutin ang alas-sais.']],
+    c1_story: ['Unang gabi. Isang kandila na lang ang natira, sa bangkito sa tabi ng pinto.', 'May kumatok sa salamin ng bintana kagabi. Sabi ng kapitbahay, paniki lang daw.', 'Bukas ang aparador kaninang umaga. Sigurado kang isinara mo ito.', 'Nahanap ni Tita Cora ang mga sulat ni Lola: galing ang aparador sa San Lucio, sa isang babaeng binabayaran para mangkulam.', 'Inubos ng bagyo ang kuryente sa buong baryo, at naupos na ang huling kandila. Ang music box na lang ni Lola ang natira sa iyo.'],
+    c1_night_names: ['Pakinggan ang Pinto', 'Ang Bintana', 'Ang Aparador', 'Silang Lahat', 'Ang Music Box'],
     cu_start: 'Simulan', cu_rec: 'Pinakamahusay: {n}', cu_none: 'Wala pang record', cu_won: 'Nakaligtas! {n} puntos',
     cu_modes: [['Tahimik na Bahay', 'lahat sa 5'], ['Gising na Gising', 'lahat sa 10'], ['Hatinggabi', 'lahat sa 15'], ['Bangungot', 'lahat sa 20'], ['Pinto Lang', 'Kumot 20'], ['Salamin at Kahoy', 'Silip 20 · Barang 20'], ['Kusina at Sala', 'Malikmata 15 · Kalansing 15'], ['Brownout', 'lahat sa 10, kandila lang']],
     c2_end: 'Tumahimik ang pasilyo habang pumuputi ang langit. Sabi ni Tita Cora, hindi pa tapos ang bahay sa iyo.', c3_end: 'Sumikat ang araw sa buong bahay. Nasa labas na ang kotse ni Tita Cora. Lumabas ka sa pinto at hindi ka na lumingon.',
@@ -1418,7 +1451,7 @@ var C1 = (function () {
     { k: [1], s: [1], P: { k: 0.25, s: 0.30, fan: 0.81 } },
     { s: [1], b: [1], P: { s: 0.30, b: 0.30, fan: 0.82 } },   // night 3: window and aparador only (no door), 30% each
     { k: [1], s: [1], b: [1], P: { k: 0.15, s: 0.35, b: 0.15, fan: 0.83 } },
-    { k: [1], s: [1], b: [1], P: { k: 0.35, s: 0.20, b: 0.15, fan: 0.84 }, blackout: 4 }
+    { k: [1], s: [1], b: [1], P: { k: 0.35, s: 0.20, b: 0.15, fan: 0.84 }, musicbox: true }   // no power in the barrio, no candles left: Lola's music box
   ];
   var MOVE = { center: { door: 0.45, window: 0.45, cabinet: 0.5, bed: 0.55 } };
   // walking inside Lola's room: the length of each walking clip, at a brisk pace (x0.8). The bed is a crawl, not a walk.
@@ -1464,14 +1497,18 @@ var C1 = (function () {
     var tier = g.night <= 2 ? 0 : g.night <= 5 ? 1 : 2;
     var GAP = [[150, 240], [70, 115], [36, 60]][tier];
     function gap() { return GAP[0] + rng() * (GAP[1] - GAP[0]); }
-    g.house.fan = true; g.house.candle = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
+    g.house.fan = true; g.house.candle = !N.musicbox; g.musicbox = !!N.musicbox; g.house.mbox = N.musicbox ? 60 : 0; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
     var S_UP = 2.5, S_DRAIN = 100 / 65;
     function energy(dt) {
       var p = g.p, e0 = p.energy, H = g.house;
       // the candle by the door (the bulb is dead): now and then a draught puts it out. Lit: sanity comes back. Out: it drains,
       // and the room is so dark your flashlight comes on by itself (and eats the battery) until you light it again
-      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
-      if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
+      if (!g.musicbox && g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
+      if (g.musicbox) {   // night 5: wind Lola's music box (hold); while it plays you stay calm, as it runs down you don't
+        if (p.winding && p.pos === 'center' && !p.travel) { var m0 = H.mbox; H.mbox = Math.min(100, H.mbox + dt * 34); if (m0 <= 0 && H.mbox > 0) emit('mbox', { on: true }); }
+        else if (H.mbox > 0) { var m1 = H.mbox; H.mbox = Math.max(0, H.mbox - dt * (100 / 48)); if (m1 > 25 && H.mbox <= 25) emit('mbox_low'); if (H.mbox <= 0) emit('mbox', { on: false }); }
+        if (H.mbox > 0) p.energy = Math.min(100, p.energy + dt * S_UP); else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
+      } else if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
       else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
       if (e0 > 30 && p.energy <= 30) emit('tired', { lvl: 1 });
       if (e0 > 12 && p.energy <= 12) emit('tired', { lvl: 2 });
@@ -1491,7 +1528,7 @@ var C1 = (function () {
         case 'go':
           if (arg === p.pos || ['center', 'door', 'window', 'cabinet'].indexOf(arg) < 0) return false;
           if (p.pos === 'bed') return false;
-          releaseAll();
+          releaseAll(); if (p.winding) { p.winding = false; emit('winding', { on: false }); }
           p.travel = { from: p.pos, to: arg, t: moveTime(p.pos, arg) }; p.travel.left = p.travel.t;
           emit('travel', { from: p.pos, to: arg, t: p.travel.t }); return true;
         case 'hide':
@@ -1504,7 +1541,7 @@ var C1 = (function () {
           releaseAll(); p.travel = { from: 'bed', to: 'center', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'bed', to: 'center', t: MOVE.center.bed, unhide: true }); return true;
         case 'candle':   // light the candle again (one tap, from the middle of the room)
-          if (p.pos !== 'center' || g.house.candle) return false;
+          if (p.pos !== 'center' || g.house.candle || g.musicbox) return false;
           g.house.candle = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('candle', { on: true });
           return true;
         case 'curtain':
@@ -1534,7 +1571,8 @@ var C1 = (function () {
         if (v && !p.holdDoor) { emit('door_shut'); p.peek = 0; }
         if (!v && p.holdDoor) emit('door_release');
         p.holdDoor = v;
-      } else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
+      } else if (what === 'wind') { var w_ = !!on && g.musicbox && p.pos === 'center'; if (w_ !== !!p.winding) emit('winding', { on: w_ }); p.winding = w_; }
+      else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
       else if (what === 'breath') { var b = !!on && p.pos === 'bed' && p.breath > 0.05; if (b && !p.holdBreath) emit('breath_in'); p.holdBreath = b; }
       else if (what === 'light') {}   // the flashlight is always on (no battery): it simply follows your finger
     };
@@ -1690,15 +1728,16 @@ if (typeof module !== 'undefined') module.exports = C1;
     'hide_cabinet', 'hide_sofa', 'turn_whoosh', 'run_pant', 'nervous_breath', 'floor_creak', 'steps_run_cement', 'flashlight_on', 'salt_throw', 'tv_click_off',
     'ringtone', 'phone_pickup', 'phone_hangup', 'line_static',
     'wing_flap', 'wing_flap_far', 'wind_gust', 'beetles', 'beetle_scatter', 'aparador_creak', 'kumot_breath', 'theme_menu',
-    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out', 'js_impact', 'js_static'];
+    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out', 'js_impact', 'js_static', 'mbox_tune', 'mbox_wind'];
   IMG.push('c1_door_k3', 'c1_win_shadow2', 'c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18', 'c1_hub', 'c1_hub_open', 'c1_hub_kumot', 'c1_hub_lit', 'c1_door_ajar', 'c1_peek_0', 'c1_peek_2', 'c1_peek_3', 'c1_door_closed', 'c1_win_closed', 'c1_win_shadow', 'c1_win_open',
     'c1_win_s1', 'c1_win_s2', 'c1_win_s3', 'hero_barang', 'c1_under', 'c1_under_kumot', 'c1_under_kin', 'c1_under_klift');
   for (var _i = 0; _i < 5; _i++) IMG.push('c1_cab_' + _i, 'c1_cab_' + _i + '_lit');
   IMG.push('c1p_hub_c', 'c1p_hub_o', 'c1p_hub_c0', 'c1p_hub_o0', 'c1p_hub_lit');   // the dead-bulb room: candle lit / out
   var VOICE = [];
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
-  if (typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
-  if (typeof PROLOGUE !== 'undefined') Object.keys(PROLOGUE).forEach(function (n) { PROLOGUE[n].forEach(function (_, i) { VOICE.push('pro_' + n + '_' + pad2(i)); }); });
+  var NO_VOICE = true;   // no voice-over anywhere: calls are text on the screen (ring, pick-up, line hiss, hang-up stay)
+  if (!NO_VOICE && typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
+  if (!NO_VOICE && typeof PROLOGUE !== 'undefined') Object.keys(PROLOGUE).forEach(function (n) { PROLOGUE[n].forEach(function (_, i) { VOICE.push('pro_' + n + '_' + pad2(i)); }); });
   var WHO_IMG = { kumot: 'js_kumot_7', malik: 'js_malikmata_7', kal: 'js_kalansing_7', silip: 'js_silip_7', barang: 'js_barang_7', bangungot: 'js_bangungot_7' };
   var WHO_SFX = { kumot: 'jumpscare_kumot', malik: 'jumpscare_malikmata', kal: 'jumpscare_kalansing', silip: 'jumpscare_silip', barang: 'jumpscare_barang', bangungot: 'jumpscare_kumot' };
   // the phone is a Blender-rendered handset with its call screen drawn in Python (render/phone_ui.py): pick the picture
@@ -1853,7 +1892,7 @@ if (typeof module !== 'undefined') module.exports = C1;
 
   // ------------------------------------------------------------ screens
   var game = null, raf = 0, lastT = 0, paused = false, nightIdx = 0, nightStart = 0, msgQ = [], msgT = 0, capT = 0, deathTimer = 0, introShown = false;
-  function show(id) { ['scr-load', 'scr-menu', 'scr-settings', 'scr-nights', 'scr-custom', 'scr-credits', 'scr-phone', 'scr-intro', 'scr-pause', 'scr-win', 'scr-over', 'scr-end', 'scr-exit', 'scr-warn'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
+  function show(id) { ['scr-load', 'scr-menu', 'scr-settings', 'scr-nights', 'scr-custom', 'scr-credits', 'scr-phone', 'scr-story', 'scr-intro', 'scr-pause', 'scr-win', 'scr-over', 'scr-end', 'scr-exit', 'scr-warn'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
   var settingsFrom = 'scr-menu';
 
   function renderTexts() {
@@ -1958,7 +1997,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     preloadScares();
     customRun = null;
     curCh = ch || curCh || 1;
-    if (curCh === 1 && idx === 0 && !save.pro.c1 && !window.__AS_NOCALL) { return prologue('c1', function () { save.pro.c1 = true; store(); startNight(0, 1); }); }
+    if (curCh === 1 && idx === 0 && !save.pro.c1 && !window.__AS_NOCALL) { return story('c1', function () { prologue('c1', function () { save.pro.c1 = true; store(); startNight(0, 1); }); }); }
     stopMenu();
     save.cur = { ch: curCh, n: idx + 1 }; save.played = true; store();   // Continue always points at the night you last played
     nightIdx = idx; if (call) endCall(true); stopAll();
@@ -1967,6 +2006,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     var n = idx + 1;
     $('intro-n').textContent = T('night_n', n);
     $('intro-name').textContent = curCh <= 3 ? T('ch_n', curCh) + ' · ' + T('c' + curCh + '_night_names')[idx] : T('night_names')[idx];
+    var sl = curCh <= 3 && T('c' + curCh + '_story'); $('intro-story').textContent = sl && sl[idx] ? sl[idx] : '';   // a line of the story, each night
     var rules = $('intro-rules'); rules.innerHTML = '';
     var list = curCh === 1 ? C1_RULES[n] : curCh === 2 ? C2_RULES[n] : curCh === 3 ? C3_RULES[n] : (idx === 4 ? [] : (STR.en.intro_rules[n] || []));
     // remind earlier threats briefly on later nights
@@ -1979,9 +2019,9 @@ if (typeof module !== 'undefined') module.exports = C1;
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
-      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? 'c1p_hub_c' : 'menu_bed') + '.jpg';   // Chapter 1: the candle by the door fim.alt = '';
-      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? 'candle_rule_t' : 'fan_rule_t');
-      var fp = document.createElement('div'); fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
+      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? (idx === 4 ? 'c1p_hub_c0' : 'c1p_hub_c') : 'menu_bed') + '.jpg'; fim.alt = '';   // Chapter 1: the candle by the door fim.alt = '';
+      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? (idx === 4 ? 'mbox_rule_t' : 'candle_rule_t') : 'fan_rule_t');
+      var fp = document.createElement('div'); fp.textContent = curCh === 1 && idx === 4 ? T('mbox_rule') : T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
     rules.classList.toggle('many', rules.children.length >= 3);
@@ -2691,6 +2731,9 @@ if (typeof module !== 'undefined') module.exports = C1;
   // ------------------------------------------------------------ HUD
   function renderHUD() {
     var g = game, c = g.clock();
+    var mbx = $('mbox'), mbOn = isC1() && g.musicbox && g.p.pos === 'center' && !g.p.travel;   // night 5: hold the music box to wind it
+    css(mbx, 'display', mbOn ? '' : 'none');
+    if (mbOn) { css($('mbox-f'), 'width', Math.round(g.house.mbox || 0) + '%'); mbx.classList.toggle('low', (g.house.mbox || 0) < 25); var ml = T(g.p.winding ? 'mbox_winding' : 'mbox_hold'); if ($('mbox-l').textContent !== ml) $('mbox-l').textContent = ml; }
     var mm = c.m < 10 ? '0' + c.m : '' + c.m;
     $('clock-t').textContent = c.h + ':' + mm + ' AM';
     var where = isC1() ? T('pos')[g.p.travel ? g.p.travel.to : g.p.pos] : T('rooms')[g.p.travel ? g.p.travel.to : g.p.room];
@@ -2973,7 +3016,7 @@ if (typeof module !== 'undefined') module.exports = C1;
         S.push({ id: 'door', x: d1[0], y: d1[1], w: d1[2], h: d1[3], label: T('s_door'), tap: function () { c1Go('door'); } });
         S.push({ id: 'cabinet', x: c1_[0], y: c1_[1], w: c1_[2], h: c1_[3], label: T('s_cabinet'), tap: function () { c1Go('cabinet'); } });
         S.push({ id: 'curtain', x: w1[0], y: w1[1], w: w1[2], h: w1[3], label: T('s_window'), tap: function () { c1Go('window'); } });
-        if (!game.house.candle) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
+        if (!game.house.candle && !game.musicbox) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
         break;
       case 'door':     // anywhere: double-tap = flashlight down the hall (again = off), hold = shut the door and keep it shut
         S.push({ id: 'door', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_door_use'), hold: 'door', dbl: function () { act('peek'); } });
@@ -3070,6 +3113,13 @@ if (typeof module !== 'undefined') module.exports = C1;
     // beetles inside the aparador, louder the further the door has opened
     if (g.b.on && !amb.beetles) amb.beetles = play('beetles', { bus: 'amb', loop: true, vol: 0 });
     if (amb.beetles) setLoopVol(amb.beetles, [0, 0.04, 0.08, 0.14, 0.24][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.5));
+    if (g.musicbox) {   // night 5: Lola's music box
+      var mb = g.house.mbox || 0;
+      if (mb > 0 && !amb.mbox) amb.mbox = play('mbox_tune', { bus: 'amb', loop: true, vol: 0 });
+      if (mb <= 0 && amb.mbox) { stop(amb.mbox, 0.4); amb.mbox = null; }
+      if (amb.mbox) { setLoopVol(amb.mbox, (pos === 'center' ? 0.42 : 0.2) * Math.min(1, 0.35 + mb / 60)); try { amb.mbox.src.playbackRate.value = 0.78 + 0.22 * Math.min(1, mb / 40); } catch (e) {} }
+      if (p.winding && !amb.wind) amb.wind = play('mbox_wind', { loop: true, vol: 0.5 }); if (!p.winding && amb.wind) { stop(amb.wind, 0.05); amb.wind = null; }
+    }
     // her breathing: you hear her coming. Faint down the hall, plain from anywhere in the room once she is at the door
     // (no need to shine the light then), loudest with your ear at the gap, and right over you once she is inside.
     if (g.k.on && !amb.kbreath) amb.kbreath = play('kumot_breath', { bus: 'sfx', loop: true, vol: 0 });
@@ -3461,6 +3511,27 @@ if (typeof module !== 'undefined') module.exports = C1;
 
   // ------------------------------------------------------------ prologue: Tita Cora's call before the chapter starts (outside the game)
   var pp = null;
+  // the opening story: a few cards over the house, tap to go on (or skip); then Tita Cora's call
+  function story(key, done) {
+    var cards = T('story_' + key); if (!cards || !cards.length) { done(); return; }
+    stopMenu(); stopAll();
+    initAudio().then(function () {
+      var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false;
+      var el = $('scr-story'), bg = $('st-bg'), tx = $('st-t');
+      $('st-skip').textContent = T('story_skip'); $('st-tap').textContent = T('story_tap');
+      function end() { if (fin) return; fin = true; stop(amb_, 0.6); el.onclick = null; done(); }
+      function next() {
+        if (busy) return; i++; if (i >= cards.length) { end(); return; }
+        busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
+        setTimeout(function () {
+          bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
+          bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
+        }, i ? 650 : 50);
+      }
+      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };
+      show('scr-story'); next();
+    });
+  }
   function prologue(key, done) {
     stopMenu(); stopAll();
     var lines = (typeof PROLOGUE !== 'undefined') && PROLOGUE[key];
@@ -3528,6 +3599,12 @@ if (typeof module !== 'undefined') module.exports = C1;
   // ------------------------------------------------------------ wiring
   function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', function (e) { e.preventDefault(); play('flashlight_click', { vol: 0.3, bus: 'sfx' }); fn(e); }); }
   function wire() {
+    (function () {   // the music box: press and hold to wind
+      var mb = $('mbox'); if (!mb) return;
+      var down = function (e) { e.preventDefault(); e.stopPropagation(); if (game && !paused) game.hold('wind', true); };
+      var up = function () { if (game) game.hold('wind', false); };
+      mb.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { mb.addEventListener(ev, up); });
+    })();
     panWire();
     on('load-go', function () { initAudio().then(function () { goFull(); show('scr-warn'); }); });
     // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame.

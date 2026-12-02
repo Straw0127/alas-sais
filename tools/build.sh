@@ -10,11 +10,11 @@ js='var CALLS = '+json.dumps(vo['calls'],ensure_ascii=False)+';\nvar PROLOGUE = 
 open('dist/index.html','w').write(src.replace('/*CSS*/',css).replace('/*JS*/',js))
 PY
 cp src/manifest.json dist/manifest.json
-rm -rf dist/assets/anim; mkdir -p dist/assets/img dist/assets/sfx dist/assets/voice
+rm -rf dist/assets/anim; mkdir -p dist/assets/img dist/assets/sfx
 for k in $(python3 -c "import re;s=open('src/ui.js').read();m=re.search(r\"var SFX = \[(.*?)\];\",s,re.S);print(' '.join(re.findall(r\"'(\w+)'\",m.group(1))))"); do
   if [ -f /home/claude/sfx/out/$k.mp3 ]; then cp -u /home/claude/sfx/out/$k.mp3 dist/assets/sfx/; else echo "MISSING SFX $k"; fi
 done
-rm -f dist/assets/voice/*.mp3; cp /home/claude/alas-sais/assets/voice/*.mp3 dist/assets/voice/ 2>/dev/null || echo 'no voice files yet'
+rm -rf dist/assets/voice   # no voice-over in the game
 python3 lift.py > /tmp/lift.log
 # Cut-out jumpscares (entity only, transparent): graded like the rooms they are laid over, kept as WebP with alpha
 python3 - <<'PY'

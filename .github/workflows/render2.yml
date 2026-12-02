@@ -1,0 +1,59 @@
+name: render2
+on:
+  workflow_dispatch:
+    inputs:
+      samples: { description: 'Cycles samples', default: '64' }
+      only: { description: 'Comma list of job names (empty = all)', default: '' }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"name": "kitchen2_c", "cmd": "bed1.py --view=kitchen2 --k2 --pano --ent=0"}, {"name": "kitchen2_c0", "cmd": "bed1.py --view=kitchen2 --k2 --pano --ent=0 --kcandle=out"}, {"name": "kx2_1", "cmd": "bed1.py --view=kitchen2 --k2 --pano --ent=1 --kstep=1"}, {"name": "kx2_2", "cmd": "bed1.py --view=kitchen2 --k2 --pano --ent=2 --kstep=2"}, {"name": "kx2_3", "cmd": "bed1.py --view=kitchen2 --k2 --pano --ent=3 --kstep=3"}, {"name": "kitchen2_hide", "cmd": "bed1.py --view=kitchen_hide --k2"}, {"name": "kitchen2_hide_k", "cmd": "bed1.py --view=kitchen_hide --k2 --ent=3 --kstep=3"}, {"name": "js_kal2_0", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=0"}, {"name": "js_kal2_1", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=1"}, {"name": "js_kal2_2", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=2"}, {"name": "js_kal2_3", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=3"}, {"name": "js_kal2_4", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=4"}, {"name": "js_kal2_5", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=5"}, {"name": "js_kal2_6", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=6"}, {"name": "js_kal2_7", "cmd": "bed1.py --view=kitchen2 --k2 --ent=3 --js=kal2 --frame=7"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if not selected
+        id: sel
+        run: |
+          if [ -n "${{ inputs.only }}" ] && ! echo ",${{ inputs.only }}," | grep -q ",${{ matrix.name }},"; then echo "skip=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-python@v5
+        if: steps.sel.outputs.skip != '1'
+        with: { python-version: '3.13', cache: 'pip', cache-dependency-path: 'tools/blender/requirements.txt' }
+      - if: steps.sel.outputs.skip != '1'
+        run: pip install -r tools/blender/requirements.txt
+      - if: steps.sel.outputs.skip != '1'
+        name: Render ${{ matrix.name }}
+        run: |
+          export LIGHTS_OFF='${{ matrix.off }}'
+          export FLASHLIGHT='${{ matrix.flash }}'
+          set -- ${{ matrix.cmd }}
+          script=$1; shift
+          mkdir -p out
+          python tools/blender/$script -- out/${{ matrix.name }}.png ${{ inputs.samples }} "$@" > out/${{ matrix.name }}.log 2>&1 || (tail -40 out/${{ matrix.name }}.log; exit 1)
+          tail -3 out/${{ matrix.name }}.log
+      - if: steps.sel.outputs.skip != '1'
+        uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: 'out/${{ matrix.name }}*', retention-days: 7 }
+  collect:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Push PNGs to the renders branch
+        run: |
+          git config user.name alas-sais-bot; git config user.email actions@users.noreply.github.com
+          mkdir -p /tmp/raw; find dl -name '*.png' -exec cp {} /tmp/raw/ \; ; find dl -name '*.json' -exec cp {} /tmp/raw/ \;
+          if git ls-remote --exit-code origin renders >/dev/null; then git fetch --depth 1 origin renders; git checkout -B renders FETCH_HEAD; else git checkout --orphan renders; git rm -rf -q .; fi
+          mkdir -p raw; cp /tmp/raw/* raw/ 2>/dev/null || true; git add raw
+          git commit -m "renders from run ${{ github.run_id }} [skip ci]" || echo nothing
+          for i in 1 2 3; do git push origin renders && break; git fetch --depth 1 origin renders && git rebase FETCH_HEAD || true; sleep 5; done

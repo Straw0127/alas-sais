@@ -445,6 +445,50 @@ if 'candles' in OPT:
     candle('candleBed', -0.75, 2.75, 0.4)
     candle('candleLiv', *LW(0.5, LDIM[1] - 0.3, 0.6)[:2], 0.6)                         # on the TV cabinet
     candle('candleKit', *KW(-0.4, 1.1, 0.78)[:2], 0.78)                                 # on the kitchen table
+# ---------------------------------------------------------------- Chapter 2 (new): the kitchen by one candle; Kalansing comes in by the front door
+# --k2 [--kcandle=out] [--ent=0..3] [--kstep=1..3]: you stand with the hall behind you; the house's front door is in the
+# kitchen's far wall, on your right. She waits beside it, comes in, and at the last step the floor fogs over.
+if 'k2' in OPT:
+    OPT_SIGN = float(OPT.get('dsign', -1))
+    os.environ['LIGHTS_OFF'] = '1'
+    for n_ in ('k_fridgeLight', 'tvSpill', 'curtainFill'):
+        if n_ in bpy.data.objects: bpy.data.objects[n_].data.energy = 0
+    EW = 0.9; ENT = int(OPT.get('ent', 0)); KS = int(OPT.get('kstep', 0))
+    DXL, DYL = -KDIM[0] / 2, 1.0   # the front door: in the side wall on your right (kitchen-local), near the far end
+    fw_ = bpy.data.objects['k_WallL']
+    cut(fw_, box('entCut', (EW, 0.6, 2.05), KW(DXL, DYL, 1.02)))
+    wdoor = mat_planks('entDoorM', (0.1, 0.06, 0.03), (0.14, 0.08, 0.04), scale=3, rough=0.55)
+    hx_, hy_, _ = KW(DXL + 0.03, DYL - EW / 2, 0)   # hinge on the far edge
+    bpy.ops.object.empty_add(location=(hx_, hy_, 0)); hinge_ = bpy.context.active_object; hinge_.name = 'entHinge'
+    dl_ = box('entDoor', (EW - 0.02, 0.045, 2.0), KW(DXL + 0.03, DYL, 1.0), wdoor, bevel=0.01)
+    kn_ = box('entKnob', (0.03, 0.05, 0.03), KW(DXL + 0.07, DYL + EW / 2 - 0.09, 1.0), mat_basic('entKnobM', (0.45, 0.38, 0.2), 0.35, metal=1))
+    for o_ in (dl_, kn_): o_.parent = hinge_; o_.matrix_parent_inverse = hinge_.matrix_world.inverted()
+    hinge_.rotation_euler = (0, 0, math.radians(OPT_SIGN * {0: 0, 1: 22, 2: 70, 3: 95}[min(3, ENT)]))   # swings into the kitchen
+    box('entFrameT', (EW + 0.16, 0.12, 0.1), KW(DXL + 0.02, DYL, 2.1), wdoor)
+    for sx_ in (-1, 1): box('entFrame%d' % sx_, (0.08, 0.12, 2.1), KW(DXL + 0.02, DYL + sx_ * (EW / 2 + 0.04), 1.05), wdoor)
+    ox_, oy_, _ = KW(DXL - 1.8, DYL, 0); plane('yard', (4, 4), (ox_, oy_, -0.01), mat=mat_noise('yardM', (0.02, 0.025, 0.018), (0.04, 0.045, 0.03), scale=3))
+    point('yardMoon', KW(DXL - 2.4, DYL - 0.5, 2.6), 25, color=(0.55, 0.65, 1.0), radius=0.6)   # a cold night beyond the door
+    wax2 = mat_basic('wax2', (0.85, 0.82, 0.7), 0.4)
+    cx2, cy2, _ = KW(-0.4, 1.1, 0)
+    cyl('kCandleWax', 0.02, 0.13 if OPT.get('kcandle', 'on') != 'out' else 0.11, (cx2, cy2, 0.78 + 0.065), wax2, verts=12)
+    cyl('kCandleDish', 0.055, 0.012, (cx2, cy2, 0.786), mat_basic('kDishM', (0.4, 0.4, 0.38), 0.3, metal=0.8), verts=16)
+    if OPT.get('kcandle', 'on') != 'out':
+        f2_ = sphere('kCandleFlame', 0.012, (cx2, cy2, 0.78 + 0.15), mat_basic('kFlameM', (1.0, 0.7, 0.3), 0.5, emit=(1.0, 0.55, 0.15), emit_str=45), scale=(1, 1, 2.3)); f2_.visible_shadow = False
+        point('kCandleL', (cx2, cy2, 0.78 + 0.19), 9, color=(1.0, 0.52, 0.18), radius=0.05)
+        point('kCandleBounce', KW(0.0, 1.6, 1.9), 14, color=(1.0, 0.6, 0.28), radius=1.0)
+    if KS:
+        from entities import build_kalansing
+        before_k = set(o.name for o in bpy.data.objects); build_kalansing(0, 0)
+        kp_ = {1: (DXL - 0.75, DYL + 0.05), 2: (DXL + 0.9, DYL + 0.2), 3: (-0.6, 1.7)}[min(3, KS)]   # 1: in the doorway gap, peering in; 2: inside; 3: close, in the fog
+        cam_xy = KW(0.9, KDIM[1] - 0.45, 0); kxy = KW(kp_[0], kp_[1], 0)
+        rz_ = math.atan2(-(cam_xy[0] - kxy[0]), (cam_xy[1] - kxy[1])) + math.pi   # its front (-y) to you
+        group_at(before_k, kxy, rz_)
+        point('kalKey2', (kxy[0] + 0.3, kxy[1] + 0.3, 1.6), 8 if KS < 3 else 14, color=(0.75, 0.85, 1.0), radius=0.2)
+        if KS >= 3:   # the floor fogs over as she gets close
+            fogm = bpy.data.materials.new('kFog'); fogm.use_nodes = True; nt_ = fogm.node_tree; nt_.nodes.remove(nt_.nodes['Principled BSDF'])
+            vol_ = nt_.nodes.new('ShaderNodeVolumePrincipled'); vol_.inputs['Density'].default_value = 0.55; vol_.inputs['Color'].default_value = (0.75, 0.78, 0.8, 1)
+            nt_.links.new(vol_.outputs[0], nt_.nodes['Material Output'].inputs['Volume'])
+            box('kFogBox', (KDIM[1] - 0.2, KDIM[0] - 0.2, 0.45), KW(0, KDIM[1] / 2, 0.22), fogm)
 # ---------------------------------------------------------------- Chapter 1 (new): the bedroom bulb is dead; one candle on a stool left of the door
 if 'pundido' in OPT:
     os.environ['LIGHTS_OFF'] = '1'            # bulb (and the hall) dark: only the candle and the moon
@@ -474,6 +518,8 @@ if VIEW == 'hall':          # Chapter 2 hub: standing at the back-door end of th
     camera((HXP(-2.0), D + 0.75, 1.58), (HXP(4.3), D + 0.62, 1.35), lens=24)
 elif VIEW == 'kitchen':     # in the kitchen doorway area looking at the counter wall (the hall door on the right)
     camera(KW(-0.2, 0.15, 1.55), KW(0.1, KDIM[1], 1.05), lens=21)
+elif VIEW == 'kitchen2':     # Chapter 2 (new): the hall behind you, the kitchen ahead, the front door on your right
+    camera(KW(0.9, KDIM[1] - 0.45, 1.55), KW(-0.9, 0.4, 1.1), lens=21)
 elif VIEW == 'kitchen_hide':   # inside the low cabinet on the kitchen's side wall: the hall door is on the left
     camera(KW(-2.0, 2.55, 1.32), KW(1.3, 2.95, 1.05), lens=20)
 elif VIEW == 'curtain':     # facing the back door at the start of the hall
@@ -570,6 +616,8 @@ if JS:
         if f >= 2: q_ = (f - 2) / 5.0; BEND = 78 * (1 - (1 - q_) ** 2); HEADK = 0.25
     elif JS == 'malikh':   build_tiyanak(0, 0, 0.0, crawl=True); P0 = LW(0.3, 2.15, 0); FL = (0, -0.34, 0.6); DC = 0.42   # round the end of the sofa
     elif JS == 'barang':   build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); P0 = (fx - 0.45, AY + 0.1, 0); FL = (0, -0.23, 1.45); DC = 0.42
+    elif JS == 'kal2':   # Chapter 2 kitchen: out of the fog by the table, she lunges at you
+        build_kalansing(0, 0); add_aswang_tongue(0, 0); P0 = KW(-0.6, 1.7, 0); FL = (0, -0.66, 1.0); DC = 0.42; LEAP = 0.25
     # ---- Chapter 1, seen from the middle of the room (FNAF4): a slow approach you watch, then it is on you
     elif JS == 'kumoth':   # she comes in through the door and walks straight up to you, bending to your face at the end
         build_kumot_batibat(0, 0); P0 = (dx, D - 0.15, 0); FL = (0, -0.5, 2.12); BEND = 0   # she stays upright, towering over you, looking down
@@ -811,14 +859,14 @@ if VIEW == 'walk':
     sc.render.filepath = base_ + '_'; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
     bpy.ops.render.render(animation=True)
     raise SystemExit
-if 'pano' in OPT and VIEW in ('hub', 'living', 'kitchen'):
+if 'pano' in OPT and VIEW in ('hub', 'living', 'kitchen', 'kitchen2'):
     # Room views you can turn in (slide left / right in the game): a level equirectangular panorama around the same
     # spot, centred on the same heading, its vertical range shifted to keep the old downward tilt.
     import mathutils
     cam = bpy.context.scene.camera; bpy.context.view_layer.update()
     fwd = cam.matrix_world.to_quaternion() @ mathutils.Vector((0, 0, -1))
     yaw = math.atan2(fwd.y, fwd.x); pitch = math.asin(max(-1, min(1, fwd.z)))
-    LON, LAT = {'hub': (152, 44), 'living': (150, 46), 'kitchen': (150, 48)}[VIEW]
+    LON, LAT = {'hub': (152, 44), 'living': (150, 46), 'kitchen': (150, 48), 'kitchen2': (150, 48)}[VIEW]
     cam.rotation_euler = mathutils.Vector((math.cos(yaw), math.sin(yaw), 0)).to_track_quat('-Z', 'Y').to_euler()
     cd = cam.data; cd.type = 'PANO'; cd.panorama_type = 'EQUIRECTANGULAR'
     cd.longitude_min = math.radians(-LON / 2); cd.longitude_max = math.radians(LON / 2)
