@@ -960,7 +960,7 @@
     play('efan_click', room ? { vol: 0.8, room: room } : { vol: d.auto && game && game.p.pos !== 'center' && game.p.pos !== 'bed' ? 0.5 : 0.8 });
     hotSig = 'none'; buildHot();
     if (d.auto && !save.seenFanOff) { save.seenFanOff = 1; hint(T('fan_off_hint'), 4.5); }
-    else if (d.on && !save.seenFan) { save.seenFan = 1; hint(T('fan_on_hint'), 4); }
+    else if (d.on && !d.cosmetic && !save.seenFan) { save.seenFan = 1; hint(T('fan_on_hint'), 4); }   // Chapter 2's sala fan does nothing for your sanity
   }
   // the sanity ring (see the logic): full ring = sane. Turns amber, then red; the warning names the fan that went off
   function sanityHUD(g) {
@@ -1858,7 +1858,7 @@
     }, 1650 + DL));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
-    var sk = curCh === 2 && { kal: 1, malik: 1, silip: 1, bangungot: 1 }[who] ? who + '_c2' : cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
+    var sk = ch1 && { kumot: 1, silip: 1, barang: 1, bangungot: 1 }[who] ? { kumot: 'kumot_c1', silip: 'silip', barang: 'barang', bangungot: 'bangungot_c1' }[who] : curCh === 2 && { kal: 1, malik: 1, silip: 1, bangungot: 1 }[who] ? who + '_c2' : cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
     var oh = $('over-hint'); oh.innerHTML = '';
     if (tips && tips.length) {
       var ht = document.createElement('b'); ht.className = 'surv-t'; ht.textContent = T('surv_t'); oh.appendChild(ht);
