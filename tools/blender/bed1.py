@@ -526,7 +526,8 @@ elif VIEW == 'kitchen_hide':   # inside the low cabinet on the kitchen's side wa
     camera(KW(-2.0, 2.55, 1.32), KW(1.3, 2.95, 1.05), lens=20)
 elif VIEW == 'curtain':     # facing the back door at the start of the hall
     if 'yarddark' in OPT:   # Chapter 2: no hall light, and a dark night outside the back door
-        bpy.data.objects['yardMoon'].data.energy *= 0.18; bpy.data.objects['moonSun'].data.energy *= 0.15
+        bpy.data.objects['yardMoon'].data.energy *= 0.35; bpy.data.objects['moonSun'].data.energy *= 0.2
+        cf2 = point('curtainDim', (CX + 0.15, D + 0.5, 1.9), 2.2, color=(0.75, 0.7, 0.62), radius=0.6); cf2.visible_glossy = False; cf2.visible_transmission = False   # just enough to see the cloth
     if 'candles' not in OPT and 'yarddark' not in OPT:   # the hall bulb's spill on the cloth and wall, open or shut (never seen in the glass)
         cf_ = point('curtainFill', (CX + 0.1, D + 0.35, 2.2), 6, color=(1.0, 0.62, 0.32), radius=0.25); cf_.visible_glossy = False; cf_.visible_transmission = False
     camera((CX + 0.02, D + 0.12, 1.5), (CX - 0.03, HY1 + 4.0, 1.4), lens=19)
