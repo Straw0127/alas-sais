@@ -464,7 +464,11 @@ def _curve_tube(name, pts, r0, r1, mat, res=12):
         bp_ = sp.bezier_points[i]; bp_.co = p; bp_.handle_left_type = bp_.handle_right_type = 'AUTO'
         bp_.radius = 1.0 + (r1 - 1.0) * i / max(1, len(pts) - 1)   # r1: end thickness as a fraction of the start
     o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o); cu.materials.append(mat)
-    return o
+    # turn it into a mesh right away, so it bends and moves with the rest of the body (jumpscares, collision checks)
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    mo = bpy.data.objects.new(name + 'M', me); bpy.context.collection.objects.link(mo); mo.matrix_world = o.matrix_world
+    bpy.data.objects.remove(o); bpy.data.curves.remove(cu); mo.name = name
+    return mo
 
 def mat_wetskin(name, c1, c2, vein=(0.18, 0.2, 0.26)):
     """Sallow, clammy skin: subsurface, a wet sheen, blotches and faint dark veins."""

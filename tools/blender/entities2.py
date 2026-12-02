@@ -176,7 +176,7 @@ def build_barang(loc=(0, 0, 0), rotz=0.0, stage=4, glow=1.0, right_hand=True):
         rnd = random.Random(4)
         hair.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.4   # greasy
         for i in range(140):
-            L = rnd.uniform(0.35, 0.95); a = rnd.uniform(-1.6, 1.6); front = i % 7 == 0
+            L = rnd.uniform(0.35, 0.95); a = rnd.uniform(-1.6, 1.6); front = i % 16 == 0 and abs(a) > 0.5   # a few strands over the cheeks, none across the eyes
             sx, sy = hx + 0.085 * math.sin(a), hy - (0.09 if front else -0.05 * math.cos(a) - 0.02)
             pts = [(sx + 0.004 * math.sin(i + k) * k + 0.01 * k * math.sin(a), sy - (0.012 * k if front else -0.008 * k), hz + 0.11 - L * k / 4) for k in range(5)]
             _curve_tube('brHairS%d' % i, pts, rnd.uniform(0.0008, 0.0013), 0.4, hair, res=6)
