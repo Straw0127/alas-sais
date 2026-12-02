@@ -280,7 +280,10 @@ def build_kalansing(x=0, y=0):
         sphere('kalSock%d' % s_, 0.03, (hx + s_ * 0.038, hy - 0.072, hz + 0.045), sock, scale=(1.05, 0.45, 0.8))
         sphere('kalGlint%d' % s_, 0.0028, (hx + s_ * 0.036, hy - 0.086, hz + 0.042), glint)
     # long wet black hair from the crown, hanging down to the floor around the face; a few strands across it
-    hair = mat_basic('kalHair', (0.005, 0.005, 0.006), 0.55)
+    hair = mat_basic('kalHair', (0.003, 0.003, 0.0035), 0.82)
+    try:
+        hb = hair.node_tree.nodes['Principled BSDF']; hb.inputs['Specular IOR Level'].default_value = 0.08
+    except Exception: pass
     sk = (0.092, 0.118, 0.14); C = (hx, hy + 0.02, hz + 0.02)
     def scalp(th, ph, lift=1.07):   # a point on the skull surface (th from the crown, ph around; ph=pi is the face), lifted a little
         return (C[0] + sk[0] * lift * math.sin(th) * math.sin(ph), C[1] + sk[1] * lift * math.sin(th) * math.cos(ph), C[2] + sk[2] * lift * math.cos(th))
@@ -296,8 +299,8 @@ def build_kalansing(x=0, y=0):
             ey = min(ey, hy - 0.1) - 0.015
         for k in range(1, 4):
             f_ = k / 3
-            pts.append((ex + (ex - hx) * 0.5 * f_ + _r.uniform(-0.012, 0.012), ey + ((ey - hy) * 0.4 * f_ if not face else -0.02 * f_) + _r.uniform(-0.012, 0.012), ez - L * f_ * _r.uniform(0.85, 1.0)))
-        _curve_tube('kalHairS%d' % i, pts, 0.0022, 0.4, hair, res=6)
+            pts.append((ex + (ex - hx) * 0.5 * f_ + _r.uniform(-0.03, 0.03), ey + ((ey - hy) * 0.4 * f_ if not face else -0.02 * f_) + _r.uniform(-0.02, 0.02), ez - L * f_ * _r.uniform(0.75, 1.0)))
+        _curve_tube('kalHairS%d' % i, pts, _r.uniform(0.0014, 0.003), 0.4, hair, res=6)   # uneven, wet clumps
     # the clinking: wires round the waist with tin cans, spoons, a ladle, a kitchen knife
     wire = mat_basic('kalWire', (0.25, 0.25, 0.24), 0.4, metal=1)
     tin = mat_noise('kalTin', (0.32, 0.32, 0.3), (0.55, 0.55, 0.52), scale=30, rough=0.32, bump=0.1); tin.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
