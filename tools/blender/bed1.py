@@ -62,6 +62,11 @@ box('hallCeil', (XB - XK, HY1 - HY0, 0.1), ((XK + XB) / 2, CY, 2.7), mat_plywood
 opp = box('hallOpp', (XB - XK, 0.1, 2.7), ((XK + XB) / 2, HY1 + 0.05, 1.35), hallW)
 LX = HXP(1.4); CX = HXP(-1.2)          # sala door and the curtained back door, both on the opposite wall
 cut(opp, box('salaDoor', (0.85, 0.5, 2.05), (LX, HY1 + 0.05, 1.02))); cut(opp, box('backDoor', (0.85, 0.5, 2.05), (CX, HY1 + 0.05, 1.02)))
+if OPT.get('saladoor') == 'closed':   # Chapter 2: the sala door is kept shut (no light comes out of it)
+    _sdm = mat_noise('salaDoorM', (0.11, 0.065, 0.035), (0.19, 0.115, 0.06), scale=8, bump=0.15, rough=0.7)
+    box('salaDoorLeaf', (0.83, 0.04, 2.02), (LX, HY1 + 0.03, 1.02), _sdm)
+    for _pz in (0.55, 1.45): box('salaDoorPanel%d' % int(_pz * 10), (0.6, 0.01, 0.62), (LX, HY1 + 0.005, _pz), _sdm)
+    sphere('salaDoorKnob', 0.03, (LX + 0.3, HY1 - 0.01, 1.0), mat_basic('salaKnob', (0.35, 0.28, 0.15), 0.3, metal=1))
 box('hallNearL', ((-W / 2) - XK, 0.1, 2.7), ((XK - W / 2) / 2, HY0 - 0.05, 1.35), hallW)
 box('hallNearR', (XB - W / 2, 0.1, 2.7), ((XB + W / 2) / 2, HY0 - 0.05, 1.35), hallW)
 box('hallEndB', (0.1, HY1 - HY0, 2.7), (XB + 0.05, CY, 1.35), hallW)

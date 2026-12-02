@@ -196,10 +196,29 @@ def build_living(MALIK=False, LIGHTS=False, TVOFF=True, LIT=False):
     galon(2.1, D - 0.4)
     wire_run([(0.95, D - 0.02, 1.36), (0.95, D - 0.02, H - 0.02), (0, D - 0.02, H - 0.02), (0, 2.6, H - 0.02)])
     # a stand fan between the sofa and the chairs (the blades are drawn and spun by the game; here only base, pole and cage)
-    fmetal = mat_basic('fanmetalL', (0.08, 0.09, 0.1), 0.35, metal=0.6)
-    cyl('lfanBase', 0.2, 0.04, (-0.3, 1.5, 0.02), fmetal); cyl('lfanPole', 0.02, 1.1, (-0.3, 1.5, 0.57), fmetal)
-    lcage = cyl('lfanCage', 0.24, 0.14, (-0.3, 1.5, 1.2), fmetal, rot=(math.radians(90), 0, math.radians(-60)), verts=24)
-    lcage.modifiers.new('w', 'WIREFRAME').thickness = 0.006
+    # a proper stand e-fan: weighted round base with buttons, telescopic pole, motor housing, wire grille with rings
+    # and spokes, blue rim and badge (the blades are drawn and spun by the game)
+    fbody = mat_basic('fanBodyL', (0.62, 0.62, 0.58), 0.38); fblue = mat_basic('fanBlueL', (0.06, 0.16, 0.36), 0.3)
+    chrome = mat_basic('fanChromeL', (0.55, 0.55, 0.55), 0.18, metal=1); grill = mat_basic('fanGrillL', (0.5, 0.5, 0.5), 0.3, metal=0.8)
+    FX, FY, FZ = -0.3, 1.5, 1.2
+    cyl('lfanBase', 0.21, 0.035, (FX, FY, 0.018), fbody, verts=48); sphere('lfanBaseDome', 0.13, (FX, FY, 0.035), fbody, scale=(1, 1, 0.32))
+    for k in range(4): box('lfanBtn%d' % k, (0.03, 0.02, 0.012), (FX - 0.045 + k * 0.03, FY - 0.125, 0.06), fblue if k == 0 else fbody)
+    cyl('lfanPole', 0.024, 0.62, (FX, FY, 0.36), fbody, verts=20); cyl('lfanCollar', 0.032, 0.045, (FX, FY, 0.68), fblue, verts=20)
+    cyl('lfanPoleUp', 0.016, 0.42, (FX, FY, 0.9), chrome, verts=16)
+    import mathutils
+    piv = bpy.data.objects.new('lfanHead', None); bpy.context.collection.objects.link(piv); piv.location = (FX, FY, FZ); piv.rotation_euler = (math.radians(90), 0, math.radians(-60))
+    def _p(o): o.parent = piv; return o
+    def _torus(name, R, r, z, mat):
+        bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=(0, 0, z), major_segments=64, minor_segments=8)
+        t = bpy.context.active_object; t.name = name; t.data.materials.append(mat); return _p(t)
+    _p(sphere('lfanMotor', 0.085, (0, 0, -0.12), fbody, scale=(1, 1, 1.15))); _p(cyl('lfanNeck', 0.03, 0.12, (0, -0.07, -0.12), fbody, rot=(math.radians(90), 0, 0)))
+    _torus('lfanRim', 0.245, 0.012, 0.0, fblue)
+    for side, z in ((0, 0.06), (1, -0.06)):
+        for R in (0.06, 0.12, 0.18, 0.225): _torus('lfanRing%d%d' % (side, int(R * 1000)), R, 0.0025, z * (1 - 0.15 * (R < 0.1)), grill)
+        for k in range(18):
+            a_ = k * 2 * math.pi / 18; m = (0.04 + 0.24) / 2
+            _p(cyl('lfanSpoke%d%d' % (side, k), 0.0018, 0.2, (m * math.cos(a_), m * math.sin(a_), z), grill, rot=(0, math.radians(90), a_), verts=5))
+    _p(cyl('lfanBadge', 0.04, 0.012, (0, 0, 0.068), fblue, verts=32)); _p(cyl('lfanBadgeIn', 0.022, 0.014, (0, 0, 0.07), chrome, verts=24))
     if MALIK:
         from entities import build_tiyanak
         build_tiyanak(0.15, D - 0.75, 0.0, crawl=True)

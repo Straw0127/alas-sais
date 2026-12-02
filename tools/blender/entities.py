@@ -280,23 +280,24 @@ def build_kalansing(x=0, y=0):
         sphere('kalSock%d' % s_, 0.03, (hx + s_ * 0.038, hy - 0.072, hz + 0.045), sock, scale=(1.05, 0.45, 0.8))
         sphere('kalGlint%d' % s_, 0.0028, (hx + s_ * 0.036, hy - 0.086, hz + 0.042), glint)
     # long wet black hair from the crown, hanging down to the floor around the face; a few strands across it
-    hair = mat_basic('kalHair', (0.006, 0.006, 0.007), 0.42)
-    cap = sphere('kalHairCap', 0.118, (hx, hy + 0.045, hz + 0.06), hair, scale=(0.86, 1.0, 1.1))   # the hair mass over the crown and back
-    cdm = cap.modifiers.new('d', 'DISPLACE'); ct = bpy.data.textures.new('kalCapT', 'WOOD'); ct.wood_type = 'BANDS'; ct.noise_scale = 0.01; cdm.texture = ct; cdm.strength = 0.006
-    for i in range(150):   # rooted over the whole scalp (crown, sides, back), falling over the skull and down to the floor
-        th = math.radians(_r.uniform(0, 105)); ph = _r.uniform(-math.pi, math.pi)
-        if th > math.radians(60) and math.cos(ph) < -0.2: continue        # not over the face itself
-        ux, uy, uz = math.sin(th) * math.sin(ph), math.sin(th) * math.cos(ph), math.cos(th)
-        sx, sy, sz = hx + 0.092 * ux, hy + 0.02 + 0.118 * uy, hz + 0.02 + 0.14 * uz
-        front = math.cos(ph) < -0.5 and i % 2 == 0
-        L = _r.uniform(0.8, 1.0) * sz
-        pts = [(sx, sy, sz), (hx + 0.12 * ux + 0.01 * _r.uniform(-1, 1), (hy - 0.14 if front else hy + 0.02 + 0.15 * uy), sz - 0.12)]
-        for k in range(1, 5):
-            f_ = k / 4
-            px = hx + ux * (0.13 + 0.12 * f_) + _r.uniform(-0.03, 0.03)
-            py = (hy - 0.15 - 0.03 * f_ if front else hy + 0.02 + uy * (0.15 + 0.1 * f_)) + _r.uniform(-0.025, 0.025)
-            pts.append((px, py, max(0.01, sz - 0.12 - (L - 0.12) * f_)))
-        _curve_tube('kalHairS%d' % i, pts, 0.0042, 0.35, hair, res=8)
+    hair = mat_basic('kalHair', (0.005, 0.005, 0.006), 0.55)
+    sk = (0.092, 0.118, 0.14); C = (hx, hy + 0.02, hz + 0.02)
+    def scalp(th, ph, lift=1.07):   # a point on the skull surface (th from the crown, ph around; ph=pi is the face), lifted a little
+        return (C[0] + sk[0] * lift * math.sin(th) * math.sin(ph), C[1] + sk[1] * lift * math.sin(th) * math.cos(ph), C[2] + sk[2] * lift * math.cos(th))
+    cap = sphere('kalHairCap', 0.112, (hx, hy + 0.035, hz + 0.05), hair, scale=(0.84, 1.0, 1.12))   # dark under-layer so no scalp shows between strands
+    for i in range(320):   # strands lie over the scalp from the parting down to the hairline, then hang to the floor
+        ph = _r.uniform(-math.pi, math.pi); th0 = _r.uniform(0.05, 0.6)
+        face = math.cos(ph) < -0.45
+        pts = [scalp(th0, ph, 1.05)]
+        for th in (0.9, 1.3, 1.65): pts.append(scalp(max(th0 + 0.1, th), ph, 1.08 + 0.04 * (th - 0.9)))
+        ex, ey, ez = pts[-1]
+        L = max(0.05, ez - 0.01)
+        if face:   # the curtain of hair in front of her face
+            ey = min(ey, hy - 0.1) - 0.015
+        for k in range(1, 4):
+            f_ = k / 3
+            pts.append((ex + (ex - hx) * 0.5 * f_ + _r.uniform(-0.012, 0.012), ey + ((ey - hy) * 0.4 * f_ if not face else -0.02 * f_) + _r.uniform(-0.012, 0.012), ez - L * f_ * _r.uniform(0.85, 1.0)))
+        _curve_tube('kalHairS%d' % i, pts, 0.0022, 0.4, hair, res=6)
     # the clinking: wires round the waist with tin cans, spoons, a ladle, a kitchen knife
     wire = mat_basic('kalWire', (0.25, 0.25, 0.24), 0.4, metal=1)
     tin = mat_noise('kalTin', (0.32, 0.32, 0.3), (0.55, 0.55, 0.52), scale=30, rough=0.32, bump=0.1); tin.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
