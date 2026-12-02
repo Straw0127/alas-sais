@@ -591,6 +591,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 @keyframes snFlick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) rotate(-3deg)}60%{transform:scale(1.05,.94) rotate(2deg)}}
 .sn-fan.sn-candle{inset:7px!important;width:26px!important;height:26px!important}
 .cred-attr{white-space:pre-line;line-height:1.6 !important}
+#st-tap{bottom:26px !important;font:500 15px Oswald,sans-serif !important;letter-spacing:3px;text-transform:uppercase;color:#d9c8a6 !important;opacity:.9 !important;animation:tapblink2 2.2s ease-in-out infinite !important}@keyframes tapblink2{50%{opacity:.45}}
 </style>
 </head>
 <body>
@@ -3852,7 +3853,7 @@ if (typeof module !== 'undefined') module.exports = C1;
       var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false, auto = 0;
       var el = $('scr-story'), bg = $('st-bg'), tx = $('st-t');
       $('st-skip').textContent = T('story_skip'); $('st-tap').textContent = T('story_tap');
-      function end() { if (fin) return; fin = true; clearTimeout(auto); stop(amb_, 0.6); el.onclick = null; done(); }
+      function end() { if (fin) return; fin = true; clearTimeout(auto); stop(amb_, 0.6); el.onpointerup = null; done(); }
       function next() {
         if (busy) return; i++; if (i >= cards.length) { end(); return; }
         busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
@@ -3862,7 +3863,7 @@ if (typeof module !== 'undefined') module.exports = C1;
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
         }, i ? 650 : 50);
       }
-      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap; Skip ends it
+      el.onpointerup = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap (pointerup: the page blocks synthetic clicks on touch); Skip ends it
       show('scr-story'); next();
     });
   }

@@ -1919,7 +1919,7 @@
       var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false, auto = 0;
       var el = $('scr-story'), bg = $('st-bg'), tx = $('st-t');
       $('st-skip').textContent = T('story_skip'); $('st-tap').textContent = T('story_tap');
-      function end() { if (fin) return; fin = true; clearTimeout(auto); stop(amb_, 0.6); el.onclick = null; done(); }
+      function end() { if (fin) return; fin = true; clearTimeout(auto); stop(amb_, 0.6); el.onpointerup = null; done(); }
       function next() {
         if (busy) return; i++; if (i >= cards.length) { end(); return; }
         busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
@@ -1929,7 +1929,7 @@
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
         }, i ? 650 : 50);
       }
-      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap; Skip ends it
+      el.onpointerup = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap (pointerup: the page blocks synthetic clicks on touch); Skip ends it
       show('scr-story'); next();
     });
   }
