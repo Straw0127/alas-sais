@@ -1904,7 +1904,7 @@ var C1 = (function () {
         p.travel.left -= dt;
         if (p.travel.left <= 0) { var to = p.travel.to, fr = p.travel.from; p.travel = null; p.pos = to; emit('arrive', { to: to, from: fr }); if (to === 'bed') emit('hide'); if (fr === 'bed') emit('unhide'); }
       }
-      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed'; p.battery = 100;   // always on, no battery
+      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed' && p.pos !== 'cabinet'; p.battery = 100;   // always on, no battery (at the aparador and the door: dark until you flash)
       if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
       if (p.peek > 0) {   // the flash down the hall: a moment, then black
         p.peek -= dt;
@@ -3335,8 +3335,9 @@ if (typeof module !== 'undefined') module.exports = C1;
     });
   }
   function c1LitKey() {   // the flashlight-lit render that the beam reveals
-    var p = game.p; if (!p.light || p.travel) return null;
-    if (p.pos === 'cabinet') return 'c1_cab_' + game.b.st + '_lit';
+    var p = game.p; if (p.travel) return null;
+    if (p.pos === 'cabinet') return p.flashT > 0 ? 'c1_cab_' + game.b.st + '_lit' : null;   // the aparador: dark until you double-tap a flash
+    if (!p.light) return null;
     if (p.pos === 'center' && !game.house.curtain) return 'c1p_hub_lit';
     return null;
   }

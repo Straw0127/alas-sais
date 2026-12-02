@@ -230,7 +230,7 @@ var C1 = (function () {
         p.travel.left -= dt;
         if (p.travel.left <= 0) { var to = p.travel.to, fr = p.travel.from; p.travel = null; p.pos = to; emit('arrive', { to: to, from: fr }); if (to === 'bed') emit('hide'); if (fr === 'bed') emit('unhide'); }
       }
-      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed'; p.battery = 100;   // always on, no battery
+      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed' && p.pos !== 'cabinet'; p.battery = 100;   // always on, no battery (at the aparador and the door: dark until you flash)
       if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
       if (p.peek > 0) {   // the flash down the hall: a moment, then black
         p.peek -= dt;

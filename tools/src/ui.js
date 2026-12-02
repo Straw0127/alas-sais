@@ -1401,8 +1401,9 @@
     });
   }
   function c1LitKey() {   // the flashlight-lit render that the beam reveals
-    var p = game.p; if (!p.light || p.travel) return null;
-    if (p.pos === 'cabinet') return 'c1_cab_' + game.b.st + '_lit';
+    var p = game.p; if (p.travel) return null;
+    if (p.pos === 'cabinet') return p.flashT > 0 ? 'c1_cab_' + game.b.st + '_lit' : null;   // the aparador: dark until you double-tap a flash
+    if (!p.light) return null;
     if (p.pos === 'center' && !game.house.curtain) return 'c1p_hub_lit';
     return null;
   }
