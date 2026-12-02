@@ -572,9 +572,9 @@ if JS:
     elif JS == 'barang':   build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); P0 = (fx - 0.45, AY + 0.1, 0); FL = (0, -0.23, 1.45); DC = 0.42
     # ---- Chapter 1, seen from the middle of the room (FNAF4): a slow approach you watch, then it is on you
     elif JS == 'kumoth':   # she comes in through the door and walks straight up to you, bending to your face at the end
-        build_kumot_batibat(0, 0); P0 = (dx, D - 0.15, 0); FL = (0, -0.5, 2.12); BEND = 0 if f < 4 else 34 * (f - 3) / 4.0
-        OP = [(0.0, (dx, D - 0.15, 0), 0, 1), (0.2, (dx + 0.05, D - 0.75, 0), 0, 1), (0.45, (dx + 0.15, D - 1.55, 0), 0, 1), (0.7, (0.12, 1.2, 0), 0, 1), (1.0, (0.22, 0.62, 0), 0, 1)]
-        LENS1 = 24; APPROACH = True
+        build_kumot_batibat(0, 0); P0 = (dx, D - 0.15, 0); FL = (0, -0.5, 2.12); BEND = 0   # she stays upright, towering over you, looking down
+        OP = [(0.0, (dx, D - 0.15, 0), 0, 1), (0.2, (dx + 0.05, D - 0.75, 0), 0, 1), (0.45, (dx + 0.15, D - 1.45, 0), 0, 1), (0.7, (0.18, 1.9, 0), 0, 1), (1.0, (0.22, 1.5, 0), 0, 1)]
+        LENS1 = 40; APPROACH = True   # the lens closes in on her face
     elif JS == 'silipw':   # smashes in through the window (glass and bars gone), hangs there a moment, then comes at you
         build_manananggal(0, 0, 0, wing=0.85 if f < 1 or f >= 4 else 0.3); P0 = (W / 2 + 0.55, WY, 1.05); FL = (0, -0.1, 0.66); BREAK = ('bar', 'barH', 'cz', 'sashV'); BREAK_AT = 1
         OP = [(0.0, (W / 2 + 0.55, WY, 1.05), 0, 1), (0.15, (W / 2 - 0.25, WY, 1.15), 0, 1), (0.4, (W / 2 - 0.6, WY - 0.05, 1.1), 0, 1), (0.7, (0.95, 1.15, 1.0), 0, 1), (1.0, (0.45, 0.58, 1.05), 0, 1)]
