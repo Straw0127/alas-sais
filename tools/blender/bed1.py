@@ -2,7 +2,7 @@ import os
 """Chapter 1 bedroom (Lola's room): door, curtained window with iron grill, old aparador, bed.
 usage: python3 bed1.py -- out.png SAMPLES --view=hub|door|window|cabinet [--curtain=open|closed] [--door=ajar|open|closed]
        [--silip=0..3] [--barang=0..4] [--kumot]"""
-import sys, os, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, math, random, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 sc = reset()
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -346,6 +346,12 @@ cyl('fanBase', 0.2, 0.04, (1.45, 0.55, 0.02), metal); cyl('fanPole', 0.02, 1.1, 
 cage = cyl('fanCage', 0.24, 0.14, (1.45, 0.55, 1.2), metal, rot=(math.radians(90), 0, math.radians(35)), verts=24)
 cage.modifiers.new('w', 'WIREFRAME').thickness = 0.006
 grime(W, D, H, seed=3, n=12)
+# a stain on the back wall must not hang in the air across the doorway (it showed as a pale box in front of Kumot)
+for o_ in list(bpy.data.objects):
+    if re.match(r'(g|drip)\d+$', o_.name):
+        bb_ = [o_.matrix_world @ Vector(c) for c in o_.bound_box]
+        x0, x1 = min(v.x for v in bb_), max(v.x for v in bb_); z0 = min(v.z for v in bb_); y_ = sum(v.y for v in bb_) / 8
+        if abs(y_ - D) < 0.05 and x1 > dx - 0.46 and x0 < dx + 0.46 and z0 < 2.1: bpy.data.objects.remove(o_)
 # claw scratches on the floor in front of the aparador, and a dark stain by the window
 decal('floorScratch', scr, (fx - 0.35, AY - 0.1, 0.003), (0.4, 0.3), 'z')
 decal('winStain', mat_stain('winStain', (0.05, 0.03, 0.02), scale=3), (W / 2 - 0.006, WY, 0.6), (0.9, 0.7), '-x')

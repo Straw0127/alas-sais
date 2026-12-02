@@ -108,12 +108,16 @@ def build_kumot(x=0, y=0, cloth_frames=70, peer=False):
     sphere('kEyeBall', 0.02, (x - 0.02, y + ey, ez), eyeM)
     pupil = mat_basic('kPupil', (0, 0, 0), 0.2)
     sphere('kPupil', 0.006, (x - 0.025, y + ey - 0.019, ez + 0.002), pupil)
-    # long grey fingers emerging at the front hem
+    # (v3) her hands slip out of the shroud: a thin wrist, a bony palm, five long knuckled fingers hanging and curling,
+    # dark nails (named kFinger* so the shroud pass gives them the dead grey skin)
+    import entities2
     for s in (-1, 1):
-        for i in range(4):
-            fv = [(0, 0, 0), (0.012 * i - 0.02, -0.07, -0.08), (0.018 * i - 0.03, -0.1, -0.26), (0.024 * i - 0.03, -0.08, -0.42), (0.026 * i - 0.03, -0.05, -0.47)]
-            fo = skin_body('kFinger%d%d' % (s, i), fv, [(0, 1), (1, 2), (2, 3), (3, 4)], [0.012, 0.011, 0.008, 0.005, 0.002], skin, sub=1,
-                           loc=(x + s * 0.26 + 0.025 * i * s, y - 0.32, 1.28))
+        wx_, wy_ = x + s * 0.28, y - 0.33
+        skin_body('kFingerWrist%d' % s, [(wx_, wy_ + 0.04, 1.4), (wx_, wy_, 1.31), (wx_ + s * 0.005, wy_ - 0.01, 1.25)], [(0, 1), (1, 2)], [0.03, 0.024, (0.034, 0.016)], skin, sub=2)   # wrist into a flat bony back of the hand
+        before_ = set(o.name for o in bpy.data.objects)
+        entities2._claws('kHand%d' % s, (wx_, wy_ - 0.012, 1.24), (s * 0.05, -0.2, -1.0), skin, n=4, L=0.19, spread=0.013, curl=0.035, splay=0.07, palm=1.3)   # hanging, fingers together, gnarled
+        for o_ in bpy.data.objects:
+            if o_.name not in before_ and not o_.name.endswith(tuple('N%d' % k for k in range(5))): o_.name = 'kFinger' + o_.name
     return body, cloth
 
 # ---------------------------------------------------------------- MALIKMATA
@@ -297,29 +301,47 @@ def build_kumot_batibat(x=0, y=0, peer=False):
     nt = shroud.node_tree; b = nt.nodes['Principled BSDF']
     try: b.inputs['Sheen Weight'].default_value = 0.5; b.inputs['Sheen Tint'].default_value = (0.8, 0.75, 0.6, 1)
     except Exception: pass
-    # (look-dev v2) old linen: a fine weave in the bump, damp yellow-brown blotches, and grime rising from the hem
-    tc = nt.nodes.new('ShaderNodeTexCoord'); wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 260; wv.inputs['Distortion'].default_value = 2
-    nt.links.new(tc.outputs['Object'], wv.inputs['Vector'])
-    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.18; nt.links.new(wv.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
-    ns = nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3.2; ns.inputs['Detail'].default_value = 8; nt.links.new(tc.outputs['Object'], ns.inputs['Vector'])
-    sr = nt.nodes.new('ShaderNodeValToRGB'); sr.color_ramp.elements[0].position = 0.52; sr.color_ramp.elements[1].position = 0.62
-    sr.color_ramp.elements[0].color = (1, 1, 1, 1); sr.color_ramp.elements[1].color = (0.42, 0.3, 0.16, 1); nt.links.new(ns.outputs['Fac'], sr.inputs['Fac'])
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
-    hem = nt.nodes.new('ShaderNodeMapRange'); hem.inputs['From Min'].default_value = 0.0; hem.inputs['From Max'].default_value = 0.7; hem.inputs['To Min'].default_value = 0.25; hem.inputs['To Max'].default_value = 1.0
-    nt.links.new(sep.outputs['Z'], hem.inputs['Value'])
+    # (v3) old, yellowed lamay linen: a visible over-under weave, big damp tea-coloured blotches, grey mildew specks,
+    # grime soaking up from the hem, and a slightly fuzzy sheen
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    def wave_(axis, scl):
+        w_ = nt.nodes.new('ShaderNodeTexWave'); w_.wave_type = 'BANDS'; w_.bands_direction = axis; w_.inputs['Scale'].default_value = scl; w_.inputs['Distortion'].default_value = 0.6
+        nt.links.new(tc.outputs['Object'], w_.inputs['Vector']); return w_
+    wx, wz = wave_('X', 340), wave_('Z', 340)
+    weave = nt.nodes.new('ShaderNodeMath'); weave.operation = 'MULTIPLY'; nt.links.new(wx.outputs['Fac'], weave.inputs[0]); nt.links.new(wz.outputs['Fac'], weave.inputs[1])
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.35; bm.inputs['Distance'].default_value = 0.002
+    nt.links.new(weave.outputs[0], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+    def noise_(scl, det=8): n_ = nt.nodes.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = scl; n_.inputs['Detail'].default_value = det; nt.links.new(tc.outputs['Object'], n_.inputs['Vector']); return n_
+    def ramp_(src, p0, p1, c0, c1):
+        r_ = nt.nodes.new('ShaderNodeValToRGB'); r_.color_ramp.elements[0].position = p0; r_.color_ramp.elements[1].position = p1
+        r_.color_ramp.elements[0].color = c0; r_.color_ramp.elements[1].color = c1; nt.links.new(src, r_.inputs['Fac']); return r_
+    def mul_(a_, b_):
+        m_ = nt.nodes.new('ShaderNodeMix'); m_.data_type = 'RGBA'; m_.blend_type = 'MULTIPLY'; m_.inputs['Factor'].default_value = 1
+        nt.links.new(a_, m_.inputs['A']); nt.links.new(b_, m_.inputs['B']); return m_.outputs['Result']
     base_ = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].links else None
-    m1 = nt.nodes.new('ShaderNodeMix'); m1.data_type = 'RGBA'; m1.blend_type = 'MULTIPLY'; m1.inputs['Factor'].default_value = 1
-    if base_: nt.links.new(base_, m1.inputs['A'])
-    nt.links.new(sr.outputs['Color'], m1.inputs['B'])
-    m2 = nt.nodes.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MULTIPLY'; m2.inputs['Factor'].default_value = 1
-    nt.links.new(m1.outputs['Result'], m2.inputs['A']); nt.links.new(hem.outputs['Result'], m2.inputs['B']); nt.links.new(m2.outputs['Result'], b.inputs['Base Color'])
+    age = ramp_(noise_(1.4, 4).outputs['Fac'], 0.3, 0.7, (0.9, 0.86, 0.74, 1), (0.66, 0.56, 0.38, 1))          # uneven yellowing
+    blot = ramp_(noise_(3.0).outputs['Fac'], 0.5, 0.57, (1, 1, 1, 1), (0.36, 0.25, 0.12, 1))                     # damp blotches, hard edged
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 60; nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    mold = ramp_(vo.outputs['Distance'], 0.03, 0.09, (0.3, 0.32, 0.28, 1), (1, 1, 1, 1))                       # mildew specks
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+    hem = nt.nodes.new('ShaderNodeMapRange'); hem.inputs['From Min'].default_value = 0.0; hem.inputs['From Max'].default_value = 0.8; hem.inputs['To Min'].default_value = 0.18; hem.inputs['To Max'].default_value = 1.0
+    nt.links.new(sep.outputs['Z'], hem.inputs['Value'])
+    wv_c = ramp_(weave.outputs[0], 0.0, 0.6, (0.82, 0.8, 0.75, 1), (1, 1, 1, 1))                                  # the weave shows in the colour too
+    c_ = mul_(base_, age.outputs['Color']) if base_ else age.outputs['Color']
+    c_ = mul_(c_, blot.outputs['Color']); c_ = mul_(c_, mold.outputs['Color']); c_ = mul_(c_, wv_c.outputs['Color']); c_ = mul_(c_, hem.outputs['Result'])
+    nt.links.new(c_, b.inputs['Base Color'])
+    rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.75; rr.inputs['To Max'].default_value = 0.95; nt.links.new(blot.outputs['Color'], rr.inputs['Value']); nt.links.new(rr.outputs['Result'], b.inputs['Roughness'])
     # damp yellow-brown stains on the shroud
     st = mat_stain('shroudStain', (0.2, 0.14, 0.07), scale=3)
     cloth.data.materials.clear(); cloth.data.materials.append(shroud)
-    wd = cloth.modifiers.new('wrinkle', 'DISPLACE'); wt = bpy.data.textures.new('kWrinkle', 'DISTORTED_NOISE'); wt.noise_scale = 0.09; wt.distortion = 1.5
-    wd.texture = wt; wd.strength = 0.012; wd.texture_coords = 'OBJECT'
+    wd = cloth.modifiers.new('wrinkle', 'DISPLACE'); wt = bpy.data.textures.new('kWrinkle', 'DISTORTED_NOISE'); wt.noise_scale = 0.06; wt.distortion = 1.0
+    wd.texture = wt; wd.strength = 0.006   # creases in cloth, not lumps of clay
+    # break up the flat panels where the cloth hangs between her arms: soft sags, then smooth the hard fold lines
+    sg = cloth.modifiers.new('sag', 'DISPLACE'); stx = bpy.data.textures.new('kSag', 'CLOUDS'); stx.noise_scale = 0.22; stx.noise_depth = 2
+    sg.texture = stx; sg.strength = 0.03; sg.texture_coords = 'OBJECT'
+    sm = cloth.modifiers.new('soft', 'SMOOTH'); sm.factor = 0.6; sm.iterations = 6; wd.texture_coords = 'OBJECT'
     # grey, clammy skin on her hands; long dark nails
-    gsk = mat_wetskin('kSkinV2', (0.2, 0.2, 0.19), (0.32, 0.31, 0.29), vein=(0.12, 0.13, 0.17))
+    gsk = mat_wetskin('kSkinV2', (0.09, 0.09, 0.085), (0.15, 0.145, 0.135), vein=(0.05, 0.05, 0.07))   # dark grey dead fingers
     for o_ in bpy.data.objects:
         if o_.name.startswith('kFinger') or o_.name == 'kumotBody': o_.data.materials.clear(); o_.data.materials.append(gsk)
     w = bpy.data.objects.get('kHeadWrap')

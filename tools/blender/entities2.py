@@ -22,18 +22,18 @@ def _bone(name, a, b, r, mat):
     return o
 
 
-def _claws(prefix, wrist, dirv, mat, n=4, L=0.17, spread=0.035, curl=-0.05):
+def _claws(prefix, wrist, dirv, mat, n=4, L=0.17, spread=0.035, curl=-0.05, splay=0.22, palm=1.0):
     """Long thin fingers ending in hooked nails."""
     nail = mat_basic(prefix + 'Nail', (0.05, 0.04, 0.03), 0.25)
     w = Vector(wrist); d = Vector(dirv).normalized()
     side = d.cross(Vector((0, 0, 1)))
     if side.length < 1e-3: side = Vector((1, 0, 0))
     side.normalize()
-    sphere(prefix + 'Palm', 0.026, tuple(w - d * 0.02), mat, scale=(1.2, 1.0, 0.55))   # (v2) a bony palm, not a fork
+    sphere(prefix + 'Palm', 0.026 * palm, tuple(w - d * 0.02 * palm), mat, scale=(1.2, 1.0, 0.55 * palm))   # (v2) a bony palm, not a fork
     lens = [0.82, 1.0, 0.95, 0.78, 0.6]
     for i in range(n):
         u = (i - (n - 1) / 2); off = side * (u * spread)
-        di = (d + side * u * 0.22).normalized()   # fingers splay apart
+        di = (d + side * u * splay).normalized()   # fingers splay apart
         Li = L * lens[i % 5]
         p0 = w + off; k1 = p0 + di * Li * 0.42 + Vector((0, 0, 0.012)); k2 = k1 + di * Li * 0.33 + Vector((0, 0, curl * 0.5)); p2 = k2 + di * Li * 0.25 + Vector((0, 0, curl))
         skin_body('%sF%d' % (prefix, i), [tuple(p0), tuple(k1), tuple(k2), tuple(p2)], [(0, 1), (1, 2), (2, 3)], [0.0085, 0.0095, 0.0075, 0.005], mat, sub=2)   # knuckles
