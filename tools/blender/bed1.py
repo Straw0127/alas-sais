@@ -346,10 +346,7 @@ monobloc(0.9, 0.9, rotz=math.radians(160))
 clothesline(-1.95, -0.9, D - 0.25, 2.05, n=3)
 wire_run([(dx + 0.75, D - 0.02, 1.36), (dx + 0.75, D - 0.02, H - 0.02), (0.1, D - 0.02, H - 0.02), (0.1, 2.3, H - 0.02)])
 # (the rolled banig read as a white pipe on the floor, removed)
-metal = mat_basic('fanmetal', (0.08, 0.09, 0.1), 0.35, metal=0.6)
-cyl('fanBase', 0.2, 0.04, (1.45, 0.55, 0.02), metal); cyl('fanPole', 0.02, 1.1, (1.45, 0.55, 0.57), metal)
-cage = cyl('fanCage', 0.24, 0.14, (1.45, 0.55, 1.2), metal, rot=(math.radians(90), 0, math.radians(35)), verts=24)
-cage.modifiers.new('w', 'WIREFRAME').thickness = 0.006
+from rooms import build_efan; build_efan('b', 1.45, 0.55, 1.2, 35)   # Lola's stand fan
 grime(W, D, H, seed=3, n=12)
 # a stain on the back wall must not hang in the air across the doorway (it showed as a pale box in front of Kumot)
 for o_ in list(bpy.data.objects):
