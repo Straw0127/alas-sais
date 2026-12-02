@@ -1927,7 +1927,7 @@
           bg.classList.remove('drift'); void bg.offsetWidth; bg.classList.add('drift');
           bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
-        }, i ? 650 : 50);
+        }, i ? 400 : 50);
       }
       el.onpointerup = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap (pointerup: the page blocks synthetic clicks on touch); Skip ends it
       show('scr-story'); next();
