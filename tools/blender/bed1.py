@@ -469,7 +469,7 @@ if 'k2' in OPT:
     box('entFrameT', (EW + 0.16, 0.12, 0.1), KW(DXL + 0.02, DYL, 2.1), wdoor)
     for sx_ in (-1, 1): box('entFrame%d' % sx_, (0.08, 0.12, 2.1), KW(DXL + 0.02, DYL + sx_ * (EW / 2 + 0.04), 1.05), wdoor)
     ox_, oy_, _ = KW(DXL - 1.8, DYL, 0); plane('yard', (4, 4), (ox_, oy_, -0.01), mat=mat_noise('yardM', (0.02, 0.025, 0.018), (0.04, 0.045, 0.03), scale=3))
-    point('yardMoon', KW(DXL - 2.4, DYL - 0.5, 2.6), 25, color=(0.55, 0.65, 1.0), radius=0.6)   # a cold night beyond the door
+    point('yardMoon', KW(DXL - 2.4, DYL - 0.5, 2.6), 12, color=(0.55, 0.65, 1.0), radius=1.4)   # a cold night beyond the door
     wax2 = mat_basic('wax2', (0.85, 0.82, 0.7), 0.4)
     cx2, cy2, _ = KW(-0.4, 1.1, 0)
     cyl('kCandleWax', 0.02, 0.13 if OPT.get('kcandle', 'on') != 'out' else 0.11, (cx2, cy2, 0.78 + 0.065), wax2, verts=12)
@@ -477,7 +477,7 @@ if 'k2' in OPT:
     if OPT.get('kcandle', 'on') != 'out':
         f2_ = sphere('kCandleFlame', 0.012, (cx2, cy2, 0.78 + 0.15), mat_basic('kFlameM', (1.0, 0.7, 0.3), 0.5, emit=(1.0, 0.55, 0.15), emit_str=45), scale=(1, 1, 2.3)); f2_.visible_shadow = False
         point('kCandleL', (cx2, cy2, 0.78 + 0.19), 9, color=(1.0, 0.52, 0.18), radius=0.05)
-        point('kCandleBounce', KW(0.0, 1.6, 1.9), 14, color=(1.0, 0.6, 0.28), radius=1.0)
+        point('kCandleBounce', KW(-0.3, 1.3, 1.15), 11, color=(1.0, 0.6, 0.28), radius=1.8)   # low and wide: a soft glow, no hard shadow line across the back wall
     if KS:
         from entities import build_kalansing
         before_k = set(o.name for o in bpy.data.objects); build_kalansing(0, 0)
