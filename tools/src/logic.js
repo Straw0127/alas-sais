@@ -225,7 +225,7 @@ var AS = (function () {
       if (a === 'salt' && room === 'kitchen' && CH2) {
         if (p.salt <= 0 || p.hidden) return false;
         p.salt--; p.refillT = 0; emit('salt', { left: p.salt });
-        var c_ = g.c; if (c_.st === 1 || c_.st === 2) { c_.st--; c_.tick = 0; c_.cool = 3; c_.t = c_.win; emit('kal_back', { st: c_.st }); }
+        var c_ = g.c; if (c_.st === 1 || c_.st === 2) { c_.st--; if (c_.st === 0) c_.pre = 1; c_.tick = 0; c_.cool = 3; c_.t = c_.win; emit('kal_back', { st: c_.st }); }
         else if (c_.st === 3) emit('salt_useless');
         return true;
       }
@@ -283,7 +283,7 @@ var AS = (function () {
       var bmax = 8 * (1 - 0.55 * p.puff);
       if (p.holdBreath) { p.breath -= dt * (1 + p.puff); if (p.breath <= 0) { p.breath = 0; p.holdBreath = false; emit('gasp'); g.noise = clamp(g.noise + 25, 0, 100); g._gasp = g.time; } }
       else p.breath = Math.min(bmax, p.breath + dt * 1.6 * (1 - 0.5 * p.puff));
-      if (p.light) { p.battery -= dt * (g.dark ? 0.45 : 0.55); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('battery_dead'); } }
+      if (p.light && !CH2) { p.battery -= dt * (g.dark ? 0.45 : 0.55); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('battery_dead'); } }
       g.noise = Math.max(0, g.noise - dt * 6);
       if (CH2 && p.refilling) { if (p.travel || p.hidden || p.room !== 'kitchen') p.refilling = false; else { p.refillT = (p.refillT || 0) + dt; if (p.refillT >= 6) { p.salt = 5; p.refillT = 0; p.refilling = false; emit('salt_refill'); } } }
 
@@ -527,6 +527,10 @@ var AS = (function () {
         if (m.tick >= 6) {
           m.tick = 0;
           if (m.cool <= 0 && roll(lv * 0.55) && canEscalate()) {
+            if ((m.pre || 0) < 2) {   // she stirs first: a small giggle, then something crawling under the sala chairs
+              m.pre = (m.pre || 0) + 1; emit('malik_far', { pre: m.pre }); emit('cue', { id: m.pre === 1 ? 'giggle' : 'scuffs_far', room: 'living', cap: 'cap_giggle', vol: m.pre === 1 ? 0.15 : 0.25 }); return;
+            }
+            m.pre = 0;
             m.st = 1; m.mode = H.power && rnd() < 0.5 ? 'tv' : 'dark'; m.lock = 0; m.hid = 0; m.tvOff = false;
             m.t = m.win * (m.mode === 'tv' ? 1.25 : 1);
             if (m.mode === 'tv') { H.tv = true; emit('malik_tv'); } else { H.tv = false; emit('malik_dark'); emit('cue', { id: 'giggle', room: 'living', cap: 'cap_giggle', vol: 0.3 }); }
@@ -568,6 +572,9 @@ var AS = (function () {
         if (c.tick >= 5) {
           c.tick = 0;
           if (c.cool <= 0 && roll(lv + g.noise / 14) && (c.st < 1 || canEscalate())) {
+            if (c.st === 0 && (c.pre || 0) < 2) {   // first out in the yard: clinking far off, then nearer (as in Chapter 1, more steps before she is at the door)
+              c.pre = (c.pre || 0) + 1; emit('kal_far', { pre: c.pre }); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_clinks_far', vol: c.pre === 1 ? 0.12 : 0.22 }); return;
+            }
             c.st++;
             if (c.st === 1) { emit('kal_step', { st: 1 }); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_frontdoor', vol: 0.35 }); }
             else if (c.st === 2) { c.t = c.win; emit('kal_step', { st: 2 }); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_clinks_near', vol: 0.5 }); }
@@ -591,7 +598,7 @@ var AS = (function () {
       if (c.t <= 0) kalLeave();
     }
     function toStep3() { var c = g.c; c.st = 3; c.t = lerp(6, 7.5, diff); c.grace = 2.2; c.loud = 0; c.sniff = 1.2; c.away = 0; c.huntCue = false; emit('kal_in'); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_kal_in' }); }
-    function kalLeave() { var c = g.c; c.st = 0; c.cool = lerp(12, 7, diff); c.tick = 0; emit('kal_leave'); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_kal_leave', vol: 0.25 }); }
+    function kalLeave() { var c = g.c; c.st = 0; c.pre = 0; c.cool = lerp(12, 7, diff); c.tick = 0; emit('kal_leave'); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_kal_leave', vol: 0.25 }); }
 
     // SILIP: as in Chapter 1. Far wings first, then nearer; at the glass (step 3) she scratches: the curtain must be shut,
     // and held shut until she flies off. Open it while she is there and she sees you.

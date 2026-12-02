@@ -578,7 +578,18 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-story .bg.drift{animation:stDrift 9s ease-out forwards}@keyframes stDrift{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-1.5%)}}
 #st-t{font-size:25px !important;line-height:1.6 !important;max-width:780px;margin:0 auto !important}
 .wtiles{align-self:stretch}.wt b{font-size:16px !important}.wt svg{width:38px;height:38px}
-#st-tap{display:none}#scr-story{cursor:default}
+#scr-story{cursor:pointer}
+/* the in-night phone: smaller, so the subtitles beside it are never covered */
+#phone{transform-origin:left bottom;transform:translateY(130%) rotate(-5deg) scale(.66) !important}
+#phone.show{transform:translateY(0) rotate(-5deg) scale(.66) !important}
+#sub{left:calc(50% + 80px) !important;max-width:560px !important;font-size:22px !important}
+
+/* sanity icon: a candle (its flame flickers; out while the candle is out) */
+.sn-candle .sn-wax{fill:#d9cfba}.sn-candle .sn-drip{fill:#efe6d2}.sn-candle .sn-wick{stroke:#2a221a;stroke-width:1.2;fill:none}
+.sn-candle .sn-flame{fill:#f0b860;transform-origin:12px 10px;animation:snFlick 1.6s ease-in-out infinite;filter:drop-shadow(0 0 2px rgba(240,184,96,.9))}
+#energy.drain .sn-candle .sn-flame{opacity:0;animation:none}
+@keyframes snFlick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) rotate(-3deg)}60%{transform:scale(1.05,.94) rotate(2deg)}}
+.sn-fan.sn-candle{inset:7px!important;width:26px!important;height:26px!important}
 </style>
 </head>
 <body>
@@ -611,7 +622,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
     <div id="clock"><b id="clock-t">12:00 AM</b><span id="clock-n">NIGHT 1</span></div>
     <div id="topr">
       <div class="chip" id="salt" style="display:none">ASIN <b id="salt-n">2</b></div>
-      <div class="chip sanity" id="energy" aria-label="Sanity"><span class="sn-ring"><svg viewBox="0 0 48 48"><circle class="sn-bg" cx="24" cy="24" r="19"/><circle class="sn-fg" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="100 100"/></svg><svg class="sn-fan" viewBox="-50 -50 100 100"><g><path transform="rotate(0)" d="M0,-6 C10,-14 30,-40 14,-44 C2,-46 -8,-30 -6,-8 Z"/><path transform="rotate(120)" d="M0,-6 C10,-14 30,-40 14,-44 C2,-46 -8,-30 -6,-8 Z"/><path transform="rotate(240)" d="M0,-6 C10,-14 30,-40 14,-44 C2,-46 -8,-30 -6,-8 Z"/></g><circle r="8"/></svg></span><span class="sn-tx"><b class="sn-l" id="sn-l">Sanity</b><i class="sn-w" id="sn-w"></i></span></div>
+      <div class="chip sanity" id="energy" aria-label="Sanity"><span class="sn-ring"><svg viewBox="0 0 48 48"><circle class="sn-bg" cx="24" cy="24" r="19"/><circle class="sn-fg" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="100 100"/></svg><svg class="sn-fan sn-candle" viewBox="0 0 24 24" aria-hidden="true"><path class="sn-flame" d="M12 1.5 C14.6 5 15.2 7.2 12 10.2 C8.8 7.2 9.4 5 12 1.5 Z"/><path class="sn-wick" d="M12 9.6 V12"/><rect class="sn-wax" x="8.6" y="11.6" width="6.8" height="11" rx="1.2"/><path class="sn-drip" d="M9.4 12.2 v3.2 a.9 .9 0 0 0 1.8 0 v-3.2"/></svg></span><span class="sn-tx"><b class="sn-l" id="sn-l">Sanity</b><i class="sn-w" id="sn-w"></i></span></div>
       <div class="chip batt"><img id="batt-img" src="assets/ui/bat_5.webp" alt="Phone battery"><i id="batt-i" style="display:none"></i></div>
       <button id="runBtn" class="pe chip" type="button">WALK</button>
       <button id="pauseBtn" class="pe" type="button" aria-label="Pause">II</button>
@@ -829,6 +840,7 @@ var STR = {
     },
     kcandle_how: [['Candle', 'The candle on the kitchen table is your only light, and it keeps you sane. When it goes out, go to the kitchen and tap it.'], ['Look', 'Use your flashlight in the hall and the dark sala.']],
     mbox2_how: [['Wind', 'No power, no candles. In the kitchen, hold the music box to wind it. While it plays your sanity comes back.'], ['Careful', 'When it stops your sanity drains. The music also covers small sounds.']],
+    c2_light_hint: 'Double-tap to switch your flashlight on or off. Swipe left and right to turn.',
     a_hold_breath2: 'HOLD: hold your breath', a_salt2: 'Throw salt ({n})', a_refill: 'HOLD: refill salt', salt_useless: 'Too close: salt does nothing now. Hide!', salt_full: 'Salt refilled (5)',
     c2_kal_hide: 'She is in the kitchen. Hide in the cabinet and hold your breath!', mbox_off: 'Music box stopped', mbox_low: 'The music box is slowing down', s_fan_off: 'E-fan',
     c1_night_names: ['Listen at the Door', 'The Window', 'The Aparador', 'All of Them', 'The Music Box'],
@@ -947,6 +959,7 @@ var STR = {
     },
     kcandle_how: [['Kandila', 'Ang kandila sa mesa sa kusina lang ang ilaw mo, at ito ang nagpapakalma sa\'yo. Kapag namatay, pumunta sa kusina at i-tap ito.'], ['Tingin', 'Gamitin ang flashlight sa pasilyo at sa madilim na sala.']],
     mbox2_how: [['Susian', 'Walang kuryente, walang kandila. Sa kusina, i-hold ang music box para susian. Habang tumutugtog, tumataas ang sanity mo.'], ['Ingat', 'Kapag huminto, bababa ang sanity mo. Natatakpan din ng tugtog ang mahihinang tunog.']],
+    c2_light_hint: 'I-double-tap para buksan o patayin ang flashlight. I-swipe pakaliwa o pakanan para lumingon.',
     a_hold_breath2: 'I-HOLD: pigilan ang hininga', a_salt2: 'Magsaboy ng asin ({n})', a_refill: 'I-HOLD: kumuha ng asin', salt_useless: 'Masyado nang malapit: wala nang silbi ang asin. Magtago!', salt_full: 'Puno na ulit ang asin (5)',
     c2_kal_hide: 'Nasa kusina na siya. Magtago sa cabinet at pigilan ang hininga!', mbox_off: 'Huminto ang music box', mbox_low: 'Bumabagal na ang music box', s_fan_off: 'E-fan',
     c1_night_names: ['Pakinggan ang Pinto', 'Ang Bintana', 'Ang Aparador', 'Silang Lahat', 'Ang Music Box'],
@@ -1251,7 +1264,7 @@ var AS = (function () {
       if (a === 'salt' && room === 'kitchen' && CH2) {
         if (p.salt <= 0 || p.hidden) return false;
         p.salt--; p.refillT = 0; emit('salt', { left: p.salt });
-        var c_ = g.c; if (c_.st === 1 || c_.st === 2) { c_.st--; c_.tick = 0; c_.cool = 3; c_.t = c_.win; emit('kal_back', { st: c_.st }); }
+        var c_ = g.c; if (c_.st === 1 || c_.st === 2) { c_.st--; if (c_.st === 0) c_.pre = 1; c_.tick = 0; c_.cool = 3; c_.t = c_.win; emit('kal_back', { st: c_.st }); }
         else if (c_.st === 3) emit('salt_useless');
         return true;
       }
@@ -1309,7 +1322,7 @@ var AS = (function () {
       var bmax = 8 * (1 - 0.55 * p.puff);
       if (p.holdBreath) { p.breath -= dt * (1 + p.puff); if (p.breath <= 0) { p.breath = 0; p.holdBreath = false; emit('gasp'); g.noise = clamp(g.noise + 25, 0, 100); g._gasp = g.time; } }
       else p.breath = Math.min(bmax, p.breath + dt * 1.6 * (1 - 0.5 * p.puff));
-      if (p.light) { p.battery -= dt * (g.dark ? 0.45 : 0.55); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('battery_dead'); } }
+      if (p.light && !CH2) { p.battery -= dt * (g.dark ? 0.45 : 0.55); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('battery_dead'); } }
       g.noise = Math.max(0, g.noise - dt * 6);
       if (CH2 && p.refilling) { if (p.travel || p.hidden || p.room !== 'kitchen') p.refilling = false; else { p.refillT = (p.refillT || 0) + dt; if (p.refillT >= 6) { p.salt = 5; p.refillT = 0; p.refilling = false; emit('salt_refill'); } } }
 
@@ -1553,6 +1566,10 @@ var AS = (function () {
         if (m.tick >= 6) {
           m.tick = 0;
           if (m.cool <= 0 && roll(lv * 0.55) && canEscalate()) {
+            if ((m.pre || 0) < 2) {   // she stirs first: a small giggle, then something crawling under the sala chairs
+              m.pre = (m.pre || 0) + 1; emit('malik_far', { pre: m.pre }); emit('cue', { id: m.pre === 1 ? 'giggle' : 'scuffs_far', room: 'living', cap: 'cap_giggle', vol: m.pre === 1 ? 0.15 : 0.25 }); return;
+            }
+            m.pre = 0;
             m.st = 1; m.mode = H.power && rnd() < 0.5 ? 'tv' : 'dark'; m.lock = 0; m.hid = 0; m.tvOff = false;
             m.t = m.win * (m.mode === 'tv' ? 1.25 : 1);
             if (m.mode === 'tv') { H.tv = true; emit('malik_tv'); } else { H.tv = false; emit('malik_dark'); emit('cue', { id: 'giggle', room: 'living', cap: 'cap_giggle', vol: 0.3 }); }
@@ -1594,6 +1611,9 @@ var AS = (function () {
         if (c.tick >= 5) {
           c.tick = 0;
           if (c.cool <= 0 && roll(lv + g.noise / 14) && (c.st < 1 || canEscalate())) {
+            if (c.st === 0 && (c.pre || 0) < 2) {   // first out in the yard: clinking far off, then nearer (as in Chapter 1, more steps before she is at the door)
+              c.pre = (c.pre || 0) + 1; emit('kal_far', { pre: c.pre }); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_clinks_far', vol: c.pre === 1 ? 0.12 : 0.22 }); return;
+            }
             c.st++;
             if (c.st === 1) { emit('kal_step', { st: 1 }); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_frontdoor', vol: 0.35 }); }
             else if (c.st === 2) { c.t = c.win; emit('kal_step', { st: 2 }); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_clinks_near', vol: 0.5 }); }
@@ -1617,7 +1637,7 @@ var AS = (function () {
       if (c.t <= 0) kalLeave();
     }
     function toStep3() { var c = g.c; c.st = 3; c.t = lerp(6, 7.5, diff); c.grace = 2.2; c.loud = 0; c.sniff = 1.2; c.away = 0; c.huntCue = false; emit('kal_in'); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_kal_in' }); }
-    function kalLeave() { var c = g.c; c.st = 0; c.cool = lerp(12, 7, diff); c.tick = 0; emit('kal_leave'); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_kal_leave', vol: 0.25 }); }
+    function kalLeave() { var c = g.c; c.st = 0; c.pre = 0; c.cool = lerp(12, 7, diff); c.tick = 0; emit('kal_leave'); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_kal_leave', vol: 0.25 }); }
 
     // SILIP: as in Chapter 1. Far wings first, then nearer; at the glass (step 3) she scratches: the curtain must be shut,
     // and held shut until she flies off. Open it while she is there and she sees you.
@@ -1965,10 +1985,13 @@ if (typeof module !== 'undefined') module.exports = C1;
     var base = phSrc('assets/ui/phone_' + st + '_' + lang + '.webp'), gl = phSrc('assets/ui/phone_glass.webp'), dg = phSrc('assets/ui/phone_digits.webp');
     if (!base.naturalWidth) return;
     c._k = key; var x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 600, 1200); x.drawImage(base, 0, 0, 600, 1200);
-    if (t && dg.naturalWidth) {
-      var CW = 30, CC = 15, CH = 58, SC = 0.56, tw = 0; t.split('').forEach(function (ch) { tw += (ch === ':' ? CC : CW) * SC; });   // small, like the line under the caller's name
-      var px = 300 - tw / 2, y = 574;
-      t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w * SC, CH * SC); px += w * SC; });
+    if (t) {   // the call time, set in the phone's own type (like the caller's name), under the name
+      if (st === 'end') {   // the ended screen has the number printed there: cover it with the screen colour first
+        var tk = phSrc('assets/ui/phone_talk_' + lang + '.webp');   // the on-call screen has nothing there: borrow that strip
+        if (tk.naturalWidth) { x.clearRect(140, 556, 320, 50); x.drawImage(tk, 140, 556, 320, 50, 140, 556, 320, 50); }
+      }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '500 26px Inter, -apple-system, "Segoe UI", sans-serif';
+      x.fillStyle = st === 'end' ? 'rgba(200,200,200,.75)' : 'rgba(235,235,235,.9)'; x.fillText(t, 300, 582);
     }
     if (gl.naturalWidth) { x.globalCompositeOperation = 'screen'; x.drawImage(gl, 0, 0, 600, 1200); }
     x.globalCompositeOperation = 'source-over';
@@ -2269,7 +2292,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     return box;
   }
   var C2_IMG = ['hall2', 'hall2l', 'liv2', 'liv2l', 'liv2_tv', 'liv2_tvm', 'liv2_m', 'liv2_ml', 'kitchen2_c', 'kitchen2_c0', 'kitchen2_hide', 'kitchen2_hide_k',
-    'curtain_closed', 'curtain_shadow', 'curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass', 'sofa2', 'sofa2_tv', 'sofa2_m'];
+    'c2cur_closed', 'c2cur_shadow', 'c2cur_open', 'c2cur_s1', 'c2cur_s2', 'c2cur_glass', 'sofa2', 'sofa2_tv', 'sofa2_m'];
   var C3_LIT = ['c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c', 'hallway_empty_c', 'hallway_kumot_c', 'living_tvoff_c', 'living_malik_c', 'kitchen_empty_c', 'kitchen_kal_c',
     'curtain_closed_c', 'curtain_shadow_c', 'curtain_open_c', 'curtain_s1_c', 'curtain_s2_c', 'curtain_silip_c', 'curtain_glass_c'];
   var C3_IMG = ['c3_bed', 'c3_bed_closed', 'c3_bed_kumot', 'hallway_kumot', 'c3_look', 'c3_look_tv', 'c3_look_k2', 'c3_look_k3', 'c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c',
@@ -2681,8 +2704,8 @@ if (typeof module !== 'undefined') module.exports = C1;
         if (p.hidden === 'cabinet') return g.c.st === 3 ? 'kitchen2_hide_k' : 'kitchen2_hide';
         return H.candle ? 'kitchen2_c' : 'kitchen2_c0';
       case 'curtain':
-        if (!H.curtain) return g.s.st >= 2 ? 'curtain_shadow' : 'curtain_closed';
-        return ['curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass'][Math.min(3, g.s.st)];
+        if (!H.curtain) return g.s.st >= 2 ? 'c2cur_shadow' : 'c2cur_closed';
+        return ['c2cur_open', 'c2cur_s1', 'c2cur_s2', 'c2cur_glass'][Math.min(3, g.s.st)];
     }
     return 'hall2';
   }
@@ -2968,7 +2991,8 @@ if (typeof module !== 'undefined') module.exports = C1;
       front = back; lastView = sig; lastKey = key;
     }
     // the beam reveals the flashlight-lit render underneath the finger
-    if (isC1()) beam = [640, 330];   // the flashlight points straight ahead: swipe left/right to turn, it does not jump to where you tap
+    if (g.chapter === 2 && g.p.room === 'hall' && !g.p.travel && !g.p.light && !g.over) { g.hold('light', true); lightLatch = true; }   // Chapter 2: always on in the hall
+    if (isC1() || g.chapter === 2) beam = [640, 330];   // the flashlight points straight ahead: swipe left/right to turn, it does not jump to where you tap
     var lk = isC1() ? c1LitKey() : null, li = $('litImg');
     // brownout nights: the torch brightens whatever is under the beam (the candle renders are too dark to just "reveal")
     var torch3 = !isC1() && g.p.light && (g.dark || !g.house.power) && !g.p.travel;
@@ -3027,7 +3051,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     // the phone's battery: five bars (its flashlight is the phone's own)
     var bars = Math.max(0, Math.min(5, Math.ceil(g.p.battery / 20 - 1e-6))), bi = $('batt-img');
     if (bi.getAttribute('data-n') !== String(bars)) { bi.src = 'assets/ui/bat_' + bars + '.webp'; bi.setAttribute('data-n', bars); bi.alt = bars + ' / 5'; }
-    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() ? 'none' : '';   // Chapter 1: no battery, the light is always on
+    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() || game.chapter === 2 ? 'none' : '';   // Chapter 1: no battery, the light is always on
     sanityHUD(g);
     $('salt').style.display = !isC1() && g.night >= 3 ? 'flex' : 'none';
     $('salt-n').textContent = g.p.salt || 0;
@@ -3060,7 +3084,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     stopBreath(); if (holdH) { stop(holdH, 0.2); holdH = null; }
     document.querySelectorAll('.spot.down').forEach(function (b) { b.classList.remove('down'); });
   }
-  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; if (g.chapter === 2) return !g.p.hidden && (r === 'hall' || r === 'living' || (r === 'curtain' && H.curtain) || (r === 'kitchen' && !H.candle)); return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
+  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; if (g.chapter === 2) return !g.p.hidden && (r === 'hall' || r === 'living' || r === 'kitchen'); return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
   // CHAPTER 3 / CUSTOM: the bedroom door works as in Chapter 1. Tap the door to go up to it; there, double-tap = your
   // flashlight down the hall, HOLD = pull the door shut and keep it shut, Back = into the room, Hallway = go out.
   var c3d = { on: false, light: false };
@@ -3209,8 +3233,15 @@ if (typeof module !== 'undefined') module.exports = C1;
     // background: hold for flashlight (dark places) or breath (under the bed)
     var bg = document.createElement('div'); bg.id = 'hotbg'; box.appendChild(bg);
     var hp = document.createElement('div'); hp.id = 'hotp'; hp.className = 'layer'; hp.style.pointerEvents = 'none'; box.appendChild(hp); hp._pw = hp._pl = null;
-    var bgHold = (p.hidden === 'bed' || p.pos === 'bed') ? 'breath' : (lightAllowed() ? 'light' : null);
-    if (bgHold) {
+    var bgHold = (p.hidden === 'bed' || p.pos === 'bed') ? 'breath' : (lightAllowed() && !(g.chapter === 2 && p.room === 'hall') ? 'light' : null);
+    if (bgHold === 'light' && g.chapter === 2 && p.room !== 'hall') {   // Chapter 2: double-tap switches the flashlight on/off; it points straight ahead, swipe to turn
+      var lt = 0;
+      bg.addEventListener('pointerdown', function (e) {
+        var now = performance.now();
+        if (now - lt < 340) { lt = 0; var on2 = !game.p.light; doHold('light', on2); lightLatch = on2 && game.p.light; } else lt = now;
+      });
+      if (!save.seenC2Light) { save.seenC2Light = 1; store(); hint(T('c2_light_hint'), 4); }
+    } else if (bgHold) {
       var on = function (e) { e.preventDefault(); try { bg.setPointerCapture(e.pointerId); } catch (x) {} beam = toStage(e); doHold(bgHold, true); };
       var mv = function (e) { if (game && game.p.light) beam = toStage(e); };
       var off = function () { doHold(bgHold, false); };
@@ -3830,10 +3861,9 @@ if (typeof module !== 'undefined') module.exports = C1;
           bg.classList.remove('drift'); void bg.offsetWidth; bg.classList.add('drift');
           bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
-          clearTimeout(auto); var my = i; auto = setTimeout(function () { if (!fin && i === my) next(); }, 3200 + cards[i][1].length * 55);   // moves on by itself, slowly (long lines stay longer)
         }, i ? 650 : 50);
       }
-      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); } };   // only Skip: the story plays by itself
+      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap; Skip ends it
       show('scr-story'); next();
     });
   }

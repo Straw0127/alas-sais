@@ -564,4 +564,15 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-story .bg.drift{animation:stDrift 9s ease-out forwards}@keyframes stDrift{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-1.5%)}}
 #st-t{font-size:25px !important;line-height:1.6 !important;max-width:780px;margin:0 auto !important}
 .wtiles{align-self:stretch}.wt b{font-size:16px !important}.wt svg{width:38px;height:38px}
-#st-tap{display:none}#scr-story{cursor:default}
+#scr-story{cursor:pointer}
+/* the in-night phone: smaller, so the subtitles beside it are never covered */
+#phone{transform-origin:left bottom;transform:translateY(130%) rotate(-5deg) scale(.66) !important}
+#phone.show{transform:translateY(0) rotate(-5deg) scale(.66) !important}
+#sub{left:calc(50% + 80px) !important;max-width:560px !important;font-size:22px !important}
+
+/* sanity icon: a candle (its flame flickers; out while the candle is out) */
+.sn-candle .sn-wax{fill:#d9cfba}.sn-candle .sn-drip{fill:#efe6d2}.sn-candle .sn-wick{stroke:#2a221a;stroke-width:1.2;fill:none}
+.sn-candle .sn-flame{fill:#f0b860;transform-origin:12px 10px;animation:snFlick 1.6s ease-in-out infinite;filter:drop-shadow(0 0 2px rgba(240,184,96,.9))}
+#energy.drain .sn-candle .sn-flame{opacity:0;animation:none}
+@keyframes snFlick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) rotate(-3deg)}60%{transform:scale(1.05,.94) rotate(2deg)}}
+.sn-fan.sn-candle{inset:7px!important;width:26px!important;height:26px!important}

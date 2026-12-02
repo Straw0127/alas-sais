@@ -51,10 +51,13 @@
     var base = phSrc('assets/ui/phone_' + st + '_' + lang + '.webp'), gl = phSrc('assets/ui/phone_glass.webp'), dg = phSrc('assets/ui/phone_digits.webp');
     if (!base.naturalWidth) return;
     c._k = key; var x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 600, 1200); x.drawImage(base, 0, 0, 600, 1200);
-    if (t && dg.naturalWidth) {
-      var CW = 30, CC = 15, CH = 58, SC = 0.56, tw = 0; t.split('').forEach(function (ch) { tw += (ch === ':' ? CC : CW) * SC; });   // small, like the line under the caller's name
-      var px = 300 - tw / 2, y = 574;
-      t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w * SC, CH * SC); px += w * SC; });
+    if (t) {   // the call time, set in the phone's own type (like the caller's name), under the name
+      if (st === 'end') {   // the ended screen has the number printed there: cover it with the screen colour first
+        var tk = phSrc('assets/ui/phone_talk_' + lang + '.webp');   // the on-call screen has nothing there: borrow that strip
+        if (tk.naturalWidth) { x.clearRect(140, 556, 320, 50); x.drawImage(tk, 140, 556, 320, 50, 140, 556, 320, 50); }
+      }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '500 26px Inter, -apple-system, "Segoe UI", sans-serif';
+      x.fillStyle = st === 'end' ? 'rgba(200,200,200,.75)' : 'rgba(235,235,235,.9)'; x.fillText(t, 300, 582);
     }
     if (gl.naturalWidth) { x.globalCompositeOperation = 'screen'; x.drawImage(gl, 0, 0, 600, 1200); }
     x.globalCompositeOperation = 'source-over';
@@ -355,7 +358,7 @@
     return box;
   }
   var C2_IMG = ['hall2', 'hall2l', 'liv2', 'liv2l', 'liv2_tv', 'liv2_tvm', 'liv2_m', 'liv2_ml', 'kitchen2_c', 'kitchen2_c0', 'kitchen2_hide', 'kitchen2_hide_k',
-    'curtain_closed', 'curtain_shadow', 'curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass', 'sofa2', 'sofa2_tv', 'sofa2_m'];
+    'c2cur_closed', 'c2cur_shadow', 'c2cur_open', 'c2cur_s1', 'c2cur_s2', 'c2cur_glass', 'sofa2', 'sofa2_tv', 'sofa2_m'];
   var C3_LIT = ['c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c', 'hallway_empty_c', 'hallway_kumot_c', 'living_tvoff_c', 'living_malik_c', 'kitchen_empty_c', 'kitchen_kal_c',
     'curtain_closed_c', 'curtain_shadow_c', 'curtain_open_c', 'curtain_s1_c', 'curtain_s2_c', 'curtain_silip_c', 'curtain_glass_c'];
   var C3_IMG = ['c3_bed', 'c3_bed_closed', 'c3_bed_kumot', 'hallway_kumot', 'c3_look', 'c3_look_tv', 'c3_look_k2', 'c3_look_k3', 'c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c',
@@ -767,8 +770,8 @@
         if (p.hidden === 'cabinet') return g.c.st === 3 ? 'kitchen2_hide_k' : 'kitchen2_hide';
         return H.candle ? 'kitchen2_c' : 'kitchen2_c0';
       case 'curtain':
-        if (!H.curtain) return g.s.st >= 2 ? 'curtain_shadow' : 'curtain_closed';
-        return ['curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass'][Math.min(3, g.s.st)];
+        if (!H.curtain) return g.s.st >= 2 ? 'c2cur_shadow' : 'c2cur_closed';
+        return ['c2cur_open', 'c2cur_s1', 'c2cur_s2', 'c2cur_glass'][Math.min(3, g.s.st)];
     }
     return 'hall2';
   }
@@ -1054,7 +1057,8 @@
       front = back; lastView = sig; lastKey = key;
     }
     // the beam reveals the flashlight-lit render underneath the finger
-    if (isC1()) beam = [640, 330];   // the flashlight points straight ahead: swipe left/right to turn, it does not jump to where you tap
+    if (g.chapter === 2 && g.p.room === 'hall' && !g.p.travel && !g.p.light && !g.over) { g.hold('light', true); lightLatch = true; }   // Chapter 2: always on in the hall
+    if (isC1() || g.chapter === 2) beam = [640, 330];   // the flashlight points straight ahead: swipe left/right to turn, it does not jump to where you tap
     var lk = isC1() ? c1LitKey() : null, li = $('litImg');
     // brownout nights: the torch brightens whatever is under the beam (the candle renders are too dark to just "reveal")
     var torch3 = !isC1() && g.p.light && (g.dark || !g.house.power) && !g.p.travel;
@@ -1113,7 +1117,7 @@
     // the phone's battery: five bars (its flashlight is the phone's own)
     var bars = Math.max(0, Math.min(5, Math.ceil(g.p.battery / 20 - 1e-6))), bi = $('batt-img');
     if (bi.getAttribute('data-n') !== String(bars)) { bi.src = 'assets/ui/bat_' + bars + '.webp'; bi.setAttribute('data-n', bars); bi.alt = bars + ' / 5'; }
-    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() ? 'none' : '';   // Chapter 1: no battery, the light is always on
+    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() || game.chapter === 2 ? 'none' : '';   // Chapter 1: no battery, the light is always on
     sanityHUD(g);
     $('salt').style.display = !isC1() && g.night >= 3 ? 'flex' : 'none';
     $('salt-n').textContent = g.p.salt || 0;
@@ -1146,7 +1150,7 @@
     stopBreath(); if (holdH) { stop(holdH, 0.2); holdH = null; }
     document.querySelectorAll('.spot.down').forEach(function (b) { b.classList.remove('down'); });
   }
-  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; if (g.chapter === 2) return !g.p.hidden && (r === 'hall' || r === 'living' || (r === 'curtain' && H.curtain) || (r === 'kitchen' && !H.candle)); return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
+  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; if (g.chapter === 2) return !g.p.hidden && (r === 'hall' || r === 'living' || r === 'kitchen'); return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
   // CHAPTER 3 / CUSTOM: the bedroom door works as in Chapter 1. Tap the door to go up to it; there, double-tap = your
   // flashlight down the hall, HOLD = pull the door shut and keep it shut, Back = into the room, Hallway = go out.
   var c3d = { on: false, light: false };
@@ -1295,8 +1299,15 @@
     // background: hold for flashlight (dark places) or breath (under the bed)
     var bg = document.createElement('div'); bg.id = 'hotbg'; box.appendChild(bg);
     var hp = document.createElement('div'); hp.id = 'hotp'; hp.className = 'layer'; hp.style.pointerEvents = 'none'; box.appendChild(hp); hp._pw = hp._pl = null;
-    var bgHold = (p.hidden === 'bed' || p.pos === 'bed') ? 'breath' : (lightAllowed() ? 'light' : null);
-    if (bgHold) {
+    var bgHold = (p.hidden === 'bed' || p.pos === 'bed') ? 'breath' : (lightAllowed() && !(g.chapter === 2 && p.room === 'hall') ? 'light' : null);
+    if (bgHold === 'light' && g.chapter === 2 && p.room !== 'hall') {   // Chapter 2: double-tap switches the flashlight on/off; it points straight ahead, swipe to turn
+      var lt = 0;
+      bg.addEventListener('pointerdown', function (e) {
+        var now = performance.now();
+        if (now - lt < 340) { lt = 0; var on2 = !game.p.light; doHold('light', on2); lightLatch = on2 && game.p.light; } else lt = now;
+      });
+      if (!save.seenC2Light) { save.seenC2Light = 1; store(); hint(T('c2_light_hint'), 4); }
+    } else if (bgHold) {
       var on = function (e) { e.preventDefault(); try { bg.setPointerCapture(e.pointerId); } catch (x) {} beam = toStage(e); doHold(bgHold, true); };
       var mv = function (e) { if (game && game.p.light) beam = toStage(e); };
       var off = function () { doHold(bgHold, false); };
@@ -1916,10 +1927,9 @@
           bg.classList.remove('drift'); void bg.offsetWidth; bg.classList.add('drift');
           bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
-          clearTimeout(auto); var my = i; auto = setTimeout(function () { if (!fin && i === my) next(); }, 3200 + cards[i][1].length * 55);   // moves on by itself, slowly (long lines stay longer)
         }, i ? 650 : 50);
       }
-      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); } };   // only Skip: the story plays by itself
+      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };   // each card stays until you tap; Skip ends it
       show('scr-story'); next();
     });
   }
