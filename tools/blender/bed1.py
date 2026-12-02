@@ -439,6 +439,19 @@ if 'candles' in OPT:
     candle('candleBed', -0.75, 2.75, 0.4)
     candle('candleLiv', *LW(0.5, LDIM[1] - 0.3, 0.6)[:2], 0.6)                         # on the TV cabinet
     candle('candleKit', *KW(-0.4, 1.1, 0.78)[:2], 0.78)                                 # on the kitchen table
+# ---------------------------------------------------------------- Chapter 1 (new): the bedroom bulb is dead; one candle on a stool left of the door
+if 'pundido' in OPT:
+    os.environ['LIGHTS_OFF'] = '1'            # bulb (and the hall) dark: only the candle and the moon
+    for n_ in ('curtainFill', 'roomSpill'):
+        if n_ in bpy.data.objects: bpy.data.objects[n_].data.energy = 0
+    wax1 = mat_basic('wax1', (0.85, 0.82, 0.7), 0.4)
+    cx_, cy_ = dx - 0.88, D - 0.24
+    box('bangkitoD', (0.3, 0.3, 0.46), (cx_, cy_, 0.23), wood_dark, bevel=0.01)
+    cyl('c1CandleWax', 0.02, 0.15 if OPT.get('candle', 'on') != 'out' else 0.12, (cx_, cy_, 0.46 + 0.075), wax1, verts=12)
+    cyl('c1CandleDish', 0.055, 0.012, (cx_, cy_, 0.466), mat_basic('c1DishM', (0.4, 0.4, 0.38), 0.3, metal=0.8), verts=16)
+    if OPT.get('candle', 'on') != 'out':
+        fl1 = sphere('c1Flame', 0.012, (cx_, cy_, 0.46 + 0.17), mat_basic('flame1', (1.0, 0.7, 0.3), 0.5, emit=(1.0, 0.55, 0.15), emit_str=45), scale=(1, 1, 2.3)); fl1.visible_shadow = False
+        point('c1CandleL', (cx_, cy_, 0.46 + 0.2), 20, color=(1.0, 0.52, 0.18), radius=0.01)
 # lamps light the house but are never seen as glowing shapes themselves (the bulbs are their own meshes)
 for o_ in bpy.data.objects:
     if o_.type == 'LIGHT' and o_.data.type in ('AREA', 'POINT', 'SPOT') and o_.name != 'moonWin': o_.visible_camera = False
