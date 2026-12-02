@@ -564,3 +564,4 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-story .bg.drift{animation:stDrift 9s ease-out forwards}@keyframes stDrift{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-1.5%)}}
 #st-t{font-size:25px !important;line-height:1.6 !important;max-width:780px;margin:0 auto !important}
 .wtiles{align-self:stretch}.wt b{font-size:16px !important}.wt svg{width:38px;height:38px}
+#st-tap{display:none}#scr-story{cursor:default}

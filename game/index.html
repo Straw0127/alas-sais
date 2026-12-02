@@ -578,6 +578,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-story .bg.drift{animation:stDrift 9s ease-out forwards}@keyframes stDrift{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-1.5%)}}
 #st-t{font-size:25px !important;line-height:1.6 !important;max-width:780px;margin:0 auto !important}
 .wtiles{align-self:stretch}.wt b{font-size:16px !important}.wt svg{width:38px;height:38px}
+#st-tap{display:none}#scr-story{cursor:default}
 </style>
 </head>
 <body>
@@ -3713,10 +3714,10 @@ if (typeof module !== 'undefined') module.exports = C1;
     var cards = T('story_' + key); if (!cards || !cards.length) { done(); return; }
     stopMenu(); stopAll();
     initAudio().then(function () {
-      var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false;
+      var i = -1, amb_ = play('amb_house', { bus: 'amb', loop: true, vol: 0.4 }), busy = false, fin = false, auto = 0;
       var el = $('scr-story'), bg = $('st-bg'), tx = $('st-t');
       $('st-skip').textContent = T('story_skip'); $('st-tap').textContent = T('story_tap');
-      function end() { if (fin) return; fin = true; stop(amb_, 0.6); el.onclick = null; done(); }
+      function end() { if (fin) return; fin = true; clearTimeout(auto); stop(amb_, 0.6); el.onclick = null; done(); }
       function next() {
         if (busy) return; i++; if (i >= cards.length) { end(); return; }
         busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
@@ -3724,9 +3725,10 @@ if (typeof module !== 'undefined') module.exports = C1;
           bg.classList.remove('drift'); void bg.offsetWidth; bg.classList.add('drift');
           bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
+          clearTimeout(auto); var my = i; auto = setTimeout(function () { if (!fin && i === my) next(); }, 3200 + cards[i][1].length * 55);   // moves on by itself, slowly (long lines stay longer)
         }, i ? 650 : 50);
       }
-      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); return; } next(); };
+      el.onclick = function (e) { if (e.target.id === 'st-skip') { e.preventDefault(); end(); } };   // only Skip: the story plays by itself
       show('scr-story'); next();
     });
   }
