@@ -982,6 +982,7 @@
       front = back; lastView = sig; lastKey = key;
     }
     // the beam reveals the flashlight-lit render underneath the finger
+    if (isC1()) beam = [640, 330];   // the flashlight points straight ahead: swipe left/right to turn, it does not jump to where you tap
     var lk = isC1() ? c1LitKey() : null, li = $('litImg');
     // brownout nights: the torch brightens whatever is under the beam (the candle renders are too dark to just "reveal")
     var torch3 = !isC1() && g.p.light && (g.dark || !g.house.power) && !g.p.travel;
