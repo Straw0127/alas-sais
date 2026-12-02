@@ -222,12 +222,12 @@
       im.onerror = function () { el.textContent = T(k); };
       el.textContent = ''; el.appendChild(im);
     });
-    $('m-sub').textContent = T(RELEASE_CH1 ? 'title_sub_c1' : 'title_sub');
-    if (RELEASE_CH1 && save.cur.ch > 1) save.cur = { ch: 1, n: Math.min(5, (save.prog.c1 || 0) + 1) };
+    $('m-sub').textContent = T(REL_MAX < 3 ? 'title_sub_c12' : 'title_sub');
+    if (save.cur.ch > REL_MAX) save.cur = { ch: 1, n: Math.min(5, (save.prog.c1 || 0) + 1) };
     var cur = save.cur;
     $('m-cont').querySelector('small').textContent = T('ch_n', cur.ch) + ' · ' + T('night_n', cur.n);
     $('m-cont').disabled = save.prog.c1 === 0 && !save.pro.c1 && !save.played;
-    $('m-nights').querySelector('small').textContent = RELEASE_CH1 ? Math.min(5, save.prog.c1) + ' / 5' : (save.prog.c1 + save.prog.c2 + save.prog.c3) + ' / 17';
+    $('m-nights').querySelector('small').textContent = REL_MAX < 3 ? (Math.min(5, save.prog.c1) + Math.min(5, save.prog.c2)) + ' / 10' : (save.prog.c1 + save.prog.c2 + save.prog.c3) + ' / 17';
     var cuOpen = save.custom.unlocked || PREVIEW_ALL;
     $('m-custom').querySelector('small').textContent = cuOpen ? '' : T('locked');
     $('m-custom').disabled = !cuOpen; $('m-custom').style.display = RELEASE_CH1 ? 'none' : '';
@@ -245,14 +245,15 @@
   }
   var CH_NIGHTS = { 1: 5, 2: 5, 3: 7 }, CH_READY = { 1: true, 2: true, 3: true };
   // PREVIEW: everything open so the whole game can be checked. Set to false to bring the normal unlocks back.
-  var PREVIEW_ALL = false;
-  var RELEASE_CH1 = true;   // this release: Chapter 1 only (Chapters 2-3 and Custom Night stay in the game, hidden)
-  function chUnlocked(ch) { if (RELEASE_CH1 && ch > 1) return false; return PREVIEW_ALL || ch === 1 || (ch === 2 && save.prog.c1 >= 5) || (ch === 3 && save.prog.c1 >= 5 && save.prog.c2 >= 5); }
+  var PREVIEW_ALL = true;   // preview: every night of the released chapters is open
+  var RELEASE_CH1 = true;   // Custom Night stays hidden
+  var REL_MAX = 2;          // released chapters: 1-2 (Chapter 3 stays in the game, hidden)
+  function chUnlocked(ch) { if (ch > REL_MAX) return false; return PREVIEW_ALL || ch === 1 || (ch === 2 && save.prog.c1 >= 5) || (ch === 3 && save.prog.c1 >= 5 && save.prog.c2 >= 5); }
   function renderNights() {
     var box = $('night-list'); box.innerHTML = '';
-    (RELEASE_CH1 ? [1] : [1, 2, 3]).forEach(function (ch) {
+    [1, 2, 3].slice(0, REL_MAX).forEach(function (ch) {
       var card = document.createElement('div'); card.className = 'chcard' + (chUnlocked(ch) && CH_READY[ch] ? '' : ' locked');
-      card.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88) 62%),url(' + IMGDIR() + { 1: 'menu_candle', 2: 'hallway_empty', 3: 'menu_living_on' }[ch] + '.jpg)';
+      card.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88) 62%),url(' + IMGDIR() + { 1: 'menu_candle', 2: 'liv2_tv', 3: 'menu_living_on' }[ch] + '.jpg)';
       var num = document.createElement('div'); num.className = 'chnum'; num.textContent = ch; card.appendChild(num);
       if (!chUnlocked(ch)) { var lk = document.createElement('div'); lk.className = 'chlock'; lk.textContent = T('locked'); card.appendChild(lk); }
       var h = document.createElement('h3'); h.textContent = T('ch_names')[ch];
@@ -1694,7 +1695,7 @@
     }
     var key = 'c' + curCh, n = game.night, last = n >= CH_NIGHTS[curCh];
     save.prog[key] = Math.max(save.prog[key] || 0, n);
-    if (!last) save.cur = { ch: curCh, n: n + 1 }; else if (curCh < 3 && !RELEASE_CH1) save.cur = { ch: curCh + 1, n: 1 };
+    if (!last) save.cur = { ch: curCh, n: n + 1 }; else if (curCh < REL_MAX) save.cur = { ch: curCh + 1, n: 1 };
     if (save.prog.c1 >= 5 && save.prog.c2 >= 5 && save.prog.c3 >= 7) save.custom.unlocked = true;
     store(); renderTexts();
     game = null;

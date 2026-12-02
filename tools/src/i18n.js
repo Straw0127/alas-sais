@@ -1,7 +1,7 @@
 /* ALAS-SAIS — English / Filipino text */
 var STR = {
   en: {
-    title_sub: "Seventeen nights in Lola Pilar's house", title_sub_c1: "Five nights in Lola Pilar's room",
+    title_sub: "Seventeen nights in Lola Pilar's house", title_sub_c1: "Five nights in Lola Pilar's room", title_sub_c12: "Ten nights in Lola Pilar's house",
     loading: 'Loading', tap_start: 'Tap to start', headphones: 'Headphones recommended. Listen before you look.',
     new_game: 'New Game', cont: 'Continue', nights: 'Night Selection', settings: 'Settings', credits: 'Credits', quit: 'Exit Game',
     night_n: 'Night {n}', night_names: ['The First Encounter', 'Something Is Inside', 'No Place Is Safe', 'The House Is Awake', 'The Final Night'],
@@ -17,8 +17,8 @@ var STR = {
     c1_end: 'The bell rings over San Lucio. Sunlight comes through the window bars. Your phone buzzes: "You made it, anak. Tonight you sleep in the sala. Lock the bedroom."',
     h_door1: 'Double-tap: flashlight · Press and HOLD anywhere: keep the door shut',
     chapters: 'Chapters', custom_night: 'Custom Night', soon: 'Coming soon', ch_n: 'Chapter {n}',
-    ch_names: { 1: "Lola's Bedroom", 2: 'The Hallway', 3: 'The Whole House' },
-    ch_desc: { 1: 'Five nights. You never leave the bedroom.', 2: 'Five nights. The hallway, the living room and the kitchen. The bedroom is locked.', 3: 'Seven nights. Every room is open now.' },
+    ch_names: { 1: "Lola's Bedroom", 2: 'After the Blessing', 3: 'The Whole House' },
+    ch_desc: { 1: 'Five nights. You never leave the bedroom.', 2: 'Five nights. The dark sala, the kitchen, the back door. Lola\'s room is locked.', 3: 'Seven nights. Every room is open now.' },
     c1_how: {
       kumot: [['Listen', 'Breathing or steps in the hall: she is coming. You cannot see her from the middle of the room.'], ['Flash', 'Go to the door and double-tap to light the hall. A shadow out there? Light it twice and she goes back.'], ['Hold', 'Breathing right at the door: do NOT light her. Hold the door shut until she leaves.'], ['Never', 'Light her at the door, or let her in, and it is over.']],
       silip: [['Listen', 'The crickets go quiet and wings beat far over the yard: she is coming, slowly.'], ['Close', 'Keep the curtain shut. Left open while you are away, she comes faster.'], ['Hold', 'Her shadow on the curtain, nails on the glass: hold the curtain shut about five seconds until she flies off.']],
@@ -119,7 +119,7 @@ var STR = {
     }
   },
   fil: {
-    title_sub: 'Labimpitong gabi sa bahay ni Lola Pilar', title_sub_c1: 'Limang gabi sa kwarto ni Lola Pilar',
+    title_sub: 'Labimpitong gabi sa bahay ni Lola Pilar', title_sub_c1: 'Limang gabi sa kwarto ni Lola Pilar', title_sub_c12: 'Sampung gabi sa bahay ni Lola Pilar',
     loading: 'Naglo-load', tap_start: 'I-tap para magsimula', headphones: 'Mas maganda kung naka-headphones. Makinig bago tumingin.',
     new_game: 'Bagong Laro', cont: 'Ituloy', nights: 'Pumili ng Gabi', settings: 'Settings', credits: 'Credits', quit: 'Umalis sa Laro',
     night_n: 'Gabi {n}', night_names: ['Ang Unang Pagkikita', 'May Nasa Loob', 'Walang Ligtas na Lugar', 'Gising na ang Bahay', 'Ang Huling Gabi'],
@@ -135,8 +135,8 @@ var STR = {
     c1_end: 'Tumunog ang kampana sa San Lucio. Pumasok ang araw sa rehas ng bintana. Nag-text si Tita: "Nakaraos ka, anak. Mamayang gabi, sa sala ka na matulog. I-lock mo ang kwarto."',
     h_door1: 'Double-tap: flashlight · Pindutin nang MATAGAL kahit saan: isara ang pinto',
     chapters: 'Mga Kabanata', custom_night: 'Custom Night', soon: 'Malapit na', ch_n: 'Kabanata {n}',
-    ch_names: { 1: 'Ang Kwarto ni Lola', 2: 'Ang Pasilyo', 3: 'Ang Buong Bahay' },
-    ch_desc: { 1: 'Limang gabi. Hindi ka lalabas ng kwarto.', 2: 'Limang gabi. Pasilyo, sala at kusina. Naka-lock ang kwarto.', 3: 'Pitong gabi. Bukas na ang lahat ng kwarto.' },
+    ch_names: { 1: 'Ang Kwarto ni Lola', 2: 'Pagkatapos ng Basbas', 3: 'Ang Buong Bahay' },
+    ch_desc: { 1: 'Limang gabi. Hindi ka lalabas ng kwarto.', 2: 'Limang gabi. Madilim na sala, kusina, pinto sa likod. Naka-lock ang kwarto ni Lola.', 3: 'Pitong gabi. Bukas na ang lahat ng kwarto.' },
     c1_how: {
       kumot: [['Makinig', 'May yabag o hininga sa labas: papalapit siya. Hindi mo siya makikita mula sa gitna ng kwarto.'], ['Flash', 'Pumunta sa pinto at i-double-tap para ilawan ang labas. May anino? Ilawan ulit at aalis siya.'], ['Hawakan', 'Nasa mismong pinto na ang hininga: HUWAG ilawan. Hawakan lang ang pinto hanggang umalis siya.'], ['Bawal', 'Kapag inilawan mo siya sa pinto, o nakapasok siya, game over.']],
       silip: [['Makinig', 'Tumahimik ang kuliglig at may pakpak sa malayo: papalapit siya, dahan-dahan.'], ['Isara', 'Laging isara ang kurtina. Kapag naiwang bukas, mas mabilis siyang lalapit.'], ['Hawakan', 'May anino na sa kurtina, may kumakalmot sa salamin: hawakan ang kurtina nang mga 5 seconds hanggang lumipad siya.']],
