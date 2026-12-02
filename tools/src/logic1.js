@@ -108,9 +108,10 @@ var C1 = (function () {
           p.flashT = 0.45; emit('flash'); return true;
         case 'peek':   // the door: one flash down the dark hall (double-tap); it shows her for a moment, then black again
           if (p.pos !== 'door' || p.peek > 0 || p.holdDoor) return false;
+          if (g.k.on && g.k.st === 3 && g.k.provoked) { die('kumot'); return true; }   // you lit her up at the door, then again: she takes you
           p.peek = 0.9; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; emit('peek', { st: p.peekSt });
-          if (g.k.on && g.k.st >= 1 && g.k.st <= 2) { g.k.flashN = (g.k.flashN || 0) + 1; if (g.k.flashN >= 2) { g.k.flashN = 0; g.k.st = 0; g.k.t = 9; emit('kumot_back'); } }   // light her up twice in the hall: she goes back
-          if (g.k.st === 3) { g.k.win = Math.min(g.k.win, 1.1); emit('kumot_startled'); }   // she was right there: she shoves
+          if (g.k.on && g.k.st >= 1 && g.k.st <= 2) { g.k.flashN = (g.k.flashN || 0) + 1; if (g.k.flashN >= 2) { g.k.flashN = 0; g.k.st = 0; g.k.t = 9; g.k.provoked = false; emit('kumot_back'); } }   // light her up twice in the hall: she goes back
+          if (g.k.st === 3) { g.k.provoked = true; g.k.win = Math.min(g.k.win, 1.6); emit('kumot_startled'); }   // FNAF4: never light her at the door. Now flashing again or shutting the door ends you, and she comes in anyway
           return true;
       }
       return false;
@@ -120,6 +121,7 @@ var C1 = (function () {
       var p = g.p; if (g.over || p.travel) { if (!on) { p.holdDoor = p.holdCurtain = p.holdBreath = false; p.light = false; } return; }
       if (what === 'door') {
         var v = !!on && p.pos === 'door';
+        if (v && !p.holdDoor && g.k.on && g.k.st === 3 && g.k.provoked) { die('kumot'); return; }
         if (v && !p.holdDoor) { emit('door_shut'); p.peek = 0; }
         if (!v && p.holdDoor) emit('door_release');
         p.holdDoor = v;
@@ -135,7 +137,7 @@ var C1 = (function () {
       if (k.st >= 2 && k.st < 4 && holding) {          // shut in her face: about five seconds and she gives up
         k.held += dt;
         if (k.held > 0.8 && !k.rattled) { k.rattled = true; emit('cue', { id: 'handle_rattle', room: 'door', vol: 0.9 }); }
-        if (k.held >= lerp(4.5, 6, diff('k'))) { k.st = 0; k.t = 8; k.held = 0; k.rattled = false; emit('kumot_leave'); return; }
+        if (k.held >= lerp(4.5, 6, diff('k'))) { k.st = 0; k.t = 8; k.held = 0; k.rattled = false; k.provoked = false; emit('kumot_leave'); return; }
       }
       if (k.st < 3) {
         k.t -= dt;

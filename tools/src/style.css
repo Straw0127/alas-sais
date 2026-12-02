@@ -485,3 +485,8 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scr-win.txt #win-n,#scr-win.txt .wsurv,#scr-win.txt #win-time{opacity:1;transform:none}
 #scr-win.btn .row2{opacity:1;transform:none}
 #scr-win .wsurv{font-size:1.35em;letter-spacing:.18em;text-transform:uppercase;color:#f3d9a6;margin-top:.5em}
+
+/* end of a jumpscare: the picture cuts to black, or to a burst of static */
+#scare.cutout{background:#000!important}
+#scare.cutout.static{background:#000 var(--noise) 0 0/256px 256px!important;animation:scstat .07s steps(2) infinite}
+@keyframes scstat{50%{background-position:97px 41px}}

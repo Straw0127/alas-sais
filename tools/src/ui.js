@@ -26,7 +26,7 @@
     'hide_cabinet', 'hide_sofa', 'turn_whoosh', 'run_pant', 'nervous_breath', 'floor_creak', 'steps_run_cement', 'flashlight_on', 'salt_throw', 'tv_click_off',
     'ringtone', 'phone_pickup', 'phone_hangup', 'line_static',
     'wing_flap', 'wing_flap_far', 'wind_gust', 'beetles', 'beetle_scatter', 'aparador_creak', 'kumot_breath', 'theme_menu',
-    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out'];
+    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out', 'js_impact', 'js_static'];
   IMG.push('c1_door_k3', 'c1_win_shadow2', 'c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18', 'c1_hub', 'c1_hub_open', 'c1_hub_kumot', 'c1_hub_lit', 'c1_door_ajar', 'c1_peek_0', 'c1_peek_2', 'c1_peek_3', 'c1_door_closed', 'c1_win_closed', 'c1_win_shadow', 'c1_win_open',
     'c1_win_s1', 'c1_win_s2', 'c1_win_s3', 'hero_barang', 'c1_under', 'c1_under_kumot', 'c1_under_kin', 'c1_under_klift');
   for (var _i = 0; _i < 5; _i++) IMG.push('c1_cab_' + _i, 'c1_cab_' + _i + '_lit');
@@ -1002,7 +1002,7 @@
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
     var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
-    if (isC1() && !g.p.travel) { var pp = g.p.pos; c1A = pp === 'door' ? (g.p.peek > 0 ? 0 : 0.96) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }   // the renders are already dark (dead bulb)
+    if (isC1() && !g.p.travel) { var pp = g.p.pos; c1A = pp === 'door' ? (g.house.candle ? 0 : 0.82) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }   // the renders are already dark (dead bulb)
     var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
     if (c1A || fl) {
       css(dk, 'opacity', '1');
@@ -1052,7 +1052,7 @@
       if (!now && holdH && holdHName === name) { stop(holdH, 0.25); holdH = null; }
     }
   }
-  function act(a, arg) { if (!game || game.over || paused || (call && call.state === 'ring')) return; lastAct = performance.now(); game.act(a, arg); handleEvents(); renderHUD(); }
+  function act(a, arg) { if (!game || game.over || paused || (call && call.state === 'ring')) return; lastAct = performance.now(); game.act(a, arg); handleEvents(); if (game) renderHUD(); }
   function go(room, pt) { if (!game || game.p.travel || game.p.hidden) return; walkPt = pt || [50, 60]; act('go', room); }
   var heldKeys = {};
   var hotSig = '';
@@ -1248,7 +1248,7 @@
         if (swing) return swing.seq[swing.i];
         if (p.holdDoor) return 'c1_door_closed';
         if (p.peek > 0) return 'c1_peek_' + peekSt;                           // the flashlight shows exactly where she is
-        return k.on && k.st === 3 ? 'c1_door_k3' : 'c1_door_ajar';   // without it: only a dim shape once she is right at the door
+        return 'c1_door_ajar';   // without a flash the hall beyond is black, even with her right there (listen)
       case 'window':
         if (!H.curtain) return s.st >= 3 ? 'c1_win_shadow' : (s.st === 2 ? 'c1_win_shadow2' : 'c1_win_closed');
         return s.st >= 1 ? 'c1_win_s' + Math.min(3, s.st) : 'c1_win_open';
@@ -1359,7 +1359,7 @@
         break;
       case 'peek_off': setView(true, true); break;
       case 'flash': flashUntil = performance.now() + 450; play('flashlight_click', { vol: 0.5 }); break;
-      case 'kumot_startled': play('door_slam', { vol: 0.5, delay: 0.3 }); break;
+      case 'kumot_startled': break;   // you saw her: nothing more to hear, she is about to come
       case 'silip_tear': play('curtain_open_pull', { vol: 1 }); break;
       case 'door_release': if (isC1()) { c1Swing(false); break; } play('door_creak', { vol: 0.35 }); setView(true, true); break;
       case 'kumot_leave': play('scuffs_far', { room: 'hall', vol: 0.22 }); break;
@@ -1405,8 +1405,8 @@
     if (g.k.on && !amb.kbreath) amb.kbreath = play('kumot_breath', { bus: 'sfx', loop: true, vol: 0 });
     if (amb.kbreath) {
       var kb = 0, st = g.k.st;
-      if (st === 2) kb = pos === 'door' ? 0.12 : 0;   // only with your ear at the gap: earphones
-      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.32 : 0.36) : pos === 'center' ? 0.1 : 0.05;
+      if (st === 2) kb = pos === 'door' ? 0.06 : 0;   // only with your ear at the gap: earphones
+      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.16 : 0.2) : pos === 'center' ? 0.05 : 0.025;
       else if (st === 4) kb = pos === 'bed' ? 0.6 : 0.5;
       setLoopVol(amb.kbreath, kb * fanMask());
     }
@@ -1689,9 +1689,20 @@
     if (!sc.querySelector('.redout')) { var ro = document.createElement('div'); ro.className = 'redout'; sc.appendChild(ro); }
     var soft = !!save.set.reduced, still = lowFx();
     sc.style.display = 'block'; sc.className = 'anim' + (cut ? ' cut' : ''); if (!keep) im.src = base + '0' + EXT;
-    play(WHO_SFX[who], { vol: soft ? 0.45 : 1 });
+    // (v2) a beat of dead silence while it is simply there, then the scream, a sub-bass hit and crushed static all at once
+    if (!keep) stopAll();
     var T0 = keep ? [0, 0, 120, 165, 210, 255, 300, 345] : [0, 170, 350, 395, 440, 485, 530, 575], HIT = keep ? 120 : 350;
     if (!keep) { scareTimers.forEach(clearTimeout); scareTimers = []; }
+    scareTimers.push(setTimeout(function () {
+      play(WHO_SFX[who], { vol: soft ? 0.45 : 1 }); play('js_impact', { vol: soft ? 0.35 : 0.9 }); if (!soft) play('js_static', { vol: 0.35 });
+    }, keep ? 0 : HIT - 20));
+    if (!soft && !still) {   // violent, decaying shake with a punch-in, and two negative-image flickers
+      for (var sk_ = HIT; sk_ < 1650; sk_ += 35) (function (t) { scareTimers.push(setTimeout(function () {
+        var d = Math.max(0.15, 1 - (t - HIT) / 1500), r = function (a) { return (Math.random() * 2 - 1) * a * d; };
+        im.style.transform = 'translate(' + r(3.2).toFixed(2) + '%,' + r(2.4).toFixed(2) + '%) rotate(' + r(3).toFixed(2) + 'deg) scale(' + (1.12 + 0.1 * d + r(0.03)).toFixed(3) + ')';
+      }, t)); })(sk_);
+      [HIT + 40, HIT + 420].forEach(function (t) { scareTimers.push(setTimeout(function () { im.style.filter = 'invert(1) contrast(1.6) saturate(0)'; }, t)); scareTimers.push(setTimeout(function () { im.style.filter = ''; }, t + 55)); });
+    }
     T0.forEach(function (t, f) { scareTimers.push(setTimeout(function () { im.src = base + f + EXT; }, t)); });
     scareTimers.push(setTimeout(function () {
       if (!soft) {
@@ -1702,6 +1713,10 @@
     }, HIT));
     for (var tj = 640, alt = 0; tj < 1500; tj += 70, alt++) (function (t, a) { scareTimers.push(setTimeout(function () { im.src = base + (a % 2 ? 7 : 6) + EXT; }, t)); })(tj, alt);
     scareTimers.push(setTimeout(function () { im.src = base + '7' + EXT; sc.classList.remove('hit'); }, 1500));
+    scareTimers.push(setTimeout(function () {   // hard cut: a burst of static on black, then the game-over screen
+      im.style.transform = ''; im.style.filter = ''; im.style.visibility = 'hidden'; var sb = $('scare-bg'); if (sb) sb.style.visibility = 'hidden';
+      sc.classList.add('cutout'); if (!soft) { sc.classList.add('static'); play('js_static', { vol: 0.5 }); }
+    }, 1650));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
     var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
@@ -1714,7 +1729,7 @@
     var c = ck; $('over-time').textContent = (ch1 ? T('ch_n', 1) + ' · ' : '') + T('night_n', night) + ' · ' + c.h + ':' + (c.m < 10 ? '0' : '') + c.m + ' AM';
     $('over-bg').src = cut && cut.bg ? cut.bg : JSDIR + 'js_' + (jsn || JS[who]) + '_7.jpg';
     game = null;
-    setTimeout(function () { sc.style.display = 'none'; sc.className = ''; show('scr-over'); play('amb_menu', { bus: 'music', loop: true, vol: 0.5 }); }, 1800);
+    setTimeout(function () { sc.style.display = 'none'; sc.className = ''; im.style.transform = ''; im.style.filter = ''; im.style.visibility = ''; if ($('scare-bg')) $('scare-bg').style.visibility = ''; show('scr-over'); play('amb_menu', { bus: 'music', loop: true, vol: 0.5 }); }, 2050);
   }
 
   // ------------------------------------------------------------ main menu: the room you have reached, its light failing
