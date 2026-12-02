@@ -3,32 +3,32 @@
  "prologue": {
   "c1": [
    {
-    "en": "Hello, Migo? It's Tita Cora. Are you at Lola's house now?",
+    "en": "Hello, Migo? It's Tita Cora. Are you at Lola's house?",
     "fil": "Hello, Migo? Si Tita Cora 'to. Nandiyan ka na ba sa bahay ni Lola?"
    },
    {
-    "en": "Thank you for staying, anak. We'll be home after the forty days.",
-    "fil": "Salamat ha, anak, at ikaw muna ang nagbabantay diyan. Uuwi kami pagkatapos ng 40 days."
+    "en": "Thanks for staying, anak. We'll be back after the forty days.",
+    "fil": "Salamat talaga ha, anak, at ikaw muna ang nagbabantay diyan. Uuwi rin kami pagkatapos ng 40 days."
    },
    {
-    "en": "The bulb in her room is dead. I keep forgetting to buy a new one. There's a candle on the stool by the door.",
-    "fil": "Sira pala 'yung ilaw sa kwarto niya, lagi kong nakakalimutang palitan. May kandila diyan sa tabi ng pinto."
+    "en": "The bulb in her room is busted, sorry. There's a candle by the door.",
+    "fil": "Pasensya na, sira pala 'yung ilaw sa kwarto niya. May kandila naman diyan sa tabi ng pinto."
    },
    {
-    "en": "If it goes out, light it again. Don't stay in that room in the dark.",
-    "fil": "Kapag namatay, sindihan mo lang ulit. Huwag kang mag-stay diyan nang madilim."
+    "en": "If it goes out, just light it again. Don't sit in that room in the dark.",
+    "fil": "Kapag namatay, sindihan mo lang ulit. Huwag kang magtatagal diyan nang madilim, ha."
    },
    {
-    "en": "You've seen what she taped above the bed. Just follow it. She had her reasons.",
-    "fil": "Nakita mo na 'yung nakadikit sa taas ng kama? Sundin mo na lang 'yon. May dahilan si Lola."
+    "en": "You saw the note above her bed? Just follow it. Lola had her reasons.",
+    "fil": "Nakita mo na 'yung papel sa taas ng kama? Sundin mo na lang 'yon. May dahilan si Lola kung bakit niya sinulat 'yon."
    },
    {
-    "en": "The door, the curtain, the aparador. In that house you hear things before you see them, so listen.",
-    "fil": "Pinto, kurtina, aparador. Sa bahay na 'yan, maririnig mo muna bago mo makita. Kaya makinig ka lang."
+    "en": "The door, the curtain, the aparador. In that house, you hear things before you see them. So listen.",
+    "fil": "Pinto, kurtina, aparador. Sa bahay na 'yan, maririnig mo muna bago mo makita, kaya makinig ka lang palagi."
    },
    {
-    "en": "I'll call you again in a bit. Keep your phone near you.",
-    "fil": "Tatawag ulit ako mamaya. Dito mo lang ilapag 'yung cellphone mo malapit sa'yo."
+    "en": "I'll call you again in a bit. Keep your phone close.",
+    "fil": "Tatawag ulit ako mamaya. Ilapit mo lang 'yung phone mo sa'yo."
    }
   ]
  },
@@ -36,33 +36,33 @@
   "c1n1": [
    {
     "en": "Migo, it's me again. About the door.",
-    "fil": "Migo, ako ulit. Tungkol sa pinto."
+    "fil": "Migo, ako ulit. Tungkol lang sa pinto."
    },
    {
-    "en": "If you hear steps or breathing in the hall, go to the door and flash your light. If there's a shadow out there, light it again and it goes away.",
-    "fil": "Kapag may yabag o humihinga sa labas, pumunta ka sa pinto at i-flash mo. Kapag may anino, ilawan mo ulit, aalis 'yan."
+    "en": "If you hear steps or breathing in the hall, go to the door and flash your light. If there's a shadow, flash it again and it'll go away.",
+    "fil": "Kapag may narinig kang yabag o humihinga sa labas, pumunta ka sa pinto at i-flash mo. Kapag may anino, i-flash mo ulit, aalis din 'yan."
    },
    {
-    "en": "But if the breathing is right at the door, don't light it. Just hold the door shut until it's quiet.",
-    "fil": "Pero kapag nasa mismong pinto na 'yung hininga, huwag mo nang ilawan. Hawakan mo lang 'yung pinto hanggang tumahimik."
+    "en": "But if the breathing is right at the door, don't flash it. Just hold the door shut until it's quiet.",
+    "fil": "Pero kapag nasa mismong pinto na 'yung hininga, huwag mo nang i-flash. Hawakan mo lang 'yung pinto hanggang tumahimik."
    },
    {
     "en": "That's what Lola did. Every night.",
-    "fil": "Ganyan din ginagawa ni Lola dati. Gabi-gabi."
+    "fil": "Ganyan din ang ginagawa ni Lola dati, gabi-gabi."
    }
   ],
   "c1n2": [
    {
-    "en": "Did you get any sleep? Tito says the neighbours' dogs were barking at the roof last night.",
-    "fil": "Nakatulog ka ba? Sabi ng Tito mo, tinatahulan daw ng mga aso 'yung bubong kagabi."
+    "en": "Did you get any sleep? Tito said the neighbors' dogs were barking at the roof last night.",
+    "fil": "Nakatulog ka ba kagabi? Sabi ng Tito mo, tahol daw nang tahol ang mga aso sa bubong n'yo."
    },
    {
     "en": "Keep the curtain closed. When the crickets go quiet and you hear wings, go to the window.",
-    "fil": "Isara mo lang lagi 'yung kurtina. Kapag tumahimik 'yung mga kuliglig at may narinig kang pakpak, puntahan mo 'yung bintana."
+    "fil": "Isara mo lang palagi 'yung kurtina. Kapag tumahimik ang mga kuliglig tapos may narinig kang pakpak, puntahan mo 'yung bintana."
    },
    {
-    "en": "If there's a shadow on the curtain, hold it shut until it flies off. Don't open it to look.",
-    "fil": "Kapag may anino sa kurtina, hawakan mo hanggang lumipad palayo. Huwag mo nang silipin."
+    "en": "If there's a shadow on the curtain, hold it shut until it flies away. Don't open it to look.",
+    "fil": "Kapag may anino sa kurtina, hawakan mo lang hanggang lumipad palayo. Huwag mo nang silipin, ha."
    }
   ],
   "c1n3": [
@@ -71,66 +71,66 @@
     "fil": "Migo, 'yung aparador. Nakabukas ba kaninang umaga?"
    },
    {
-    "en": "Lola kept a rosary tied around the handles. It must have come off during the wake.",
-    "fil": "May rosaryo dating nakatali sa hawakan niyan. Baka natanggal noong lamay."
+    "en": "Lola used to keep a rosary tied around the handles. It must have come off during the wake.",
+    "fil": "May rosaryo kasing nakatali dati sa hawakan niyan. Baka natanggal noong lamay."
    },
    {
-    "en": "If the door has moved, flash it twice with your light. It goes back a little each time. Don't let it open all the way.",
-    "fil": "Kapag gumalaw 'yung pinto niyan, i-flash mo nang dalawang beses. Sasara ulit 'yan nang kaunti. Huwag mong hayaang bumukas nang buo."
+    "en": "If the door moves, flash it twice. It goes back a little. Don't let it open all the way.",
+    "fil": "Kapag gumalaw 'yung pinto niyan, i-flash mo nang dalawang beses para sumara ulit nang kaunti. Huwag mong hayaang bumukas nang buo."
    }
   ],
   "c1n4": [
    {
-    "en": "I found Lola's letters in her trunk. The aparador came from San Lucio, from a woman people paid to curse their enemies.",
-    "fil": "Nakita ko 'yung mga sulat ni Lola sa baul. Galing pala sa San Lucio 'yung aparador, sa isang mangkukulam."
+    "en": "I found Lola's letters in her trunk. The aparador came from San Lucio, from a woman who cursed people for money.",
+    "fil": "Nakita ko 'yung mga sulat ni Lola sa baul. Galing pala 'yung aparador sa San Lucio, sa isang mangkukulam na binabayaran para manakit ng tao."
    },
    {
-    "en": "Lola took it in so it couldn't hurt anyone else. That's why she watched it every night.",
-    "fil": "Kinuha 'yan ni Lola para wala nang ibang madamay. Kaya pala binabantayan niya gabi-gabi."
+    "en": "Lola took it so it couldn't hurt anyone else. That's why she watched it every night.",
+    "fil": "Kinuha raw 'yon ni Lola para wala nang ibang madamay. Kaya pala gabi-gabi niya 'yong binabantayan."
    },
    {
-    "en": "Tonight all three of them are awake. Don't rush from one to the other. Listen first, then move.",
-    "fil": "Gising silang tatlo ngayong gabi. Huwag kang magmadali. Makinig ka muna bago gumalaw."
+    "en": "All three are awake tonight. Don't rush. Listen first, then move.",
+    "fil": "Gising silang tatlo ngayong gabi. Huwag kang magmadali. Makinig ka muna bago ka gumalaw."
    }
   ],
   "c1n5": [
    {
     "en": "Migo, there's a storm coming. The whole barrio might lose power tonight.",
-    "fil": "Migo, may bagyo raw mamaya. Baka mawalan ng kuryente buong lugar."
+    "fil": "Migo, may paparating daw na bagyo. Baka mawalan ng kuryente ang buong lugar ngayong gabi."
    },
    {
-    "en": "And the candles are all used up. There's nothing left in the drawer.",
-    "fil": "Ubos na rin pala 'yung kandila. Wala nang natira sa drawer."
+    "en": "And the candles are all gone. There's nothing left in the drawer.",
+    "fil": "Tapos ubos na rin pala 'yung kandila. Wala nang natira sa drawer."
    },
    {
-    "en": "Lola's music box is on the shelf. When she couldn't sleep, she wound it and listened. Keep it playing.",
-    "fil": "Nasa estante 'yung music box ni Lola. Kapag hindi siya makatulog, sinususian niya 'yan. Huwag mong hayaang tumigil."
+    "en": "Lola's music box is on the shelf. When she couldn't sleep, she'd wind it and listen. Keep it playing.",
+    "fil": "Nasa estante 'yung music box ni Lola. Kapag hindi siya makatulog, sinususian niya 'yan tapos pinakikinggan. Huwag mong hayaang tumigil."
    },
    {
-    "en": "Tomorrow the priest comes to bless the house. Just this one night. Hold on until six.",
-    "fil": "Bukas, pupunta na 'yung pari para basbasan ang bahay. Isang gabi na lang. Kaya mo 'yan hanggang alas-sais."
+    "en": "The priest comes tomorrow to bless the house. Just one more night. Hold on until six.",
+    "fil": "Bukas, darating na 'yung pari para basbasan ang bahay. Isang gabi na lang, kaya mo 'yan hanggang alas-sais."
    }
   ],
   "c2n1": [
    {
     "en": "Migo, it's Tita Cora. Father Ben told me he locked Lola's room. Good. Stay out of there.",
-    "fil": "Migo, si Tita Cora 'to. Sabi ni Father Ben, ni-lock na niya 'yung kwarto ni Lola. Mabuti. Huwag ka nang papasok doon."
+    "fil": "Migo, si Tita Cora 'to. Sabi ni Father Ben, na-lock na raw niya 'yung kwarto ni Lola. Mabuti naman. Huwag ka nang papasok doon, ha."
    },
    {
     "en": "The candle on the kitchen table is your light now. If it goes out, go light it again.",
-    "fil": "'Yung kandila sa mesa sa kusina na ang ilaw mo ngayon. Kapag namatay, sindihan mo ulit."
+    "fil": "Ngayon, 'yung kandila sa mesa sa kusina na ang ilaw mo. Kapag namatay, sindihan mo lang ulit."
    },
    {
-    "en": "About the TV in the sala. If it's dark and you see something in there, shine your light on it. It will cry and go.",
-    "fil": "Tungkol sa TV sa sala. Kapag madilim at may nakita ka doon, ilawan mo. Iiyak 'yan at aalis."
+    "en": "About the TV in the sala. If it's dark and something's there, shine your light on it. It'll cry and go away.",
+    "fil": "Tungkol naman sa TV sa sala. Kapag madilim tapos may nakita kang nandoon, ilawan mo. Iiyak 'yan tapos aalis."
    },
    {
-    "en": "But if the TV is on and it's just sitting there looking at you, switch the TV off and hide behind the sofa.",
-    "fil": "Pero kapag bukas ang TV at nakaupo lang siya, nakatingin sa'yo, patayin mo ang TV at magtago ka sa likod ng sofa."
+    "en": "But if the TV is on and it's just sitting there staring at you, turn off the TV and hide behind the sofa.",
+    "fil": "Pero kapag bukas ang TV at nakaupo lang siya, nakatitig sa'yo, patayin mo ang TV tapos magtago ka sa likod ng sofa."
    },
    {
-    "en": "And keep the curtain on the back door shut. Same as in Lola's room.",
-    "fil": "At isara mo lang lagi 'yung kurtina sa likod na pinto. Gaya sa kwarto ni Lola."
+    "en": "And keep the curtain on the back door shut, like in Lola's room.",
+    "fil": "At isara mo lang palagi 'yung kurtina sa likod na pinto, gaya noong nasa kwarto ka ni Lola."
    }
   ],
   "c2n2": [
@@ -139,8 +139,8 @@
     "fil": "Tumawag sa'kin si Aling Nena. May gumagapang daw sa bakuran n'yo kagabi."
    },
    {
-    "en": "Listen for the front door. If it creaks and you hear clinking, throw salt at the door. It will step back.",
-    "fil": "Pakinggan mo 'yung pinto sa harap. Kapag lumangitngit at may kumakalansing, saboyan mo ng asin ang pinto. Aatras 'yan."
+    "en": "Listen for the front door. If it creaks and you hear clinking, throw salt at the door. It'll back off.",
+    "fil": "Pakinggan mo 'yung pinto sa harap. Kapag lumangitngit tapos may kumakalansing, saboyan mo ng asin 'yung pinto. Aatras 'yan."
    },
    {
     "en": "If you run out, there's more in the jar on the counter.",
@@ -148,53 +148,53 @@
    },
    {
     "en": "But if it's already inside the kitchen, don't throw anything. Hide in the cabinet and don't breathe.",
-    "fil": "Pero kapag nasa loob na siya ng kusina, huwag ka nang magsaboy. Magtago ka sa cabinet at huwag kang huminga."
+    "fil": "Pero kapag nasa loob na siya ng kusina, huwag ka nang magsaboy. Magtago ka sa cabinet at huwag kang hihinga."
    }
   ],
   "c2n3": [
    {
     "en": "How are you holding up, anak? You sound tired.",
-    "fil": "Kumusta ka na, anak? Parang pagod na pagod ka."
+    "fil": "Kumusta ka, anak? Parang pagod na pagod ka na."
    },
    {
     "en": "From tonight, all three will come. Don't panic. One at a time.",
-    "fil": "Simula ngayong gabi, sabay-sabay na silang tatlo. Huwag kang magpanic. Isa-isa lang."
+    "fil": "Simula ngayong gabi, sabay-sabay na silang tatlo. Huwag kang mag-panic. Isa-isa lang."
    },
    {
-    "en": "Keep the candle lit. When your head starts to feel heavy, go back to the kitchen.",
-    "fil": "Huwag mong hayaang mamatay ang kandila. Kapag bumibigat na ang ulo mo, bumalik ka sa kusina."
+    "en": "Keep the candle lit. When your head starts feeling heavy, go back to the kitchen.",
+    "fil": "Huwag mong hayaang mamatay 'yung kandila. Kapag bumibigat na ang ulo mo, bumalik ka sa kusina."
    }
   ],
   "c2n4": [
    {
-    "en": "The neighbours say their dogs won't stop barking at our house. Not one of them will go near it.",
-    "fil": "Sabi ng mga kapitbahay, ayaw tumigil ng mga aso nila sa pagtahol sa bahay natin. Pero walang lumalapit."
+    "en": "The neighbors say their dogs won't stop barking at our house. But none of them will go near it.",
+    "fil": "Sabi ng mga kapitbahay, ayaw tumigil ng mga aso nila sa pagtahol sa bahay natin. Pero wala ni isang lumalapit."
    },
    {
-    "en": "They're coming faster now. Keep your salt full before it gets late.",
-    "fil": "Mas mabilis na sila ngayon. Punuin mo na 'yung asin bago lumalim ang gabi."
+    "en": "They're coming faster now. Fill up your salt early.",
+    "fil": "Mas mabilis na sila ngayon. Punuin mo na 'yung asin habang maaga pa."
    },
    {
-    "en": "Just two more nights of this, Migo. We're coming home soon.",
+    "en": "Just two more nights, Migo. We'll be home soon.",
     "fil": "Dalawang gabi na lang, Migo. Malapit na kaming umuwi."
    }
   ],
   "c2n5": [
    {
     "en": "Migo, the storm is back. The whole street has no power, and the candles are gone.",
-    "fil": "Migo, may bagyo ulit. Walang kuryente buong kalye, at ubos na ang kandila."
+    "fil": "Migo, bumalik 'yung bagyo. Walang kuryente sa buong kalye, at ubos na ang kandila."
    },
    {
     "en": "I left Lola's music box on the kitchen table. Wind it whenever it slows down.",
-    "fil": "Iniwan ko sa mesa sa kusina 'yung music box ni Lola. Susian mo tuwing bumabagal."
+    "fil": "Iniwan ko sa mesa sa kusina 'yung music box ni Lola. Susian mo lang tuwing bumabagal."
    },
    {
-    "en": "The TV won't turn on tonight, so if she comes, it will be in the dark. You know what to do.",
+    "en": "The TV won't turn on tonight, so if she comes, it'll be in the dark. You know what to do.",
     "fil": "Hindi bubukas ang TV ngayong gabi, kaya kung darating siya, sa dilim 'yan. Alam mo na ang gagawin."
    },
    {
-    "en": "This is the last one. At six, it's over.",
-    "fil": "Ito na ang huli. Pagdating ng alas-sais, tapos na."
+    "en": "This is the last night. At six, it's over.",
+    "fil": "Ito na ang huling gabi. Pagdating ng alas-sais, tapos na."
    }
   ],
   "c3n1": [
