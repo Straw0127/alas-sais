@@ -2732,7 +2732,7 @@ if (typeof module !== 'undefined') module.exports = C1;
 
   // ============================================================ turning: the bedroom, sala and kitchen are panoramas you
   // slide left / right in (FNAF4). PANO lists every picture wider than the 16:9 screen (filled in by the build).
-  var PANO = /*PANO*/{"c1_hub": 3.4556, "c1_hub_kumot": 3.4556, "c1_hub_lit": 3.4556, "c1_hub_off": 3.4556, "c1_hub_off_lit": 3.4556, "c1_hub_open": 3.4556, "c1p_hub_c": 3.4556, "c1p_hub_c0": 3.4556, "c1p_hub_lit": 3.4556, "c1p_hub_o": 3.4556, "c1p_hub_o0": 3.4556, "c3_bed": 3.4556, "c3_bed_c": 3.4556, "c3_bed_cl": 3.4556, "c3_bed_closed": 3.4556, "c3_bed_closed_c": 3.4556, "c3_bed_closed_cl": 3.4556, "c3_bed_kumot": 3.4556, "c3_bed_kumot_c": 3.4556, "c3_bed_kumot_cl": 3.4556, "kitchen2_c": 3.125, "kitchen2_c0": 3.125, "kitchen_empty": 3.125, "kitchen_empty_c": 3.125, "kitchen_empty_cl": 3.125, "kitchen_kal": 3.125, "kitchen_kal_c": 3.125, "kitchen_kal_cl": 3.125, "living_empty": 3.2611, "living_lights": 3.2611, "living_lights_off_tv": 3.2611, "living_malik": 3.2611, "living_malik_c": 3.2611, "living_malik_cl": 3.2611, "living_tvoff": 3.2611, "living_tvoff_c": 3.2611, "living_tvoff_cl": 3.2611};
+  var PANO = /*PANO*/{"c1_hub": 3.4556, "c1_hub_kumot": 3.4556, "c1_hub_lit": 3.4556, "c1_hub_off": 3.4556, "c1_hub_off_lit": 3.4556, "c1_hub_open": 3.4556, "c1p_hub_c": 3.4556, "c1p_hub_c0": 3.4556, "c1p_hub_lit": 3.4556, "c1p_hub_o": 3.4556, "c1p_hub_o0": 3.4556, "c3_bed": 3.4556, "c3_bed_c": 3.4556, "c3_bed_cl": 3.4556, "c3_bed_closed": 3.4556, "c3_bed_closed_c": 3.4556, "c3_bed_closed_cl": 3.4556, "c3_bed_kumot": 3.4556, "c3_bed_kumot_c": 3.4556, "c3_bed_kumot_cl": 3.4556, "kitchen2_c": 3.125, "kitchen2_c0": 3.125, "kitchen_empty": 3.125, "kitchen_empty_c": 3.125, "kitchen_empty_cl": 3.125, "kitchen_kal": 3.125, "kitchen_kal_c": 3.125, "kitchen_kal_cl": 3.125, "liv2": 3.2611, "liv2_m": 3.2611, "liv2_ml": 3.2611, "liv2_tv": 3.2611, "liv2_tvm": 3.2611, "liv2l": 3.2611, "living_empty": 3.2611, "living_lights": 3.2611, "living_lights_off_tv": 3.2611, "living_malik": 3.2611, "living_malik_c": 3.2611, "living_malik_cl": 3.2611, "living_tvoff": 3.2611, "living_tvoff_c": 3.2611, "living_tvoff_cl": 3.2611};
   // pan.t is where you are turning to, pan.x where the view is (it eases after the finger, then coasts on a fling)
   var pan = { x: 0, t: 0, place: '', v: 0, mem: {}, fv: 0 }, PAN_HOME = { c1hub: 0, bedroom: 0, living: 0.5, kitchen: 0.5 };
   function kOf(key) { var a = key && PANO[key]; return a ? Math.max(1, a / (16 / 9)) : 1; }
@@ -2821,8 +2821,8 @@ if (typeof module !== 'undefined') module.exports = C1;
   function fanOn(which) { return !!(game && game.house[which] && (game.house.power || game.dark)); }
   var FAN_SVG = '<svg viewBox="-50 -50 100 100" preserveAspectRatio="none"><defs><radialGradient id="fblur"><stop offset="0" stop-color="#4a4f55" stop-opacity=".6"/><stop offset=".25" stop-color="#3d4247" stop-opacity=".42"/><stop offset=".92" stop-color="#30343a" stop-opacity=".26"/><stop offset="1" stop-color="#30343a" stop-opacity="0"/></radialGradient></defs>' +
     '<circle class="fdisc" r="44" fill="url(#fblur)"/><g class="fbl">' +
-    [0, 120, 240].map(function (r) { return '<path transform="rotate(' + r + ')" d="M0,-6 C10,-14 30,-40 14,-44 C2,-46 -8,-30 -6,-8 Z" fill="#3a3e43" fill-opacity=".92" stroke="#1f2226" stroke-width="1.2"/>'; }).join('') +
-    '</g><circle r="7" fill="#2a3036"/><circle r="3" fill="#6d7780"/></svg>';
+    [0, 120, 240].map(function (r) { return '<path transform="rotate(' + r + ')" d="M0,-6 C12,-14 32,-38 15,-44 C2,-47 -9,-31 -6,-8 Z" fill="#2b4a73" fill-opacity=".78" stroke="#5c7fa8" stroke-opacity=".55" stroke-width="1"/>'; }).join('') +
+    '</g><circle r="8" fill="#1d3557"/><circle r="4" fill="#9aa3ab"/></svg>';
   var fanT = 0;
   function fanTick(dt) {
     var px = $('panx'); if (!px) return;

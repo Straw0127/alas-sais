@@ -907,8 +907,8 @@
   function fanOn(which) { return !!(game && game.house[which] && (game.house.power || game.dark)); }
   var FAN_SVG = '<svg viewBox="-50 -50 100 100" preserveAspectRatio="none"><defs><radialGradient id="fblur"><stop offset="0" stop-color="#4a4f55" stop-opacity=".6"/><stop offset=".25" stop-color="#3d4247" stop-opacity=".42"/><stop offset=".92" stop-color="#30343a" stop-opacity=".26"/><stop offset="1" stop-color="#30343a" stop-opacity="0"/></radialGradient></defs>' +
     '<circle class="fdisc" r="44" fill="url(#fblur)"/><g class="fbl">' +
-    [0, 120, 240].map(function (r) { return '<path transform="rotate(' + r + ')" d="M0,-6 C10,-14 30,-40 14,-44 C2,-46 -8,-30 -6,-8 Z" fill="#3a3e43" fill-opacity=".92" stroke="#1f2226" stroke-width="1.2"/>'; }).join('') +
-    '</g><circle r="7" fill="#2a3036"/><circle r="3" fill="#6d7780"/></svg>';
+    [0, 120, 240].map(function (r) { return '<path transform="rotate(' + r + ')" d="M0,-6 C12,-14 32,-38 15,-44 C2,-47 -9,-31 -6,-8 Z" fill="#2b4a73" fill-opacity=".78" stroke="#5c7fa8" stroke-opacity=".55" stroke-width="1"/>'; }).join('') +
+    '</g><circle r="8" fill="#1d3557"/><circle r="4" fill="#9aa3ab"/></svg>';
   var fanT = 0;
   function fanTick(dt) {
     var px = $('panx'); if (!px) return;
