@@ -444,6 +444,12 @@ if 'pundido' in OPT:
     os.environ['LIGHTS_OFF'] = '1'            # bulb (and the hall) dark: only the candle and the moon
     for n_ in ('curtainFill', 'roomSpill'):
         if n_ in bpy.data.objects: bpy.data.objects[n_].data.energy = 0
+    # outside is dark too: the curtain should fall away to black, not glow
+    bpy.data.objects['moonSun'].data.energy *= 0.12
+    if 'moonWin' in bpy.data.objects: bpy.data.objects['moonWin'].data.energy *= 0.035
+    if 'yardMoon' in bpy.data.objects: bpy.data.objects['yardMoon'].data.energy *= 0.2
+    for n_ in bpy.data.materials['skyDrop'].node_tree.nodes:
+        if n_.type == 'EMISSION': n_.inputs['Strength'].default_value *= 0.15
     wax1 = mat_basic('wax1', (0.85, 0.82, 0.7), 0.4)
     cx_, cy_ = dx - 0.88, D - 0.24
     box('bangkitoD', (0.3, 0.3, 0.46), (cx_, cy_, 0.23), wood_dark, bevel=0.01)
@@ -451,7 +457,9 @@ if 'pundido' in OPT:
     cyl('c1CandleDish', 0.055, 0.012, (cx_, cy_, 0.466), mat_basic('c1DishM', (0.4, 0.4, 0.38), 0.3, metal=0.8), verts=16)
     if OPT.get('candle', 'on') != 'out':
         fl1 = sphere('c1Flame', 0.012, (cx_, cy_, 0.46 + 0.17), mat_basic('flame1', (1.0, 0.7, 0.3), 0.5, emit=(1.0, 0.55, 0.15), emit_str=45), scale=(1, 1, 2.3)); fl1.visible_shadow = False
-        point('c1CandleL', (cx_, cy_, 0.46 + 0.2), 20, color=(1.0, 0.52, 0.18), radius=0.01)
+        point('c1CandleL', (cx_, cy_, 0.46 + 0.2), 9, color=(1.0, 0.52, 0.18), radius=0.06)
+        # its warm glow carried into the room (bounced off the walls and ceiling), so the yellow blends instead of sitting in one corner
+        point('c1CandleBounce', (cx_ + 1.4, cy_ - 1.2, 1.5), 20, color=(1.0, 0.6, 0.28), radius=1.2)
 # lamps light the house but are never seen as glowing shapes themselves (the bulbs are their own meshes)
 for o_ in bpy.data.objects:
     if o_.type == 'LIGHT' and o_.data.type in ('AREA', 'POINT', 'SPOT') and o_.name != 'moonWin': o_.visible_camera = False
