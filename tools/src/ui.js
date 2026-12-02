@@ -1911,21 +1911,12 @@
       mb.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { mb.addEventListener(ev, up); });
     })();
     panWire();
-    on('load-go', function () { initAudio().then(function () { goFull(); show('scr-warn'); }); });
-    // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame.
-    // Offer the game on its own page (toolbars shrink in landscape), and from there Add to Home Screen for true fullscreen.
-    (function () {
-      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
-      var canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
-      if (!ios || standalone || canFS) return;
-      var framed = window.top !== window, b = $('ios-full'), tip = $('ios-tip'), fil = save.set.lang === 'fil';
-      if (framed) { b.style.display = ''; b.addEventListener('click', function (e) { e.preventDefault(); window.open(location.href, '_blank'); }); }
-      tip.style.display = ''; tip.textContent = framed
-        ? (fil ? 'iPhone: i-tap ang ⤢ Full screen para buksan ang laro nang mag-isa, tapos Share → Add to Home Screen para tunay na fullscreen.' : 'iPhone: tap ⤢ Full screen to open the game on its own, then Share → Add to Home Screen for true fullscreen.')
-        : (fil ? 'Para tunay na fullscreen: Share → Add to Home Screen, tapos buksan mula sa Home Screen.' : 'For true fullscreen: Share → Add to Home Screen, then open it from your Home Screen.');
-    })();
-    on('warn-go', function () { toMenu(); });
+    // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame:
+    // Settings > Full screen opens the game on its own page there, and tells how to Add to Home Screen for true fullscreen.
+    var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var STANDALONE = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+    var CAN_FS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+    on('warn-go', function () { initAudio().then(function () { toMenu(); }); });   // the first tap: it also unlocks the sound
     on('m-new', function () { save.pro.c1 = false; startNight(0, 1); });
     on('m-cont', function () { var c = save.cur; if (CH_READY[c.ch]) startNight(c.n - 1, c.ch); else show('scr-nights'); });
     on('m-custom', function () { customOpen(); });
@@ -1943,7 +1934,7 @@
       setTimeout(function () {
         if (window.closed) return;
         try { if (/itch\.(zone|io)|hwcdn/.test(location.hostname) && window.top !== window) { window.top.location.href = 'https://straw0127.itch.io/alas-sais'; return; } } catch (e) {}
-        $('load-go').style.visibility = 'visible'; show('scr-load');   // back to the PLAY screen, nothing running
+        show('scr-warn');   // back to the first screen, nothing running
       }, 150);
     });
     on('exit-back', function () { toMenu(); });
@@ -1962,7 +1953,17 @@
     on('o-retry', function () { if (customRun) { customStart(); return; } startNight(nightIdx, curCh); });
     on('o-menu', function () { stopAll(); toMenu(); });
     on('e-menu', function () { toMenu(); });
-    on('s-full', function () { if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} } else goFull(); });
+    on('s-full', function () {
+      if (IOS && !STANDALONE && !CAN_FS) {
+        var tip = $('s-full-tip'), fil = save.set.lang === 'fil', framed = window.top !== window;
+        tip.style.display = ''; tip.textContent = framed
+          ? (fil ? 'Bubuksan ang laro sa sariling tab. Doon, i-tap ang Share → Add to Home Screen para full screen.' : 'The game opens in its own tab. There, tap Share → Add to Home Screen for full screen.')
+          : (fil ? 'Sa iPhone: i-tap ang Share → Add to Home Screen, tapos buksan mula sa Home Screen para full screen.' : 'On iPhone: tap Share → Add to Home Screen, then open it from the Home Screen for full screen.');
+        if (framed) setTimeout(function () { window.open(location.href, '_blank'); }, 900);
+        return;
+      }
+      if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} } else goFull();
+    });
     on('t-red', function () { save.set.reduced = !save.set.reduced; renderSettings(); store(); });
     $('v-sens').addEventListener('input', function (e) { save.set.sens = e.target.value / 100; $('vl-sens').textContent = e.target.value + '%'; }); $('v-sens').addEventListener('change', function () { store(); });
     on('t-mot', function () { save.set.motion = !save.set.motion; renderSettings(); store(); });
@@ -2017,7 +2018,7 @@
   window.addEventListener('DOMContentLoaded', function () {
     fit(); makeGrain(); wire(); renderTexts(); show('scr-load');
     loadAll(function (p) { $('load-i').style.width = Math.round(p * 100) + '%'; }).then(function () {
-      $('load-go').style.visibility = 'visible'; $('load-msg').textContent = T('tap_start');
+      $('load-msg').textContent = ''; setTimeout(function () { show('scr-warn'); }, 450);   // loaded: straight on to the warning
     });
     window.__AS_UI = { get game() { return game; }, get call() { return call; }, get pp() { return pp; }, get pz() { return pz; }, toMenu: toMenu, save: save, startNight: startNight, beginNight: beginNight, act: act, go: go, hold: doHold, show: show, answer: answerCall, hang: endCall, pan: pan };
   });

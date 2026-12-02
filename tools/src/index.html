@@ -70,9 +70,6 @@
     <h1 class="logo"><img class="wlogo" src="assets/ui/logo.webp" alt="ALAS-SAIS" style="height:110px;margin:0 auto"></h1>
     <div id="loadBar"><i id="load-i"></i></div>
     <p class="sub" id="load-msg">Loading</p>
-    <button class="cta red" id="load-go" type="button" style="visibility:hidden">▶ PLAY</button>
-    <button class="cta" id="ios-full" type="button" style="display:none">⤢ Full screen</button>
-    <p class="note" id="ios-tip" style="display:none"></p>
     <p class="note" data-t="headphones"></p>
   </div></div>
 
@@ -126,7 +123,7 @@
       <section class="sect"><h4 data-t="sec_display"></h4>
         <div class="field"><span data-t="language"></span><div class="seg"><button class="btn langbtn" data-lang="en" type="button">English</button><button class="btn langbtn" data-lang="fil" type="button">Filipino</button></div></div>
         <div class="field"><span data-t="graphics"></span><div class="seg"><button class="btn" data-gfx="low" type="button"></button><button class="btn" data-gfx="medium" type="button"></button><button class="btn" data-gfx="high" type="button"></button></div><small class="hintline" id="gfx-note"></small></div>
-        <div class="field"><button class="btn wide" id="s-full" type="button" data-t="fullscreen"></button></div>
+        <div class="field"><button class="btn wide" id="s-full" type="button" data-t="fullscreen"></button><small class="note" id="s-full-tip" style="display:none"></small></div>
       </section>
       <section class="sect"><h4 data-t="sec_sound"></h4>
         <label class="field"><span><span data-t="master"></span> <b id="vl-master"></b></span><input type="range" id="v-master" min="0" max="100"></label>
