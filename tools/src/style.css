@@ -494,3 +494,20 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 /* the torch-lit layer sits in a fixed frame: in Chapter 1 the beam's mask never moves, only the picture slides (cheap on phones) */
 #litWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px)}
+
+/* a bigger, more real phone in your hand */
+#phone{width:250px !important;height:500px}
+
+#phone.talk{width:250px !important}
+/* the load and warning screens: Lola's candlelit room behind, blurred and breathing with the flame */
+#scr-load,#scr-warn{overflow:hidden}
+#scr-load::before,#scr-warn::before{content:"";position:absolute;inset:-30px;background:url(assets/img/menu_candle.jpg) 42% 50%/cover;filter:blur(7px) brightness(.32) saturate(.8);animation:candleBreath 3.2s ease-in-out infinite;z-index:0}
+#scr-load::after,#scr-warn::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 30%,rgba(0,0,0,.85));z-index:0;pointer-events:none}
+#scr-load>.center,#scr-warn>.center{z-index:1}
+@keyframes candleBreath{0%,100%{opacity:1}35%{opacity:.82}55%{opacity:.95}70%{opacity:.76}}
+.warnbox{background:rgba(10,8,7,.72);border:1px solid rgba(200,60,40,.35);border-radius:14px;padding:26px 30px !important;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(120,20,10,.18);backdrop-filter:blur(2px)}
+.warn-ico{animation:warnBeat 1.6s ease-in-out infinite}
+@keyframes warnBeat{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(200,40,30,.5)}12%{transform:scale(1.08)}24%{transform:scale(1)}36%{transform:scale(1.06);box-shadow:0 0 0 14px rgba(200,40,30,0)}}
+#scr-load .wlogo{filter:drop-shadow(0 0 18px rgba(255,160,80,.25)) drop-shadow(0 6px 14px #000)}
+@media (prefers-reduced-motion:reduce){#scr-load::before,#scr-warn::before,.warn-ico{animation:none}}
+#scr-warn>.warnbox{top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%);width:min(700px,90%);max-height:92%;padding:22px 34px !important}

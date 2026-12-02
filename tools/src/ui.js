@@ -16,7 +16,7 @@
   })();
   var $ = function (id) { return document.getElementById(id); };
   // preload only what Chapter 1 and the menu need (the house rooms load when Chapter 2 opens)
-  var IMG = ['hero_kumot', 'hero_silip', 'menu_bed', 'menu_bed_off', 'menu_bed_off_lit', 'menu_morning', 'menu_living_on', 'menu_living_tvoff', 'c1_hub_off', 'c1_hub_off_lit'];
+  var IMG = ['hero_kumot', 'hero_silip', 'menu_candle', 'menu_candle_off', 'menu_candle_lit', 'menu_bed', 'menu_bed_off', 'menu_bed_off_lit', 'menu_morning', 'menu_living_on', 'menu_living_tvoff', 'c1_hub_off', 'c1_hub_off_lit'];
   var SFX = ['amb_house', 'amb_garden', 'amb_menu', 'rain_heavy', 'heartbeat', 'bell_6am', 'rooster_dawn', 'tuko_gecko', 'dog_howl', 'tricycle_far', 'distant_scream',
     'fluorescent_hum', 'scuffs_far', 'scuffs_near', 'wheeze', 'lullaby_hum', 'handle_rattle', 'static_swell', 'vhs_glitch', 'giggle', 'baby_cry', 'clinks', 'sniff', 'knife_taps',
     'nail_taps', 'steps_walk_wood', 'steps_run_wood', 'steps_walk_cement', 'breath_hold_gasp', 'door_creak', 'door_slam', 'cabinet_open', 'cabinet_close', 'curtain_rings',
@@ -52,7 +52,7 @@
     c._k = key; var x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 600, 1200); x.drawImage(base, 0, 0, 600, 1200);
     if (t && dg.naturalWidth) {
       var CW = 30, CC = 15, CH = 58, tw = 0; t.split('').forEach(function (ch) { tw += ch === ':' ? CC : CW; });
-      var px = Math.round(300 - tw / 2), y = 605; x.globalCompositeOperation = 'lighter';
+      var px = Math.round(300 - tw / 2), y = 568;   // under the name, where the number was x.globalCompositeOperation = 'lighter';
       t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w, CH); px += w; });
     }
     if (gl.naturalWidth) { x.globalCompositeOperation = 'screen'; x.drawImage(gl, 0, 0, 600, 1200); }
@@ -315,8 +315,8 @@
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
-      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : 'menu_bed') + '.jpg'; fim.alt = '';
-      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T('fan_rule_t');
+      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? 'c1p_hub_c' : 'menu_bed') + '.jpg';   // Chapter 1: the candle by the door fim.alt = '';
+      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? 'candle_rule_t' : 'fan_rule_t');
       var fp = document.createElement('div'); fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
@@ -1751,7 +1751,7 @@
   function menuScene() {
     var P = save.prog;
     if (P.c1 >= 5 && P.c2 >= 5 && P.c3 >= 7) return { on: 'menu_morning', mode: 'day' };
-    if (P.c1 < 5) return P.c1 + 1 === 5 ? { on: 'menu_bed_off', lit: 'menu_bed_off_lit', mode: 'torch' } : { on: 'menu_bed', off: 'menu_bed_off', mode: 'blink' };
+    if (P.c1 < 5) return P.c1 + 1 === 5 ? { on: 'menu_candle_off', lit: 'menu_candle_lit', mode: 'torch' } : { on: 'menu_candle', off: 'menu_candle_off', mode: 'blink' };   // Lola's room by candlelight (it gutters now and then)
     if (P.c2 < 5) return P.c2 + 1 === 5 ? { on: 'menu_hall_off', lit: 'menu_hall_off_lit', mode: 'torch' } : { on: 'hallway_empty', off: 'menu_hall_off', mode: 'blink' };
     return P.c3 + 1 >= 5 ? { on: 'menu_living_tvoff', lit: 'menu_living_off_lit', mode: 'torch' } : { on: 'menu_living_on', off: 'menu_living_tvoff', mode: 'blink' };
   }

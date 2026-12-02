@@ -47,6 +47,7 @@ def family_base(k):
     elif k.startswith('c1_under'): b = 'c1_under'
     elif k in ('c1_hub', 'c1_hub_open', 'c1_hub_kumot'): b = 'c1_hub'
     elif re.match(r'c1p_hub_[co]0?$', k): b = 'c1p_hub_c'   # the dead-bulb room: candle out is simply darker
+    elif k in ('menu_candle', 'menu_candle_off'): b = 'c1p_hub_c'   # the menu is the same candlelit room
     elif re.match(r'c3_bed(_closed|_kumot)?(_c|_cl)?$', k): b = 'c3_bed' + suf
     elif k.startswith('c3_look'): b = 'c3_look'
     else: b = k

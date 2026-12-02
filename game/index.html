@@ -504,6 +504,23 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 /* the torch-lit layer sits in a fixed frame: in Chapter 1 the beam's mask never moves, only the picture slides (cheap on phones) */
 #litWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px)}
+
+/* a bigger, more real phone in your hand */
+#phone{width:250px !important;height:500px}
+
+#phone.talk{width:250px !important}
+/* the load and warning screens: Lola's candlelit room behind, blurred and breathing with the flame */
+#scr-load,#scr-warn{overflow:hidden}
+#scr-load::before,#scr-warn::before{content:"";position:absolute;inset:-30px;background:url(assets/img/menu_candle.jpg) 42% 50%/cover;filter:blur(7px) brightness(.32) saturate(.8);animation:candleBreath 3.2s ease-in-out infinite;z-index:0}
+#scr-load::after,#scr-warn::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 30%,rgba(0,0,0,.85));z-index:0;pointer-events:none}
+#scr-load>.center,#scr-warn>.center{z-index:1}
+@keyframes candleBreath{0%,100%{opacity:1}35%{opacity:.82}55%{opacity:.95}70%{opacity:.76}}
+.warnbox{background:rgba(10,8,7,.72);border:1px solid rgba(200,60,40,.35);border-radius:14px;padding:26px 30px !important;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(120,20,10,.18);backdrop-filter:blur(2px)}
+.warn-ico{animation:warnBeat 1.6s ease-in-out infinite}
+@keyframes warnBeat{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(200,40,30,.5)}12%{transform:scale(1.08)}24%{transform:scale(1)}36%{transform:scale(1.06);box-shadow:0 0 0 14px rgba(200,40,30,0)}}
+#scr-load .wlogo{filter:drop-shadow(0 0 18px rgba(255,160,80,.25)) drop-shadow(0 6px 14px #000)}
+@media (prefers-reduced-motion:reduce){#scr-load::before,#scr-warn::before,.warn-ico{animation:none}}
+#scr-warn>.warnbox{top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%);width:min(700px,90%);max-height:92%;padding:22px 34px !important}
 </style>
 </head>
 <body>
@@ -764,7 +781,7 @@ var STR = {
     pant_hint: 'You ran: you are out of breath and cannot hold it as long for a while. Walking is quieter.',
     c3_hall_lit: 'The hall light is on: you can already see down it.',
     tired1: 'Your mind is slipping. Switch an e-fan back on.', tired2: 'You are about to faint. Get to a fan NOW.',
-    hint_bangungot: 'Your sanity ran out and you fainted: Kumot sat on you. When an e-fan switches off, switch it back on.', fan_rule_t: 'Sanity · E-fan',
+    hint_bangungot: 'Your sanity ran out and you fainted: Kumot sat on you. When an e-fan switches off, switch it back on.', fan_rule_t: 'Sanity · E-fan', candle_rule_t: 'Sanity · Candle',
     s_candle: 'Light the candle', candle_out_hint: 'The candle went out! Tap it (left of the door) to light it again: in the dark your sanity drains.', bangungot_c1_t: '',
     fan_rule_c1: 'The bulb in this room is dead: the candle on the stool left of the door is your only light, and it keeps you sane. Now and then a draught puts it out: tap it to light it again. While it is out your sanity drains and the room goes darker. Your flashlight is always on: move it with your finger.',
     fan_rule_c2: 'The e-fan in the living room keeps you sane. Now and then it switches itself off: go and switch it back on. While it is off your sanity drains, and a blackout stops it until the power is back.',
@@ -858,7 +875,7 @@ var STR = {
     pant_hint: 'Tumakbo ka: hingal ka at hindi mo kayang pigilan ang hininga nang matagal sa ngayon. Mas tahimik ang paglalakad.',
     c3_hall_lit: 'Bukas ang ilaw sa pasilyo: kita mo na ang daan.',
     tired1: 'Nawawala ka na sa sarili. Buksan ulit ang electric fan.', tired2: 'Mahihimatay ka na. Pumunta sa electric fan NGAYON.',
-    hint_bangungot: 'Naubos ang sanity mo at nahimatay ka: dinaganan ka ni Kumot. Kapag namatay ang electric fan, buksan ito ulit.', fan_rule_t: 'Sanity · Electric fan',
+    hint_bangungot: 'Naubos ang sanity mo at nahimatay ka: dinaganan ka ni Kumot. Kapag namatay ang electric fan, buksan ito ulit.', fan_rule_t: 'Sanity · Electric fan', candle_rule_t: 'Sanity · Kandila',
     s_candle: 'Sindihan ang kandila', candle_out_hint: 'Namatay ang kandila! I-tap ito (kaliwa ng pinto) para sindihan ulit: sa dilim, nababawasan ang sanity mo.', bangungot_c1_t: '',
     fan_rule_c1: 'Pundido ang bumbilya sa kwartong ito: ang kandila sa bangkito sa kaliwa ng pinto lang ang ilaw mo, at ito ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ito sa hangin: i-tap para sindihan ulit. Habang patay, nababawasan ang sanity mo at mas dumidilim ang kwarto. Laging bukas ang flashlight mo: igalaw gamit ang daliri.',
     fan_rule_c2: 'Ang electric fan sa sala ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ito nang kusa: puntahan at buksan ulit. Habang patay ito, nababawasan ang sanity mo, at titigil ito kapag nag-brownout hanggang bumalik ang kuryente.',
@@ -1657,7 +1674,7 @@ if (typeof module !== 'undefined') module.exports = C1;
   })();
   var $ = function (id) { return document.getElementById(id); };
   // preload only what Chapter 1 and the menu need (the house rooms load when Chapter 2 opens)
-  var IMG = ['hero_kumot', 'hero_silip', 'menu_bed', 'menu_bed_off', 'menu_bed_off_lit', 'menu_morning', 'menu_living_on', 'menu_living_tvoff', 'c1_hub_off', 'c1_hub_off_lit'];
+  var IMG = ['hero_kumot', 'hero_silip', 'menu_candle', 'menu_candle_off', 'menu_candle_lit', 'menu_bed', 'menu_bed_off', 'menu_bed_off_lit', 'menu_morning', 'menu_living_on', 'menu_living_tvoff', 'c1_hub_off', 'c1_hub_off_lit'];
   var SFX = ['amb_house', 'amb_garden', 'amb_menu', 'rain_heavy', 'heartbeat', 'bell_6am', 'rooster_dawn', 'tuko_gecko', 'dog_howl', 'tricycle_far', 'distant_scream',
     'fluorescent_hum', 'scuffs_far', 'scuffs_near', 'wheeze', 'lullaby_hum', 'handle_rattle', 'static_swell', 'vhs_glitch', 'giggle', 'baby_cry', 'clinks', 'sniff', 'knife_taps',
     'nail_taps', 'steps_walk_wood', 'steps_run_wood', 'steps_walk_cement', 'breath_hold_gasp', 'door_creak', 'door_slam', 'cabinet_open', 'cabinet_close', 'curtain_rings',
@@ -1693,7 +1710,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     c._k = key; var x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 600, 1200); x.drawImage(base, 0, 0, 600, 1200);
     if (t && dg.naturalWidth) {
       var CW = 30, CC = 15, CH = 58, tw = 0; t.split('').forEach(function (ch) { tw += ch === ':' ? CC : CW; });
-      var px = Math.round(300 - tw / 2), y = 605; x.globalCompositeOperation = 'lighter';
+      var px = Math.round(300 - tw / 2), y = 568;   // under the name, where the number was x.globalCompositeOperation = 'lighter';
       t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w, CH); px += w; });
     }
     if (gl.naturalWidth) { x.globalCompositeOperation = 'screen'; x.drawImage(gl, 0, 0, 600, 1200); }
@@ -1956,8 +1973,8 @@ if (typeof module !== 'undefined') module.exports = C1;
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
-      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : 'menu_bed') + '.jpg'; fim.alt = '';
-      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T('fan_rule_t');
+      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? 'c1p_hub_c' : 'menu_bed') + '.jpg';   // Chapter 1: the candle by the door fim.alt = '';
+      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? 'candle_rule_t' : 'fan_rule_t');
       var fp = document.createElement('div'); fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
@@ -3392,7 +3409,7 @@ if (typeof module !== 'undefined') module.exports = C1;
   function menuScene() {
     var P = save.prog;
     if (P.c1 >= 5 && P.c2 >= 5 && P.c3 >= 7) return { on: 'menu_morning', mode: 'day' };
-    if (P.c1 < 5) return P.c1 + 1 === 5 ? { on: 'menu_bed_off', lit: 'menu_bed_off_lit', mode: 'torch' } : { on: 'menu_bed', off: 'menu_bed_off', mode: 'blink' };
+    if (P.c1 < 5) return P.c1 + 1 === 5 ? { on: 'menu_candle_off', lit: 'menu_candle_lit', mode: 'torch' } : { on: 'menu_candle', off: 'menu_candle_off', mode: 'blink' };   // Lola's room by candlelight (it gutters now and then)
     if (P.c2 < 5) return P.c2 + 1 === 5 ? { on: 'menu_hall_off', lit: 'menu_hall_off_lit', mode: 'torch' } : { on: 'hallway_empty', off: 'menu_hall_off', mode: 'blink' };
     return P.c3 + 1 >= 5 ? { on: 'menu_living_tvoff', lit: 'menu_living_off_lit', mode: 'torch' } : { on: 'menu_living_on', off: 'menu_living_tvoff', mode: 'blink' };
   }
