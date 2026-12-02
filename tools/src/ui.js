@@ -52,9 +52,9 @@
     if (!base.naturalWidth) return;
     c._k = key; var x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 600, 1200); x.drawImage(base, 0, 0, 600, 1200);
     if (t && dg.naturalWidth) {
-      var CW = 30, CC = 15, CH = 58, tw = 0; t.split('').forEach(function (ch) { tw += ch === ':' ? CC : CW; });
-      var px = Math.round(300 - tw / 2), y = 568;   // under the name, where the number was x.globalCompositeOperation = 'lighter';
-      t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w, CH); px += w; });
+      var CW = 30, CC = 15, CH = 58, SC = 0.56, tw = 0; t.split('').forEach(function (ch) { tw += (ch === ':' ? CC : CW) * SC; });   // small, like the line under the caller's name
+      var px = 300 - tw / 2, y = 574;
+      t.split('').forEach(function (ch) { var k = ch === ':' ? 10 : +ch, w = k === 10 ? CC : CW; x.drawImage(dg, k * CW, 0, w, CH, px, y, w * SC, CH * SC); px += w * SC; });
     }
     if (gl.naturalWidth) { x.globalCompositeOperation = 'screen'; x.drawImage(gl, 0, 0, 600, 1200); }
     x.globalCompositeOperation = 'source-over';
@@ -233,7 +233,7 @@
     var box = $('night-list'); box.innerHTML = '';
     (RELEASE_CH1 ? [1] : [1, 2, 3]).forEach(function (ch) {
       var card = document.createElement('div'); card.className = 'chcard' + (chUnlocked(ch) && CH_READY[ch] ? '' : ' locked');
-      card.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88) 62%),url(' + IMGDIR() + { 1: 'menu_bed', 2: 'hallway_empty', 3: 'menu_living_on' }[ch] + '.jpg)';
+      card.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88) 62%),url(' + IMGDIR() + { 1: 'menu_candle', 2: 'hallway_empty', 3: 'menu_living_on' }[ch] + '.jpg)';
       var num = document.createElement('div'); num.className = 'chnum'; num.textContent = ch; card.appendChild(num);
       if (!chUnlocked(ch)) { var lk = document.createElement('div'); lk.className = 'chlock'; lk.textContent = T('locked'); card.appendChild(lk); }
       var h = document.createElement('h3'); h.textContent = T('ch_names')[ch];
@@ -312,14 +312,14 @@
       var d = document.createElement('div'); d.className = 'rule';
       var im = document.createElement('img'); im.src = IMGDIR() + HERO[w] + '.jpg'; im.alt = '';
       var tx = document.createElement('div'); var b = document.createElement('b'); b.textContent = T('new_threat') + ': ' + T('who')[w];
-      var p = document.createElement('div'); p.textContent = curCh === 1 ? T('c1_hint')[w] : (T('hint')[w] || T('c1_hint')[w]); p.style.marginTop = '6px'; p.style.fontSize = '16px'; p.style.lineHeight = '1.45';
+      var p = curCh === 1 ? howRows(T('c1_how')[w]) : document.createElement('div'); if (curCh !== 1) { p.textContent = T('hint')[w] || T('c1_hint')[w]; p.style.marginTop = '6px'; p.style.fontSize = '16px'; p.style.lineHeight = '1.45'; }
       tx.appendChild(b); tx.appendChild(p); d.appendChild(im); d.appendChild(tx); rules.appendChild(d);
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
       var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? (idx === 4 ? 'c1p_hub_c0' : 'c1p_hub_c') : 'menu_bed') + '.jpg'; fim.alt = '';   // Chapter 1: the candle by the door fim.alt = '';
       var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? (idx === 4 ? 'mbox_rule_t' : 'candle_rule_t') : 'fan_rule_t');
-      var fp = document.createElement('div'); fp.textContent = curCh === 1 && idx === 4 ? T('mbox_rule') : T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
+      var fp = curCh === 1 ? howRows(T(idx === 4 ? 'mbox_how' : 'candle_how').concat([[T('how_tonight'), T(idx === 4 ? 'mbox_tonight' : idx <= 1 ? 'fan_rule_n12' : 'fan_rule_n35')]])) : document.createElement('div'); if (curCh !== 1) fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
     rules.classList.toggle('many', rules.children.length >= 3);
@@ -327,6 +327,11 @@
     else if (idx >= 3) { var f = document.createElement('p'); f.className = 'sub'; f.textContent = curCh === 1 ? (idx === 3 ? T('c1_all') : T('c1_final')) : curCh === 2 ? T(idx === 3 ? 'c2_n4' : 'c2_n5') : T('final_night'); rules.appendChild(f); }
     show('scr-intro');
     play('dog_howl', { bus: 'amb', vol: 0.5 });
+  }
+  function howRows(rows) {   // an instruction card as short steps: a verb chip, then one line
+    var box = document.createElement('div'); box.className = 'how';
+    (rows || []).forEach(function (r) { var row = document.createElement('div'); var c = document.createElement('i'); c.textContent = r[0]; var t = document.createElement('span'); t.textContent = r[1]; row.appendChild(c); row.appendChild(t); box.appendChild(row); });
+    return box;
   }
   var C2_IMG = ['hallway_empty', 'hallway_salatv', 'living_tvoff', 'living_empty', 'living_lights', 'living_lights_off_tv', 'living_malik', 'kitchen_empty', 'kitchen_kal',
     'cabinet_empty', 'cabinet_kal', 'curtain_closed', 'curtain_shadow', 'curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_silip', 'curtain_glass', 'sofa_tvoff', 'sofa_tv', 'sofa_lights', 'sofa_lights_tv', 'sofa_malik'];
@@ -1822,6 +1827,7 @@
         if (busy) return; i++; if (i >= cards.length) { end(); return; }
         busy = true; tx.style.opacity = 0; bg.style.opacity = 0;
         setTimeout(function () {
+          bg.classList.remove('drift'); void bg.offsetWidth; bg.classList.add('drift');
           bg.src = IMGDIR() + cards[i][0] + '.jpg'; tx.textContent = cards[i][1]; tx.classList.toggle('last', i === cards.length - 1);
           bg.style.opacity = 0.55; tx.style.opacity = 1; play(i === cards.length - 1 ? 'static_swell' : 'floor_creak', { vol: 0.35 }); busy = false;
         }, i ? 650 : 50);
@@ -1836,7 +1842,7 @@
     if (!lines) { done(); return; }
     initAudio().then(function () {
       pp = { key: key, lines: lines, i: -1, done: done, t: 0, wait: 0, speaking: false };
-      $('pp-bg').src = IMGDIR() + (key === 'c1' ? 'menu_bed' : 'hallway_empty') + '.jpg';
+      $('pp-bg').src = IMGDIR() + (key === 'c1' ? 'menu_candle' : 'hallway_empty') + '.jpg';
       $('pp-phone').className = 'pp-phone ring'; phoneImg($('pp-phone')); $('pp-state').textContent = T('ph_calling'); $('pp-time').textContent = '';
       $('pp-sub').style.opacity = 0; $('pp-sub').innerHTML = '';
       show('scr-phone');

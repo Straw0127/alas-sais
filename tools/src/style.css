@@ -531,3 +531,36 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #st-tap{position:absolute;left:0;right:0;bottom:22px;text-align:center;opacity:.6;animation:tapblink 2.2s ease-in-out infinite}
 @keyframes tapblink{50%{opacity:.25}}
 #intro-story{max-width:760px;margin:2px auto 6px;font:400 15px/1.5 'Special Elite',Georgia,serif;color:#d9c8a6;opacity:.92}
+
+/* the warning, redone: three icon tiles */
+#scr-warn>.warnbox{width:min(760px,92%) !important;padding:20px 30px 16px !important;gap:12px !important;border-color:rgba(200,60,40,.45) !important}
+.wtop{display:flex;align-items:center;justify-content:center;gap:16px}
+.wtop .warn-ico{width:52px;height:52px;line-height:46px;font-size:32px;margin:0}
+.wtop h3{margin:0 !important;font-size:34px !important;letter-spacing:10px !important;text-align:left;line-height:1}
+.wsub{display:block;font:500 13px Oswald,sans-serif;letter-spacing:9px;color:#c94a3a;font-style:normal;margin-top:4px;text-align:left}
+.wtiles{display:flex;gap:10px;justify-content:center}
+.wt{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;background:rgba(60,12,8,.35);border:1px solid rgba(200,60,40,.3);border-radius:10px}
+.wt svg{width:34px;height:34px;color:#e0a24a;filter:drop-shadow(0 0 6px rgba(224,162,74,.45))}
+.wt b{font:600 15px Oswald,sans-serif !important;letter-spacing:1px;color:#e9dfcb !important;background:none !important;-webkit-text-fill-color:#e9dfcb !important}
+.wt small{font:400 12px 'Special Elite',monospace;color:#a89d8a}
+.warnbox p.wtxt{font:400 14px/1.5 Inter,sans-serif;color:#cfc4b0}
+.wtxt span{font-family:'Special Elite',monospace;font-size:13px;color:#9d927f}
+.whp{display:flex;align-items:center;justify-content:center;gap:10px;font:500 13px Oswald,sans-serif;letter-spacing:1px;color:#d9c8a6}
+.whp svg{width:24px;height:24px;color:#d9c8a6}
+.warnbox p.dim{font-size:11px !important}
+
+/* night intro: the room behind, instruction cards as steps */
+#scr-intro{overflow:hidden}
+#scr-intro::before{content:"";position:absolute;inset:-30px;background:url(assets/img/menu_candle.jpg) 42% 50%/cover;filter:blur(8px) brightness(.22) saturate(.7);z-index:0}
+#scr-intro>.center{z-index:1}
+.rule{border-radius:12px;border:1px solid rgba(224,162,74,.22) !important;background:linear-gradient(180deg,rgba(24,18,14,.88),rgba(12,9,8,.9)) !important;box-shadow:0 10px 30px rgba(0,0,0,.55);align-items:flex-start !important}
+.rule img{border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.how{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.how>div{display:flex;gap:9px;align-items:baseline}
+.how i{flex:0 0 74px;font:600 11px Oswald,sans-serif;font-style:normal;letter-spacing:1.5px;text-transform:uppercase;text-align:center;padding:2px 0;border-radius:4px;background:rgba(224,162,74,.14);color:#e0a24a;border:1px solid rgba(224,162,74,.3)}
+.how span{font:400 14px/1.4 Inter,sans-serif;color:#d8ccb6}
+#intro-rules.many .how span{font-size:13px}
+#intro-rules.many .how i{flex-basis:66px;font-size:10px}
+#scr-story .bg.drift{animation:stDrift 9s ease-out forwards}@keyframes stDrift{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-1.5%)}}
+#st-t{font-size:25px !important;line-height:1.6 !important;max-width:780px;margin:0 auto !important}
+.wtiles{align-self:stretch}.wt b{font-size:16px !important}.wt svg{width:38px;height:38px}

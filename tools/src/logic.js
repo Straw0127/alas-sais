@@ -15,8 +15,8 @@ var AS = (function () {
     { hourSec: 40, lv: { kumot: [0, 0], malik: [4, 7], kal: [0, 0], silip: [3, 5] }, blackouts: 0 },
     { hourSec: 40, lv: { kumot: [0, 0], malik: [5, 8], kal: [4, 7], silip: [4, 6] }, blackouts: 0 },
     { hourSec: 40, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 1 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [9, 13], kal: [8, 12], silip: [8, 12] }, blackouts: 2 }
+    { hourSec: 40, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
+    { hourSec: 40, lv: { kumot: [0, 0], malik: [8, 11], kal: [7, 10], silip: [7, 10] }, blackouts: 0, musicbox: true }
   ];
   // Chapter 3: the whole house, five entities, 7 nights. Nights 3-5: the power is cut (breaker puzzle).
   // Nights 6-7: a real brownout all night, three candles, the flashlight is all you have; the nightmare versions.
@@ -76,7 +76,7 @@ var AS = (function () {
       b: { st: 0, tick: 0, flash: 0, atk: 0 },
       blackoutAt: [], heartbeat: false, msgs: []
     };
-    if (CH2) { g.chapter = 2; g.p.room = 'hall'; g.saltOK = N.lv.kal[1] > 0; } else g.saltOK = nightNo >= 3;
+    if (CH2) { g.chapter = 2; g.p.room = 'hall'; g.saltOK = N.lv.kal[1] > 0; g.p.salt = 5; g.musicbox = !!N.musicbox; g.house.candle = !N.musicbox; g.house.mbox = N.musicbox ? 60 : 0; if (N.musicbox) g.house.power = false; } else g.saltOK = nightNo >= 3;
     if (CH3) { g.chapter = 3; g.saltOK = custom ? (custom.kal || 0) > 0 : N.lv.kal[1] > 0; if (N.dark || opts.dark) { g.dark = true; g.house.power = false; } if (custom) g.blackoutAt = []; }
     // blackout schedule
     for (var b = 0; b < N.blackouts; b++) g.blackoutAt.push(N.hourSec * (1.4 + b * 1.4 + rnd() * 0.8));
@@ -92,7 +92,7 @@ var AS = (function () {
       if (custom) return custom[name] || 0;
       var r = N.lv[name]; if (!r || !r[1]) return 0;
       var h = g.hour(); var step = h >= 4 ? 1 : h >= 3 ? 0.66 : h >= 2 ? 0.33 : 0;
-      var lv = Math.round(lerp(r[0], r[1], step) * (g.dark ? 0.4 : (CH3 ? 0.44 : 0.5)));   // story difficulty: easier, every night survivable (Custom Night 20s stay brutal) (candle nights gentler: you can barely see)
+      var lv = Math.round(lerp(r[0], r[1], step) * (g.dark ? 0.4 : (CH3 ? 0.44 : CH2 ? 0.85 : 0.5)));   // story difficulty: easier, every night survivable (Custom Night 20s stay brutal) (candle nights gentler: you can barely see)
       if ((nightNo === 5 || (CH3 && nightNo === 7)) && h >= 5) lv += 1;
       return lv;
     }
@@ -101,7 +101,7 @@ var AS = (function () {
 
     function fatalCount() {
       var n = 0;
-      if (g.k.st >= 3) n++; if (g.m.st >= 1) n++; if (g.c.st >= 2) n++; if (g.s.st >= 4) n++; if (g.b.st >= 3) n++;
+      if (g.k.st >= 3) n++; if (g.m.st >= 1) n++; if (g.c.st >= (CH2 ? 3 : 2)) n++; if (g.s.st >= (CH2 ? 3 : 4)) n++; if (g.b.st >= 3) n++;
       return n;
     }
     var cap = nightNo <= 3 ? 1 : 2;
@@ -116,7 +116,7 @@ var AS = (function () {
     // Kumot gives you bangungot. On the candle nights the fans are the rechargeable kind, so they still run without power.
     function fanHere() { var r = g.p.room; return r === 'living' ? 'fan' : (r === 'bedroom' && CH3) ? 'fanB' : null; }
     g.fanHere = fanHere;
-    var FANS = CH3 ? ['fan', 'fanB'] : ['fan'];
+    var FANS = CH3 ? ['fan', 'fanB'] : CH2 ? [] : ['fan'];
     var avgLv = 0; if (custom) { var ks = Object.keys(custom).filter(function (k) { return typeof custom[k] === 'number'; }); ks.forEach(function (k) { avgLv += custom[k]; }); avgLv /= Math.max(1, ks.length); }
     var tier = custom ? (avgLv >= 12 ? 2 : avgLv >= 6 ? 1 : 0) : nightNo <= 2 ? 0 : nightNo <= 5 ? 1 : 2;
     var GAP = [[150, 240], [70, 115], [36, 60]][tier], gapMul = FANS.length > 1 ? 1.4 : 1;
@@ -126,8 +126,24 @@ var AS = (function () {
     g.fanRuns = fanRuns;
     g.fans = FANS;
     var S_UP = 2.5, S_SOME = 1.0, S_DRAIN = (100 / 65) * (tier === 2 ? 1.1 : 1);
+    if (CH2) { g.house.fan = true; g.candleNext = 25 + rnd() * 20 + gap() * 0.5; }
     function energy(dt) {
       var p = g.p, H = g.house, e0 = p.energy;
+      if (CH2) {   // the candle on the kitchen table; night 5: Lola's music box (wound in the kitchen)
+        if (g.musicbox) {
+          if (p.winding && here('kitchen') && !p.hidden) { var m0 = H.mbox; H.mbox = Math.min(100, H.mbox + dt * 34); if (m0 <= 0 && H.mbox > 0) emit('mbox', { on: true }); }
+          else if (H.mbox > 0) { var m1 = H.mbox; H.mbox = Math.max(0, H.mbox - dt * (100 / 48)); if (m1 > 25 && H.mbox <= 25) emit('mbox_low'); if (H.mbox <= 0) emit('mbox', { on: false }); }
+          if (H.mbox > 0) p.energy = Math.min(100, p.energy + dt * S_UP); else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
+        } else {
+          if (H.candle && g.time >= g.candleNext) { H.candle = false; emit('candle', { on: false, auto: true }); }
+          if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP); else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
+        }
+        if (e0 > 30 && p.energy <= 30) emit('tired', { lvl: 1 });
+        if (e0 > 12 && p.energy <= 12) emit('tired', { lvl: 2 });
+        if (e0 <= 30 && p.energy > 30) emit('tired', { lvl: 0 });
+        if (p.energy <= 0) { kill('bangungot'); return true; }
+        return false;
+      }
       FANS.forEach(function (f) {
         if (g.time < g.fanNext[f]) return;
         g.fanNext[f] = g.time + gap();
@@ -147,6 +163,11 @@ var AS = (function () {
 
     // ---------------------------------------------------------------- player actions
     g.act = function (a, arg) {
+      if (CH2 && a === 'fan') { if (g.p.room !== 'living' || g.p.hidden || g.p.travel || g.over) return false; g.house.fan = !g.house.fan; emit('fan', { on: g.house.fan, which: 'fan', cosmetic: true }); return true; }
+      if (CH2 && a === 'candle') {
+        if (g.over || g.p.travel || g.p.room !== 'kitchen' || g.p.hidden || g.house.candle || g.musicbox) return false;
+        g.house.candle = true; g.candleNext = g.time + gap(); emit('candle', { on: true }); return true;
+      }
       if (a === 'fan') {
         var f = fanHere(); if (!f || g.p.hidden || g.p.travel || g.over || g.house[f]) return false;
         if (!g.house.power && !g.dark) { emit('fan_nopower'); return false; }
@@ -186,9 +207,11 @@ var AS = (function () {
       if (a === 'tv' && room === 'living' && !p.hidden) {
         if (!H.tv) return false;
         H.tv = false; emit('tv_off');
+        if (CH2) { if (g.m.st === 1 && g.m.mode === 'tv') g.m.tvOff = true; return true; }
         if (g.m.st === 1) { g.m.st = 0; g.m.cool = 6; emit('malik_sleep'); }
         return true;
       }
+      if (a === 'lights' && CH2) return false;
       if (a === 'lights' && room === 'living' && !p.hidden) {
         if (!H.power) { emit('no_power'); return false; }
         H.lights = !H.lights; emit('light_switch'); return true;
@@ -197,6 +220,13 @@ var AS = (function () {
         H.curtain = !H.curtain; p.holdCurtain = false; p.light = p.light && H.curtain;
         emit(H.curtain ? 'curtain_open' : 'curtain_close');
         if (H.curtain && g.s.st >= 4 && !(g.s.grace > 0)) { kill('silip'); }
+        return true;
+      }
+      if (a === 'salt' && room === 'kitchen' && CH2) {
+        if (p.salt <= 0 || p.hidden) return false;
+        p.salt--; p.refillT = 0; emit('salt', { left: p.salt });
+        var c_ = g.c; if (c_.st === 1 || c_.st === 2) { c_.st--; c_.tick = 0; c_.cool = 3; c_.t = c_.win; emit('kal_back', { st: c_.st }); }
+        else if (c_.st === 3) emit('salt_useless');
         return true;
       }
       if (a === 'salt' && room === 'kitchen') {
@@ -214,7 +244,7 @@ var AS = (function () {
     };
     g.hold = function (what, on) {
       var p = g.p;
-      if (g.over || p.travel) { p.holdDoor = p.holdBreath = p.holdCurtain = p.light = false; return; }
+      if (g.over || p.travel) { p.holdDoor = p.holdBreath = p.holdCurtain = p.light = false; if (p.winding) emit('winding', { on: false }); p.winding = p.refilling = false; return; }
       if (what === 'door') {
         if (g.doorView) {   // Chapter 3 at the door (as in Chapter 1): holding pulls it shut and keeps it shut; let go and it swings back open
           var hv = !!on && p.room === 'bedroom' && !p.hidden;
@@ -226,6 +256,8 @@ var AS = (function () {
       if (what === 'breath') { if (on && p.breath < 1.5) return; p.holdBreath = !!on && !!p.hidden; if (!on && p.breath < 8) {} }
       if (what === 'curtain') p.holdCurtain = !!on && p.room === 'curtain' && !g.house.curtain;
       if (what === 'light') p.light = !!on && p.battery > 0 && !p.hidden;
+      if (CH2 && what === 'wind') { var w_ = !!on && g.musicbox && p.room === 'kitchen' && !p.hidden; if (w_ !== !!p.winding) emit('winding', { on: w_ }); p.winding = w_; }
+      if (CH2 && what === 'refill') { var r_ = !!on && p.room === 'kitchen' && !p.hidden && p.salt < 5; if (!r_) p.refillT = 0; else if (!p.refilling) emit('refill', { on: true }); p.refilling = r_; }
     };
 
     // ---------------------------------------------------------------- per-frame update
@@ -253,6 +285,7 @@ var AS = (function () {
       else p.breath = Math.min(bmax, p.breath + dt * 1.6 * (1 - 0.5 * p.puff));
       if (p.light) { p.battery -= dt * (g.dark ? 0.45 : 0.55); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('battery_dead'); } }
       g.noise = Math.max(0, g.noise - dt * 6);
+      if (CH2 && p.refilling) { if (p.travel || p.hidden || p.room !== 'kitchen') p.refilling = false; else { p.refillT = (p.refillT || 0) + dt; if (p.refillT >= 6) { p.salt = 5; p.refillT = 0; p.refilling = false; emit('salt_refill'); } } }
 
       // blackouts
       for (var i = 0; i < g.blackoutAt.length; i++) {
@@ -266,20 +299,20 @@ var AS = (function () {
 
       if (!g.quiet) { // quiet = the tutorial call on night 1: the house waits until Tita Cora hangs up
         updateKumot(dt); if (g.over) return;
-        updateMalik(dt); if (g.over) return;
-        updateKal(dt); if (g.over) return;
-        updateSilip(dt); if (g.over) return;
+        (CH2 ? updMalik2 : updateMalik)(dt); if (g.over) return;
+        (CH2 ? updKal2 : updateKal)(dt); if (g.over) return;
+        (CH2 ? updSilip2 : updateSilip)(dt); if (g.over) return;
         if (CH3) { updateBarang(dt); if (g.over) return; }
       }
 
-      var danger = (g.k.st >= 3 && (here('bedroom') || p.room === 'hall')) || (g.m.st === 2) || (g.c.st === 3 && here('kitchen')) || (g.s.st >= 4 && here('curtain')) || (g.b.st >= 3 && here('bedroom'));
+      var danger = (g.k.st >= 3 && (here('bedroom') || p.room === 'hall')) || (g.m.st === 2) || (g.c.st === 3 && here('kitchen')) || (g.s.st >= (CH2 ? 3 : 4) && here('curtain')) || (g.b.st >= 3 && here('bedroom'));
       if (danger !== g.heartbeat) { g.heartbeat = danger; emit('heartbeat', { on: danger }); }
     };
 
     function onArrive() {
       var p = g.p;
       if (p.room === 'bedroom' && g.k.st === 4) g.k.grace = 2.2;
-      if (p.room === 'kitchen' && g.c.st === 3) g.c.grace = 1.8;
+      if (p.room === 'kitchen' && g.c.st === 3) g.c.grace = CH2 ? 2.2 : 1.8;
       if (p.room === 'living' && g.m.st === 2) g.m.exposed = Math.max(g.m.exposed, 0);
     }
 
@@ -437,7 +470,7 @@ var AS = (function () {
     // any tap while hidden in the cabinet with her there counts as moving
     var _act = g.act;
     g.act = function (a, arg) {
-      if (!g.over && g.c.st === 3 && here('kitchen') && g.p.hidden === 'cabinet' && a !== 'salt') { g.p.lastActT = g.time; kill('kal'); return false; }
+      if (!g.over && g.c.st === 3 && here('kitchen') && g.p.hidden === 'cabinet' && a !== 'salt' && !(CH2 && a === 'hide' && g.p.hidden)) { g.p.lastActT = g.time; kill('kal'); return false; }
       return _act(a, arg);
     };
 
@@ -476,6 +509,112 @@ var AS = (function () {
           if (s.held >= s.win * 0.4) { s.st = 1; s.cool = lerp(10, 6, diff); emit('silip_back', { stage: 1 }); }
           else { s.st = 5; kill('silip'); }
         }
+      }
+    }
+
+    // ======== Chapter 2 rules ========
+    // MALIKMATA: rare. Sometimes she only cries somewhere in the dark sala, to confuse you. When she does come:
+    //  - in the dark (TV off): shine the flashlight on her and she cries and goes away;
+    //  - TV on, quiet, looking at you: switch the TV off and hide on the sofa (about 4 s). The light only makes her angry.
+    function updMalik2(dt) {
+      var m = g.m, p = g.p, H = g.house, lv = level('malik');
+      if (!lv && m.st === 0) return;
+      if (m.cool > 0) m.cool -= dt;
+      if (m.st === 0) {
+        m.decoy = (m.decoy == null ? 20 + rnd() * 25 : m.decoy) - dt;
+        if (m.decoy <= 0) { m.decoy = 28 + rnd() * 30; emit('cue', { id: 'baby_cry', room: 'living', cap: 'cap_cry_far', vol: 0.35 }); }
+        m.tick += dt;
+        if (m.tick >= 6) {
+          m.tick = 0;
+          if (m.cool <= 0 && roll(lv * 0.55) && canEscalate()) {
+            m.st = 1; m.mode = H.power && rnd() < 0.5 ? 'tv' : 'dark'; m.lock = 0; m.hid = 0; m.tvOff = false;
+            m.t = m.win * (m.mode === 'tv' ? 1.25 : 1);
+            if (m.mode === 'tv') { H.tv = true; emit('malik_tv'); } else { H.tv = false; emit('malik_dark'); emit('cue', { id: 'giggle', room: 'living', cap: 'cap_giggle', vol: 0.3 }); }
+          }
+        }
+        return;
+      }
+      if (m.st === 1) {
+        m.t -= dt;
+        var inLiv = here('living');
+        if (m.mode === 'dark') {
+          if (inLiv && p.light && !p.hidden) { m.lock += dt; if (m.lock >= 1.2) { m.st = 0; m.cool = lerp(16, 10, diff); emit('malik_cry_leave'); emit('cue', { id: 'baby_cry', room: 'living', cap: 'cap_cry' }); return; } }
+        } else {
+          if (inLiv && p.light && !p.hidden) m.t -= dt;           // the light only makes her angrier
+          if (m.tvOff && inLiv && p.hidden === 'sofa') { m.hid += dt; if (m.hid >= 4) { m.st = 0; m.cool = lerp(16, 10, diff); emit('malik_sleep'); return; } }
+          else m.hid = 0;
+        }
+        if (m.t <= 0) { m.st = 2; m.t = 12; m.lock = 0; m.exposed = 0; m.hunt = 0; m.giggle = 0; emit('malik_out'); emit('cue', { id: 'vhs_glitch', room: 'living', cap: 'cap_vhs' }); }
+        return;
+      }
+      // st 2: she is out. Hide (on the sofa, or in the kitchen cabinet) until she goes back.
+      m.t -= dt; m.giggle -= dt;
+      if (m.giggle <= 0) { m.giggle = 3.2; emit('cue', { id: 'giggle', room: here('living') ? 'living' : p.room, cap: 'cap_giggle', near: true }); }
+      if (here('living')) { if (p.hidden !== 'sofa') { m.exposed += dt; if (m.exposed >= 3) { kill('malik'); return; } } }
+      else if (!p.travel) { m.hunt += dt; if (m.hunt > 6 && !p.hidden) { m.exposed += dt; if (m.exposed >= 4) { kill('malik'); return; } } }
+      if (m.t <= 0) { m.st = 0; m.cool = lerp(14, 9, diff); H.tv = false; emit('malik_return'); }
+    }
+
+    // KALANSING: comes in through the front door, one step at a time (1: the door creaks open, 2: inside the doorway,
+    // 3: in the kitchen, in the mist). Salt thrown at her on step 1-2 sends her back a step. On step 3 salt is useless:
+    // hide in the cabinet and hold your breath until she leaves.
+    function updKal2(dt) {
+      var c = g.c, p = g.p, lv = level('kal');
+      if (!lv && c.st === 0) return;
+      if (c.cool > 0) c.cool -= dt;
+      if (c.st < 3) {
+        c.tick += dt;
+        if (c.st === 2) { c.t -= dt; if (c.t <= 0) { toStep3(); return; } }
+        if (c.tick >= 5) {
+          c.tick = 0;
+          if (c.cool <= 0 && roll(lv + g.noise / 14) && (c.st < 1 || canEscalate())) {
+            c.st++;
+            if (c.st === 1) { emit('kal_step', { st: 1 }); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_frontdoor', vol: 0.35 }); }
+            else if (c.st === 2) { c.t = c.win; emit('kal_step', { st: 2 }); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_clinks_near', vol: 0.5 }); }
+            else { toStep3(); return; }
+          }
+        }
+        return;
+      }
+      c.t -= dt;
+      if (here('kitchen')) {
+        if (p.hidden === 'cabinet') {
+          c.sniff -= dt; if (c.sniff <= 0) { c.sniff = 2.2; emit('cue', { id: 'sniff', room: 'kitchen', cap: 'cap_sniff' }); }
+          if (!p.holdBreath) { c.loud = (c.loud || 0) + dt; if (c.loud > 1.0) { kill('kal'); return; } } else c.loud = Math.max(0, (c.loud || 0) - dt * 0.5);
+          if (g._gasp && g.time - g._gasp < 0.3) { kill('kal'); return; }
+        } else { c.grace -= dt; if (c.grace <= 0) { kill('kal'); return; } }
+      } else if (!p.travel) {
+        c.away = (c.away || 0) + dt;
+        if (c.away > 6 && !c.huntCue) { c.huntCue = true; emit('cue', { id: 'clinks', room: p.room, cap: 'cap_clinks_near' }); }
+        if (c.away > 11) { c.away = 0; c.huntCue = false; if (p.hidden) { kalLeave(); return; } kill('kal'); return; }
+      }
+      if (c.t <= 0) kalLeave();
+    }
+    function toStep3() { var c = g.c; c.st = 3; c.t = lerp(6, 7.5, diff); c.grace = 2.2; c.loud = 0; c.sniff = 1.2; c.away = 0; c.huntCue = false; emit('kal_in'); emit('cue', { id: 'clinks', room: 'kitchen', cap: 'cap_kal_in' }); }
+    function kalLeave() { var c = g.c; c.st = 0; c.cool = lerp(12, 7, diff); c.tick = 0; emit('kal_leave'); emit('cue', { id: 'door_creak', room: 'kitchen', cap: 'cap_kal_leave', vol: 0.25 }); }
+
+    // SILIP: as in Chapter 1. Far wings first, then nearer; at the glass (step 3) she scratches: the curtain must be shut,
+    // and held shut until she flies off. Open it while she is there and she sees you.
+    function updSilip2(dt) {
+      var s = g.s, p = g.p, H = g.house, lv = level('silip');
+      if (!lv && s.st === 0) return;
+      var holding = here('curtain') && p.holdCurtain && !H.curtain;
+      if (s.phase === 'seen') { s.grace -= dt; if (!H.curtain) { s.phase = ''; emit('silip_grip'); } else if (s.grace <= 0) { kill('silip'); return; } return; }
+      if (s.st >= 3 && H.curtain && here('curtain')) { s.phase = 'seen'; s.grace = lerp(1.9, 1.4, diff); emit('silip_seen'); return; }
+      if (s.st >= 2 && holding) { s.held += dt; if (s.held >= 5) { s.st = 0; s.pre = 0; s.t = 10; s.held = 0; emit('silip_back', { stage: 0, fought: true }); return; } }
+      if (s.st < 3) {
+        s.t = (s.t || 7.5) - dt;
+        if (s.t <= 0) {
+          s.t = 7.5;
+          if (!(s.st === 2 && holding) && roll(lv * (H.curtain && !here('curtain') ? 1.5 : 1)) && (s.st < 2 || canEscalate())) {
+            if (s.st === 0 && (s.pre || 0) < 2) { s.pre = (s.pre || 0) + 1; emit('silip_far', { pre: s.pre }); return; }
+            s.st++; H.cricketsOff = 5; emit('crickets_off', { stage: s.st });
+            if (s.st === 3) { s.t3 = lerp(19, 15, diff); s.tap = 0; emit('silip_glass'); }
+          }
+        }
+      } else {
+        s.tap -= dt; if (s.tap <= 0) { s.tap = 1.8; emit('cue', { id: 'nail_taps', room: 'curtain', cap: 'cap_nails' }); }
+        if (!holding) { s.t3 -= dt; if (s.t3 <= 0) { kill('silip'); return; } }
       }
     }
 

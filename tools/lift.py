@@ -19,12 +19,12 @@ def graded_png(k, gamma_from=None):   # the lifted + graded frame as a lossless 
     grade(tmp, out, 'warm', seed=7, strength=0.45)
     return np.asarray(Image.open(out).convert('RGB')).astype(np.int16)
 # hub overlays: each entity state is the difference from the empty room, cut out with a soft edge (transparent WebP)
-for src in sorted(glob.glob(R + 'hubx_*.png')):
-    k = os.path.basename(src)[:-4]; base = ('c1p_hub_o' if k[-2] == 'o' else 'c1p_hub_c') if k[-1] == 'p' else {'o': 'c1_hub_open', 'l': 'c3_bed', 'n': 'c3_bed_c'}.get(k[-1], 'c1_hub'); f = 'dist/assets/img/' + k + '.webp'
+for src in sorted(glob.glob(R + 'hubx_*.png')) + sorted(glob.glob(R + 'kx2_*.png')):
+    k = os.path.basename(src)[:-4]; base = 'kitchen2_c' if k.startswith('kx2_') else ('c1p_hub_o' if k[-2] == 'o' else 'c1p_hub_c') if k[-1] == 'p' else {'o': 'c1_hub_open', 'l': 'c3_bed', 'n': 'c3_bed_c'}.get(k[-1], 'c1_hub'); f = 'dist/assets/img/' + k + '.webp'
     if os.path.exists(f) and os.path.getmtime(f) > max(os.path.getmtime(src), os.path.getmtime(R + base + '.png')): continue
     v = graded_png(k, base); b = graded_png(base)
     d = np.abs(v - b).max(axis=2).astype(np.uint8)
-    H_, W_ = d.shape; box_ = {'k': (0.29, 0.50), 's': (0.59, 0.86), 'b': (0.50, 0.67)}[k[5]]   # panorama columns   # each entity only changes its own part of the room
+    H_, W_ = d.shape; box_ = (0.25, 1.0) if k.startswith('kx2_') else {'k': (0.29, 0.50), 's': (0.59, 0.86), 'b': (0.50, 0.67)}[k[5]]   # panorama columns   # each entity only changes its own part of the room
     reg = np.zeros_like(d); reg[:, int(box_[0] * W_):int(box_[1] * W_)] = 1; d = d * reg
     m = Image.fromarray(((d > (4 if k.endswith('n') else 9)) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.GaussianBlur(10))
     rgba = Image.fromarray(v.astype(np.uint8)).convert('RGBA'); rgba.putalpha(m)
@@ -47,7 +47,9 @@ def family_base(k):
     elif k.startswith('c1_under'): b = 'c1_under'
     elif k in ('c1_hub', 'c1_hub_open', 'c1_hub_kumot'): b = 'c1_hub'
     elif re.match(r'c1p_hub_[co]0?$', k): b = 'c1p_hub_c'   # the dead-bulb room: candle out is simply darker
-    elif k in ('menu_candle', 'menu_candle_off'): b = 'c1p_hub_c'   # the menu is the same candlelit room
+    elif k in ('menu_candle', 'menu_candle_off'): b = 'c1p_hub_c'
+    elif k in ('kitchen2_c', 'kitchen2_c0'): b = 'kitchen2_c'   # Chapter 2 kitchen: the candle out is simply darker
+    elif k.startswith('kitchen2_hide'): b = 'kitchen2_hide'   # the menu is the same candlelit room
     elif re.match(r'c3_bed(_closed|_kumot)?(_c|_cl)?$', k): b = 'c3_bed' + suf
     elif k.startswith('c3_look'): b = 'c3_look'
     else: b = k
@@ -55,7 +57,7 @@ def family_base(k):
 FORCE = os.environ.get('FORCE') == '1'
 for src in sorted(glob.glob(R + '*.png')):
     k = os.path.basename(src)[:-4]; f = 'dist/assets/img/' + k + '.jpg'
-    if k.startswith('hubx_'): continue
+    if k.startswith(('hubx_', 'kx2_')): continue
     fb = family_base(k)
     if not FORCE and os.path.exists(f) and os.path.getmtime(f) > max(os.path.getmtime(src), os.path.getmtime(R + fb + '.png')): continue
     a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255
