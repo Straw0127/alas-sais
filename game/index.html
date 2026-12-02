@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ALAS-SAIS">
+<link rel="manifest" href="manifest.json">
 <title>ALAS-SAIS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23000%27/%3E%3Ccircle cx=%278%27 cy=%278%27 r=%275%27 fill=%27none%27 stroke=%27%23b3261e%27 stroke-width=%272%27/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -579,6 +583,8 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
     <div id="loadBar"><i id="load-i"></i></div>
     <p class="sub" id="load-msg">Loading</p>
     <button class="cta red" id="load-go" type="button" style="visibility:hidden">▶ PLAY</button>
+    <button class="cta" id="ios-full" type="button" style="display:none">⤢ Full screen</button>
+    <p class="note" id="ios-tip" style="display:none"></p>
     <p class="note" data-t="headphones"></p>
   </div></div>
 
@@ -3523,6 +3529,19 @@ if (typeof module !== 'undefined') module.exports = C1;
   function wire() {
     panWire();
     on('load-go', function () { initAudio().then(function () { goFull(); show('scr-warn'); }); });
+    // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame.
+    // Offer the game on its own page (toolbars shrink in landscape), and from there Add to Home Screen for true fullscreen.
+    (function () {
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+      var canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+      if (!ios || standalone || canFS) return;
+      var framed = window.top !== window, b = $('ios-full'), tip = $('ios-tip'), fil = save.set.lang === 'fil';
+      if (framed) { b.style.display = ''; b.addEventListener('click', function (e) { e.preventDefault(); window.open(location.href, '_blank'); }); }
+      tip.style.display = ''; tip.textContent = framed
+        ? (fil ? 'iPhone: i-tap ang ⤢ Full screen para buksan ang laro nang mag-isa, tapos Share → Add to Home Screen para tunay na fullscreen.' : 'iPhone: tap ⤢ Full screen to open the game on its own, then Share → Add to Home Screen for true fullscreen.')
+        : (fil ? 'Para tunay na fullscreen: Share → Add to Home Screen, tapos buksan mula sa Home Screen.' : 'For true fullscreen: Share → Add to Home Screen, then open it from your Home Screen.');
+    })();
     on('warn-go', function () { toMenu(); });
     on('m-new', function () { save.pro.c1 = false; startNight(0, 1); });
     on('m-cont', function () { var c = save.cur; if (CH_READY[c.ch]) startNight(c.n - 1, c.ch); else show('scr-nights'); });

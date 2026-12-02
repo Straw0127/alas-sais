@@ -1865,6 +1865,19 @@
   function wire() {
     panWire();
     on('load-go', function () { initAudio().then(function () { goFull(); show('scr-warn'); }); });
+    // iPhone/iPad Safari cannot make a web game fullscreen (no Fullscreen API), and never inside itch's frame.
+    // Offer the game on its own page (toolbars shrink in landscape), and from there Add to Home Screen for true fullscreen.
+    (function () {
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+      var canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+      if (!ios || standalone || canFS) return;
+      var framed = window.top !== window, b = $('ios-full'), tip = $('ios-tip'), fil = save.set.lang === 'fil';
+      if (framed) { b.style.display = ''; b.addEventListener('click', function (e) { e.preventDefault(); window.open(location.href, '_blank'); }); }
+      tip.style.display = ''; tip.textContent = framed
+        ? (fil ? 'iPhone: i-tap ang ⤢ Full screen para buksan ang laro nang mag-isa, tapos Share → Add to Home Screen para tunay na fullscreen.' : 'iPhone: tap ⤢ Full screen to open the game on its own, then Share → Add to Home Screen for true fullscreen.')
+        : (fil ? 'Para tunay na fullscreen: Share → Add to Home Screen, tapos buksan mula sa Home Screen.' : 'For true fullscreen: Share → Add to Home Screen, then open it from your Home Screen.');
+    })();
     on('warn-go', function () { toMenu(); });
     on('m-new', function () { save.pro.c1 = false; startNight(0, 1); });
     on('m-cont', function () { var c = save.cur; if (CH_READY[c.ch]) startNight(c.n - 1, c.ch); else show('scr-nights'); });

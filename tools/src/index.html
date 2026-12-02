@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ALAS-SAIS">
+<link rel="manifest" href="manifest.json">
 <title>ALAS-SAIS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23000%27/%3E%3Ccircle cx=%278%27 cy=%278%27 r=%275%27 fill=%27none%27 stroke=%27%23b3261e%27 stroke-width=%272%27/%3E%3C/svg%3E">
 <style>/*CSS*/</style>
@@ -66,6 +70,8 @@
     <div id="loadBar"><i id="load-i"></i></div>
     <p class="sub" id="load-msg">Loading</p>
     <button class="cta red" id="load-go" type="button" style="visibility:hidden">▶ PLAY</button>
+    <button class="cta" id="ios-full" type="button" style="display:none">⤢ Full screen</button>
+    <p class="note" id="ios-tip" style="display:none"></p>
     <p class="note" data-t="headphones"></p>
   </div></div>
 
