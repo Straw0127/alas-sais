@@ -55,13 +55,15 @@ var C1 = (function () {
     var tier = g.night <= 2 ? 0 : g.night <= 5 ? 1 : 2;
     var GAP = [[150, 240], [70, 115], [36, 60]][tier];
     function gap() { return GAP[0] + rng() * (GAP[1] - GAP[0]); }
-    g.house.fan = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
+    g.house.fan = true; g.house.candle = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
     var S_UP = 2.5, S_DRAIN = 100 / 65;
     function energy(dt) {
       var p = g.p, e0 = p.energy, H = g.house;
-      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.fan && H.power && (!N.P || rng() < (N.P.fan || 0))) { H.fan = false; emit('fan', { on: false, which: 'fan', auto: true }); } }   // every 24 s a chance it goes off
-      if (H.fan && H.power) p.energy = Math.min(100, p.energy + dt * S_UP);
-      else p.energy = Math.max(0, p.energy - dt * S_DRAIN * (H.power ? 1 : 0.3));
+      // the candle by the door (the bulb is dead): now and then a draught puts it out. Lit: sanity comes back. Out: it drains,
+      // and the room is so dark your flashlight comes on by itself (and eats the battery) until you light it again
+      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
+      if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
+      else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
       if (e0 > 30 && p.energy <= 30) emit('tired', { lvl: 1 });
       if (e0 > 12 && p.energy <= 12) emit('tired', { lvl: 2 });
       if (e0 <= 30 && p.energy > 30) emit('tired', { lvl: 0 });
@@ -84,6 +86,7 @@ var C1 = (function () {
           p.travel = { from: p.pos, to: arg, t: moveTime(p.pos, arg) }; p.travel.left = p.travel.t;
           emit('travel', { from: p.pos, to: arg, t: p.travel.t }); return true;
         case 'hide':
+          return false;
           if (p.pos !== 'center') return false;
           releaseAll(); p.travel = { from: 'center', to: 'bed', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'center', to: 'bed', t: MOVE.center.bed, hide: true }); return true;
@@ -91,28 +94,28 @@ var C1 = (function () {
           if (p.pos !== 'bed') return false;
           releaseAll(); p.travel = { from: 'bed', to: 'center', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'bed', to: 'center', t: MOVE.center.bed, unhide: true }); return true;
-        case 'fan':   // the stand fan in the corner: on, it gives you back your strength (but its hum covers small sounds)
-          if (p.pos !== 'center') return false;
-          if (!g.house.power) { emit('fan_nopower'); return false; }
-          if (g.house.fan) return false;
-          g.house.fan = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('fan', { on: true, which: 'fan' }); return true;
+        case 'candle':   // light the candle again (one tap, from the middle of the room)
+          if (p.pos !== 'center' || g.house.candle) return false;
+          g.house.candle = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('candle', { on: true });
+          return true;
         case 'curtain':
           if (p.pos !== 'window') return false;
           if (g.house.curtain) { g.house.curtain = false; emit('curtain_close'); if (g.s.phase === 'seen') { g.s.phase = ''; emit('silip_grip'); } }
           else { g.house.curtain = true; emit('curtain_open'); if (g.s.st === 3) seen(); }
           return true;
-        case 'peek':   // flashlight down the hall through the gap: on until you switch it off (double-tap again)
-          if (p.pos !== 'door') return false;
-          if (p.peek > 0) { p.peek = 0; emit('peek_off'); return true; }
-          if (p.holdDoor || p.battery <= 0) return false;
-          p.peek = 1; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; p.battery = Math.max(0, p.battery - 1); emit('peek', { st: p.peekSt });
+        case 'flash':   // the aparador: one bright flash (double-tap); twice and Barang shrinks back a step
+          if (p.pos !== 'cabinet' || p.flashT > 0) return false;
+          p.flashT = 0.45; emit('flash'); return true;
+        case 'peek':   // the door: one flash down the dark hall (double-tap); it shows her for a moment, then black again
+          if (p.pos !== 'door' || p.peek > 0 || p.holdDoor) return false;
+          p.peek = 0.9; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; emit('peek', { st: p.peekSt });
           if (g.k.on && g.k.st >= 1 && g.k.st <= 2) { g.k.flashN = (g.k.flashN || 0) + 1; if (g.k.flashN >= 2) { g.k.flashN = 0; g.k.st = 0; g.k.t = 9; emit('kumot_back'); } }   // light her up twice in the hall: she goes back
           if (g.k.st === 3) { g.k.win = Math.min(g.k.win, 1.1); emit('kumot_startled'); }   // she was right there: she shoves
           return true;
       }
       return false;
     };
-    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; emit('light', { on: false }); } }
+    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; p.autoLight = false; emit('light', { on: false, silent: true }); } }
     g.hold = function (what, on) {
       var p = g.p; if (g.over || p.travel) { if (!on) { p.holdDoor = p.holdCurtain = p.holdBreath = false; p.light = false; } return; }
       if (what === 'door') {
@@ -122,7 +125,7 @@ var C1 = (function () {
         p.holdDoor = v;
       } else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
       else if (what === 'breath') { var b = !!on && p.pos === 'bed' && p.breath > 0.05; if (b && !p.holdBreath) emit('breath_in'); p.holdBreath = b; }
-      else if (what === 'light') { var l = !!on && p.battery > 0 && p.pos !== 'bed'; if (l !== p.light) emit('light', { on: l }); p.light = l; }
+      else if (what === 'light') {}   // the flashlight is always on (no battery): it simply follows your finger
     };
 
     // ------------------------------------------------------------------ Kumot: footsteps in the hall, breathing at the door
@@ -141,14 +144,14 @@ var C1 = (function () {
           if (!(k.st === 2 && (holding || critical('k'))) && roll('k')) {
             k.st++;
             k.flashN = 0;
-            if (k.st === 1) emit('cue', { id: 'scuffs_far', room: 'hall', vol: 0.55 });
-            else if (k.st === 2) emit('cue', { id: 'scuffs_near', room: 'hall', vol: 0.85 });
+            if (k.st === 1) emit('cue', { id: 'scuffs_far', room: 'hall', vol: 0.18 });   // barely there: earphones
+            else if (k.st === 2) emit('cue', { id: 'scuffs_near', room: 'hall', vol: 0.3 });
             else { k.win = lerp(10, 6, diff('k')); emit('kumot_door'); }
           }
         }
       } else if (k.st === 3) {
         if (!holding) k.win -= dt;                        // she cannot push in while you hold it
-        if (k.win <= 0) { k.st = 4; k.rattled = false; k.grace = 2.4; k.search = 0; k.lifted = false; k.warned = false; k.slip = 0; k.held = 0; emit('kumot_enter', { open: true }); }
+        if (k.win <= 0) { k.st = 4; die('kumot'); return; }   // no hiding place in this room: once she is in, she has you
       } else if (k.st === 4) {
         if (p.pos === 'bed' && !p.travel) {
           if (!k.search) { k.search = 15; emit('kumot_search'); }
@@ -172,16 +175,15 @@ var C1 = (function () {
       if (s.phase === 'seen') { s.grace -= dt; if (s.grace <= 0) die('silip'); return; }
       if (s.st >= 2 && holding) {                         // hold the curtain shut until she flies off
         s.held += dt;
-        if (s.held >= 5) { s.st = 0; s.t = 10; s.held = 0; emit('silip_leave', { fought: true }); return; }
+        if (s.held >= 5) { s.st = 0; s.pre = 0; s.t = 10; s.held = 0; emit('silip_leave', { fought: true }); return; }
       }
-      var watching = p.pos === 'window' && !p.travel && g.house.curtain && s.st >= 1 && s.st < 3;
-      if (watching) { s.stare = (s.stare || 0) + dt; if (s.stare >= 6) { s.stare = 0; s.st--; s.t = 8; if (s.st === 0) emit('silip_leave', { fought: true }); else emit('silip_near', { st: s.st }); return; } }
-      else s.stare = Math.max(0, (s.stare || 0) - dt * 0.5);
+      var watching = false;   // staring her down no longer works
       if (s.st < 3) {
         s.t -= dt;
         if (s.t <= 0) {
-          s.t = 6;
+          s.t = 7.5;   // slower, and two far-off steps (out over the yard) before she is anywhere near the window
           if (!watching && !(s.st === 2 && (holding || critical('s'))) && roll('s', g.house.curtain && p.pos !== 'window' ? 1.5 : 1)) {
+            if (s.st === 0 && (s.pre || 0) < 2) { s.pre = (s.pre || 0) + 1; emit('silip_far', { pre: s.pre }); return; }
             s.st++;
             if (s.st < 3) emit('silip_near', { st: s.st });
             else { s.t3 = lerp(17, 12, diff('s')); emit('silip_scratch'); if (g.house.curtain) seen(); }
@@ -195,7 +197,7 @@ var C1 = (function () {
     // ------------------------------------------------------------------ Barang: the aparador door creeps open; light drives it back
     function updB(dt) {
       var b = g.b, p = g.p; if (!b.on) return;
-      var lit = p.light && p.pos === 'cabinet' && !p.travel;
+      var lit = p.flashT > 0 && p.pos === 'cabinet' && !p.travel;   // only a flash counts
       if (lit && !b.wasLit && b.st > 0) { b.flashN = (b.flashN || 0) + 1; if (b.flashN >= 2) { b.flashN = 0; b.st--; b.flash = 0; b.t = 8; b.atk = 0; emit('barang_back', { st: b.st }); } }
       b.wasLit = lit;
       if (lit && b.st > 0) {
@@ -221,15 +223,17 @@ var C1 = (function () {
         p.travel.left -= dt;
         if (p.travel.left <= 0) { var to = p.travel.to, fr = p.travel.from; p.travel = null; p.pos = to; emit('arrive', { to: to, from: fr }); if (to === 'bed') emit('hide'); if (fr === 'bed') emit('unhide'); }
       }
-      if (p.light) { p.battery -= dt * (g.house.power ? 0.6 : 0.5); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('light', { on: false }); emit('battery_dead'); } }
-      if (p.peek > 0) {   // the light is on down the hall: it drains, and shows her wherever she moves to
-        p.battery -= dt * 0.7;
-        if (p.battery <= 0) { p.battery = 0; p.peek = 0; emit('peek_off'); emit('battery_dead'); }
+      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed'; p.battery = 100;   // always on, no battery
+      if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
+      if (p.peek > 0) {   // the flash down the hall: a moment, then black
+        p.peek -= dt;
+        if (p.peek <= 0) { p.peek = 0; emit('peek_off', { auto: true }); }
         else { var ps = g.k.on ? Math.min(3, g.k.st) : 0; if (ps !== p.peekSt) { p.peekSt = ps; emit('peek', { st: ps, moved: true }); } }
       }
       if (p.holdBreath) { p.breath -= dt; if (p.breath <= 0) { p.breath = 0; p.holdBreath = false; emit('gasp'); } }
       else p.breath = Math.min(p.breathMax, p.breath + dt * 2.2);
-      if (g.blackoutAt && g.house.power && g.hour() >= g.blackoutAt) { g.house.power = false; emit('blackout'); }
+      if (g.blackoutAt && !g.gusted && g.hour() >= g.blackoutAt) { g.gusted = true; if (g.house.candle) { g.house.candle = false; emit('candle', { on: false, auto: true, gust: true }); } }
+
       if (!g.quiet && energy(dt)) return;
       if (!g.quiet) {
         updK(dt); if (g.over) return;

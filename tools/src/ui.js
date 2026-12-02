@@ -26,10 +26,11 @@
     'hide_cabinet', 'hide_sofa', 'turn_whoosh', 'run_pant', 'nervous_breath', 'floor_creak', 'steps_run_cement', 'flashlight_on', 'salt_throw', 'tv_click_off',
     'ringtone', 'phone_pickup', 'phone_hangup', 'line_static',
     'wing_flap', 'wing_flap_far', 'wind_gust', 'beetles', 'beetle_scatter', 'aparador_creak', 'kumot_breath', 'theme_menu',
-    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break'];
+    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out'];
   IMG.push('c1_door_k3', 'c1_win_shadow2', 'c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18', 'c1_hub', 'c1_hub_open', 'c1_hub_kumot', 'c1_hub_lit', 'c1_door_ajar', 'c1_peek_0', 'c1_peek_2', 'c1_peek_3', 'c1_door_closed', 'c1_win_closed', 'c1_win_shadow', 'c1_win_open',
     'c1_win_s1', 'c1_win_s2', 'c1_win_s3', 'hero_barang', 'c1_under', 'c1_under_kumot', 'c1_under_kin', 'c1_under_klift');
   for (var _i = 0; _i < 5; _i++) IMG.push('c1_cab_' + _i, 'c1_cab_' + _i + '_lit');
+  IMG.push('c1p_hub_c', 'c1p_hub_o', 'c1p_hub_c0', 'c1p_hub_o0', 'c1p_hub_lit');   // the dead-bulb room: candle lit / out
   var VOICE = [];
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
   if (typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
@@ -131,7 +132,7 @@
     var total = IMG.length + SFX.length + VOICE.length, done = 0;
     function tick() { done++; onProgress(done / total); }
     var jobs = [];
-    ['hubx_b1', 'hubx_k3', 'hubx_s2c', 'hubx_s3c', 'hubx_s2o', 'hubx_s3o', 'hubx_b2', 'hubx_b3', 'hubx_b4'].forEach(function (k) { var i = new Image(); i.src = IMGDIR(k) + k + '.webp'; imgs[k] = i; });
+    ['hubx_b1p', 'hubx_s2cp', 'hubx_s3cp', 'hubx_s2op', 'hubx_s3op', 'hubx_b2p', 'hubx_b3p', 'hubx_b4p'].forEach(function (k) { var i = new Image(); i.src = IMGDIR(k) + k + '.webp'; imgs[k] = i; });
     IMG.forEach(function (k) { jobs.push(new Promise(function (res) { var i = new Image(); i.onload = i.onerror = function () { tick(); res(); }; i.src = IMGDIR(k) + k + '.jpg'; imgs[k] = i; })); });
     SFX.forEach(function (k) { jobs.push(fetch('assets/sfx/' + k + '.mp3').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { rawAudio[k] = b; tick(); }).catch(function () { tick(); })); });
     VOICE.forEach(function (k) { jobs.push(fetch('assets/voice/' + k + '.mp3').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { rawAudio['v_' + k] = b; tick(); }).catch(function () { tick(); })); });
@@ -542,7 +543,7 @@
     $('hint').style.opacity = 0;
     var run = d.run, ms = d.t * 1000 / speed();
     var surf = d.to === 'kitchen' || d.to === 'living' || d.from === 'kitchen' || d.from === 'living';
-    play('turn_whoosh', { vol: 0.5 });
+    if (!isC1()) play('turn_whoosh', { vol: 0.5 });
     steps(Math.max(2, Math.round(ms / (run ? 200 : 300))), ms, surf ? 'cement' : 'wood', run);
     if (run) { if (runH) stop(runH, 0.1); runH = play('run_pant', { vol: 0.5 }); play('floor_creak', { vol: 0.7 }); }
     releaseHolds(); buildHot();
@@ -874,6 +875,11 @@
     var w = g.fanHere && g.fanHere(); return w && fanSpin[w].v > 0.3 ? 0.7 : 1;
   }
   // a fan switched on (by you) or off (by itself): the click, and the first time each, a hint
+  function candleEvent(d) {   // Chapter 1: the candle by the door went out (a draught) or you lit it again
+    if (d.on) play('match_strike', { vol: 0.6 }); else play('candle_out', { vol: d.gust ? 0.7 : 0.4 });
+    hotSig = 'none'; buildHot(); setView(true);
+    if (!d.on && !save.seenCandleOut) { save.seenCandleOut = 1; hint(T('candle_out_hint'), 4.5); }
+  }
   function fanEvent(d) {
     var room = isC1() ? null : (d.which === 'fanB' ? 'bedroom' : 'living');
     play('efan_click', room ? { vol: 0.8, room: room } : { vol: d.auto && game && game.p.pos !== 'center' && game.p.pos !== 'bed' ? 0.5 : 0.8 });
@@ -887,7 +893,7 @@
     var e = Math.max(0, Math.min(100, g.p.energy === undefined ? 100 : g.p.energy)), q = Math.round(e * 2) / 2;
     if (en._lang !== T('sanity')) { en._lang = T('sanity'); $('sn-l').textContent = T('sanity'); en.setAttribute('aria-label', T('sanity')); }
     if (en._q !== q) { en._q = q; var fg = en.querySelector('.sn-fg'); fg.setAttribute('stroke-dasharray', q + ' 100'); fg.style.stroke = e > 55 ? '#e9dfcb' : e > 28 ? '#e0a24a' : '#c0392b'; }
-    var fans = g.fans || ['fan'], off = fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
+    var fans = g.fans || ['fan'], off = isC1() ? (g.house.candle ? [] : ['fan']) : fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
     var w = off.length ? (off.length === fans.length && fans.length > 1 ? T('fan_off_all') : T('fan_off_' + (isC1() ? 'c1' : off[0]))) : '';
     if (en._w !== w) { en._w = w; $('sn-w').textContent = w ? '⚠ ' + w : ''; }
     en.classList.toggle('warn', !!w); en.classList.toggle('drain', off.length === fans.length); en.classList.toggle('low', e < 20);
@@ -994,7 +1000,13 @@
     var dk = $('dark'), lit = g.p.light;
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
-    if (needDark) {
+    var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
+    if (isC1() && !g.p.travel) { var pp = g.p.pos; c1A = pp === 'door' ? (g.p.peek > 0 ? 0 : 0.96) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }   // the renders are already dark (dead bulb)
+    var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
+    if (c1A || fl) {
+      css(dk, 'opacity', '1');
+      css(dk, 'background', fl ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,250,235,.45) 0, rgba(255,245,225,.18) 260px, rgba(0,0,0,' + (c1A * 0.4).toFixed(2) + ') 560px)' : lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,215,.05) 0, rgba(0,0,0,' + (c1A * 0.15).toFixed(2) + ') 90px, rgba(0,0,0,' + (c1A * 0.7).toFixed(2) + ') 180px, rgba(0,0,0,' + c1A + ') 300px)' : 'rgba(0,0,0,' + c1A + ')');
+    } else if (needDark) {
       css(dk, 'opacity', '1');
       css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.35)'));
     } else if (lit) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,210,.16) 0, rgba(255,240,210,.06) 170px, rgba(0,0,0,.25) 420px)'); }
@@ -1016,7 +1028,7 @@
     // the phone's battery: five bars (its flashlight is the phone's own)
     var bars = Math.max(0, Math.min(5, Math.ceil(g.p.battery / 20 - 1e-6))), bi = $('batt-img');
     if (bi.getAttribute('data-n') !== String(bars)) { bi.src = 'assets/ui/bat_' + bars + '.webp'; bi.setAttribute('data-n', bars); bi.alt = bars + ' / 5'; }
-    bi.classList.toggle('low', bars <= 1);
+    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() ? 'none' : '';   // Chapter 1: no battery, the light is always on
     sanityHUD(g);
     $('salt').style.display = !isC1() && g.night >= 3 ? 'flex' : 'none';
     $('salt-n').textContent = g.p.salt || 0;
@@ -1228,7 +1240,7 @@
     if (p.travel) {   // walking away from the door: the door has swung back open, so leave from the ajar view
       if (swing) { clearTimeout(swing.to); swing = null; }
       if (lastKey && /^c1_door_(sw|closed)/.test(lastKey)) lastKey = 'c1_door_ajar';
-      return lastKey || 'c1_hub';
+      return lastKey || 'c1p_hub_c';
     }
     switch (p.pos) {
       case 'door':
@@ -1242,25 +1254,23 @@
       case 'cabinet': return 'c1_cab_' + b.st;
       case 'bed': return underKey(k.st === 4 && k.search > 0 ? (k.search > 13.6 ? 0 : k.search > 7 ? 1 : k.search > 0.4 ? 2 : 0) : -1);
     }
-    if (k.st === 4) return 'c1_hub_kumot';
-    if (!H.power && !H.curtain) return 'c1_hub_off';   // brownout: only the moon through the curtain
-    return H.curtain ? 'c1_hub_open' : 'c1_hub';
+    return 'c1p_hub_' + (H.curtain ? 'o' : 'c') + (H.candle ? '' : '0');   // the bulb is dead: candlelight (or none) and the moon
   }
-  var peekSt = 0;
+  var peekSt = 0, flashUntil = 0;
   // what the room shows from the middle, one cut-out per entity: Kumot at the doorway, Silip at the window, Barang's aparador
   var ovlSig = '';
   function c1Shadow() {   // her shadow far down the hall, seen from the door without your light (only at her second step)
     var el = $('c1shadow'), g = game; if (!el) return;
-    var on = g && g.chapter === 1 && g.k.on && g.k.st === 2 && g.at('door') && !g.p.peek && !g.p.holdDoor;
+    var on = false;   // the door is black now: you only see her with your light
     var st = on ? g.k.st : 0;
     if (el._st !== st) { el._st = st; el.style.opacity = st ? 0.45 : 0; if (st) { el.style.height = '52%'; el.style.top = '32%'; el.style.left = '52.5%'; } }   // one far shadow only, and only at her second step; no nearer one
   }
   function c1Overlays() {
     c1Shadow();
     var g = game, p = g.p, H = g.house, k = g.k, s = g.s, b = g.b, keys = [];
-    if (g.chapter === 1 && p.pos === 'center' && !p.travel && !p.hidden && H.power && k.st !== 4) {
-      if (s.on && s.st >= 2) keys.push('hubx_s' + Math.min(3, s.st) + (H.curtain ? 'o' : 'c'));
-      if (b.on && b.st >= 1) keys.push('hubx_b' + Math.min(4, b.st));
+    if (g.chapter === 1 && p.pos === 'center' && !p.travel && !p.hidden && k.st !== 4) {
+      if (s.on && s.st >= 2) keys.push('hubx_s' + Math.min(3, s.st) + (H.curtain ? 'o' : 'c') + 'p');
+      if (b.on && b.st >= 1) keys.push('hubx_b' + Math.min(4, b.st) + 'p');
     }
     ovlSwap(keys);
   }
@@ -1279,7 +1289,7 @@
   function c1LitKey() {   // the flashlight-lit render that the beam reveals
     var p = game.p; if (!p.light || p.travel) return null;
     if (p.pos === 'cabinet') return 'c1_cab_' + game.b.st + '_lit';
-    if (p.pos === 'center' && !game.house.curtain && game.k.st !== 4) return game.house.power ? 'c1_hub_lit' : 'c1_hub_off_lit';
+    if (p.pos === 'center' && !game.house.curtain) return 'c1p_hub_lit';
     return null;
   }
   function c1Spots() {
@@ -1292,8 +1302,7 @@
         S.push({ id: 'door', x: d1[0], y: d1[1], w: d1[2], h: d1[3], label: T('s_door'), tap: function () { c1Go('door'); } });
         S.push({ id: 'cabinet', x: c1_[0], y: c1_[1], w: c1_[2], h: c1_[3], label: T('s_cabinet'), tap: function () { c1Go('cabinet'); } });
         S.push({ id: 'curtain', x: w1[0], y: w1[1], w: w1[2], h: w1[3], label: T('s_window'), tap: function () { c1Go('window'); } });
-        S.push({ id: 'bed', x: b1[0], y: b1[1], w: b1[2], h: b1[3], label: T('s_bed'), tap: function () { act('hide'); } });
-        if (PK1 && !game.house.fan) S.push({ id: 'fan', x: 81.5, y: 55, w: 7.5, h: 44, label: T('s_fan'), tap: function () { act('fan'); } });
+        if (!game.house.candle) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
         break;
       case 'door':     // anywhere: double-tap = flashlight down the hall (again = off), hold = shut the door and keep it shut
         S.push({ id: 'door', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_door_use'), hold: 'door', dbl: function () { act('peek'); } });
@@ -1302,7 +1311,7 @@
         S.push({ id: 'curtain', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_curtain_use'), hold: 'curtain', preHold: function () { if (game && game.house.curtain) act('curtain'); }, dbl: function () { act('curtain'); } });
         S.push(back); break;
       case 'cabinet':  // double-tap = flashlight on the aparador (again = off)
-        S.push({ id: 'cabinet', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_cab_use'), dbl: lightToggle });
+        S.push({ id: 'cabinet', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_cab_flash'), dbl: function () { act('flash'); } });
         S.push(back); break;
       case 'bed':
         S.push({ id: 'out', x: 36, y: 86, w: 28, h: 14, cls: 'exit up', label: T('s_out').toUpperCase(), tap: function () { act('unhide'); } });
@@ -1310,7 +1319,7 @@
     }
     return S;
   }
-  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && (p.pos === 'cabinet' || !game.house.power); }
+  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && p.pos !== 'door'; }   // the bulb is dead: the flashlight works anywhere in the room (at the door it is the peek)
   function c1Go(pos) { if (!game || game.p.travel) return; act('go', pos); }
   // synced footsteps: one short step per head-bob down, wood floor, small room reverb
   function steps(n, ms, surface, run) {
@@ -1338,36 +1347,39 @@
     switch (e.type) {
       case 'cue': play(d.id, { room: d.room, vol: (d.vol || 1) * fanMask(), delay: d.delay || 0 }); break;
       case 'travel': c1Travel(d); break;
-      case 'kumot_back': case 'barang_back': case 'silip_leave': case 'kumot_leave': if (!d.inside && (e.type !== 'barang_back' || true)) flicker(); if (e.type === 'kumot_back') play('scuffs_far', { vol: 0.5 }); break;
+      case 'kumot_back': play('scuffs_far', { room: 'hall', vol: 0.22 }); break;   // no blink, no sting: only her steps going away
       case 'arrive': if (d.to !== 'bed' && d.from !== 'bed') c1Arrive(d); break;
       case 'door_shut': if (isC1()) { c1Swing(true); break; } play('door_close_shut', { vol: 0.85 }); setView(true, true); jolt(); break;
       case 'peek':   /* Chapter 1 has two sightings: down the hall (2) and at the door (3); the light stays on until switched off */
         peekSt = d.st >= 2 ? d.st : 0;
-        if (!d.moved) { play('flashlight_on', { vol: 0.5 }); play('door_creak', { vol: 0.3 }); }
+        if (!d.moved) { play('flashlight_click', { vol: 0.5 }); flashUntil = performance.now() + 900; }
         setView(true, !d.moved);
         if (d.st === 3) { play('wheeze', { vol: 1 }); jolt(); flashRed(); }
         break;
-      case 'peek_off': play('flashlight_click', { vol: 0.45 }); setView(true, true); break;
+      case 'peek_off': setView(true, true); break;
+      case 'flash': flashUntil = performance.now() + 450; play('flashlight_click', { vol: 0.5 }); break;
       case 'kumot_startled': play('door_slam', { vol: 0.5, delay: 0.3 }); break;
       case 'silip_tear': play('curtain_open_pull', { vol: 1 }); break;
       case 'door_release': if (isC1()) { c1Swing(false); break; } play('door_creak', { vol: 0.35 }); setView(true, true); break;
-      case 'kumot_leave': if (d.inside) play('door_creak', { vol: 0.6 }); play('scuffs_far', { room: 'hall', vol: 0.45 }); break;
+      case 'kumot_leave': play('scuffs_far', { room: 'hall', vol: 0.22 }); break;
       case 'kumot_enter': play('door_slam', { vol: 1 }); play('door_creak', { vol: 0.6, delay: 0.15 }); jolt(); flashRed(); setView(true, true); break;
       case 'kumot_search': play('lullaby_hum', { vol: 0.55 }); break;
       case 'lift_warn': play('kulambo_rustle', { vol: 0.9 }); break;
       case 'lift': play('wheeze', { vol: 0.9 }); jolt(); break;
-      case 'silip_near': play(d.st === 1 ? 'wing_flap_far' : 'wing_flap', { room: 'window', vol: d.st === 1 ? 0.45 : 0.7 }); break;
+      case 'silip_far': play('wing_flap_far', { room: 'window', vol: 0.12 }); break;   // far out over the yard: almost nothing
+      case 'silip_near': play(d.st === 1 ? 'wing_flap_far' : 'wing_flap', { room: 'window', vol: d.st === 1 ? 0.2 : 0.3 }); break;
       case 'silip_scratch': play('nail_taps', { room: 'window', vol: 0.9 }); play('wing_flap', { room: 'window', vol: 0.5 }); break;
       case 'silip_seen': play('static_swell', { room: 'window', vol: 0.7 }); play('wing_flap', { room: 'window', vol: 1 }); jolt(); break;
       case 'silip_grip': play('curtain_grip', { room: 'window', vol: 1 }); jolt(); break;
-      case 'silip_leave': play('wing_flap_far', { room: 'window', vol: 0.55 }); break;
-      case 'curtain_open': play('curtain_open_pull', { room: 'window', vol: 0.9 }); clothSwish(); break;
-      case 'curtain_close': play('curtain_close_pull', { room: 'window', vol: 0.9 }); clothSwish(); break;
+      case 'silip_leave': play('wing_flap_far', { room: 'window', vol: 0.2 }); break;
+      case 'curtain_open': play('curtain_open_pull', { room: 'window', vol: 0.45 }); clothSwish(); break;
+      case 'curtain_close': clothSwish(); break;   // closing makes no sound
       case 'curtain_blown': clothSwish(); break;
-      case 'barang_step': play('aparador_creak', { room: 'cabinet', vol: 0.4 + d.st * 0.12 }); break;
-      case 'barang_back': play('beetle_scatter', { room: 'cabinet', vol: 0.8 }); setView(true); break;
-      case 'light': play(d.on ? 'flashlight_on' : 'flashlight_click', { vol: 0.45 }); break;
+      case 'barang_step': play('aparador_creak', { room: 'cabinet', vol: 0.1 + d.st * 0.04 }); break;   // she opens it very quietly: listen and watch
+      case 'barang_back': play('cabinet_close', { room: 'cabinet', vol: 0.15 }); setView(true); break;
+      case 'light': if (!d.silent) play('flashlight_click', { vol: 0.45 }); break;   // a plain click on and off
       case 'breath_in': break;
+      case 'candle': candleEvent(d); break;
       case 'fan': fanEvent(d); break;
       case 'fan_nopower': hint(T('fan_nopower'), 3); break;
       case 'tired': if (d.lvl === 1) { play('yawn', { vol: 0.7 }); hint(T('tired1'), 4); } else if (d.lvl === 2) { play('yawn', { vol: 0.9 }); hint(T('tired2'), 4); } break;
@@ -1386,14 +1398,14 @@
     setLoopVol(amb.garden, g.s.st >= 1 ? 0 : (pos === 'window' ? 0.55 : 0.25));
     // beetles inside the aparador, louder the further the door has opened
     if (g.b.on && !amb.beetles) amb.beetles = play('beetles', { bus: 'amb', loop: true, vol: 0 });
-    if (amb.beetles) setLoopVol(amb.beetles, [0, 0.12, 0.25, 0.4, 0.6][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.6));
+    if (amb.beetles) setLoopVol(amb.beetles, [0, 0.04, 0.08, 0.14, 0.24][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.5));
     // her breathing: you hear her coming. Faint down the hall, plain from anywhere in the room once she is at the door
     // (no need to shine the light then), loudest with your ear at the gap, and right over you once she is inside.
     if (g.k.on && !amb.kbreath) amb.kbreath = play('kumot_breath', { bus: 'sfx', loop: true, vol: 0 });
     if (amb.kbreath) {
       var kb = 0, st = g.k.st;
-      if (st === 2) kb = pos === 'door' ? 0.24 : 0.08;   // quieter: you have to listen for her
-      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.5 : 0.6) : pos === 'center' ? 0.36 : 0.25;
+      if (st === 2) kb = pos === 'door' ? 0.12 : 0;   // only with your ear at the gap: earphones
+      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.32 : 0.36) : pos === 'center' ? 0.1 : 0.05;
       else if (st === 4) kb = pos === 'bed' ? 0.6 : 0.5;
       setLoopVol(amb.kbreath, kb * fanMask());
     }
@@ -1404,7 +1416,7 @@
     var all = ['c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18'], seq = close ? all : all.slice().reverse(), start = 0;
     if (swing) { clearTimeout(swing.to); var cur = swing.seq[swing.i]; start = Math.max(0, seq.indexOf(cur)); }
     swing = { seq: seq, i: start, close: close };
-    play(close ? 'door_creak' : 'door_creak', { vol: close ? 0.4 : 0.3 });
+    if (!close) play('door_creak', { vol: 0.18 });   // shutting it makes no sound; letting go, a faint creak
     if (close && !lowFx()) camAnim([{ transform: 'scale(1)' }, { transform: 'scale(1.045) translateX(-1.2%)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], 520, [32, 55], 'ease-out');   // you lean into it as you pull it shut
     (function step() {
       setView(true, true);
@@ -1691,7 +1703,7 @@
     scareTimers.push(setTimeout(function () { im.src = base + '7' + EXT; sc.classList.remove('hit'); }, 1500));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
-    var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
+    var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
     var oh = $('over-hint'); oh.innerHTML = '';
     if (tips && tips.length) {
       var ht = document.createElement('b'); ht.className = 'surv-t'; ht.textContent = T('surv_t'); oh.appendChild(ht);

@@ -711,7 +711,7 @@ var STR = {
     h_light: 'Hold on the dark to use the flashlight', h_breath: 'HOLD anywhere to hold your breath', h_run: 'Running is fast but loud', run_on: 'RUN', run_off: 'WALK',
     ph_calling: 'INCOMING CALL', ph_answer: 'Answer', ph_decline: 'Decline', ph_mute: 'End call', ph_live: 'ON CALL', ph_ended: 'CALL ENDED', ph_who: 'Tita Cora',
     a_close_short: 'Close', a_lights: 'Light switch', a_salt_jar: 'Asin', a_door: 'Door',
-    c1_all: 'The door, the curtain, the aparador. All three are awake tonight.', c1_final: 'The power goes out at 4:00 AM. Save your flashlight.',
+    c1_all: 'The door, the curtain, the aparador. All three are awake tonight.', c1_final: 'At 4:00 AM a draught puts the candle out. Light it again, and save your flashlight.',
     c1_end: 'The bell rings over San Lucio. Sunlight comes through the window bars. Your phone buzzes: "You made it, anak. Tonight you sleep in the sala. Lock the bedroom."',
     h_door1: 'Double-tap: flashlight · Press and HOLD anywhere: keep the door shut',
     chapters: 'Chapters', custom_night: 'Custom Night', soon: 'Coming soon', ch_n: 'Chapter {n}',
@@ -732,15 +732,15 @@ var STR = {
     pos: { center: "Lola's room", door: 'Door', window: 'Window', cabinet: 'Aparador', bed: 'Under the bed' },
     s_door: 'Door', s_window: 'Window', s_cabinet: 'Aparador', s_bed: 'Hide under the bed', s_back: 'Back', s_out: 'Crawl out',
     s_hold_door: 'HOLD THE DOOR', s_curtain_close: 'Close the curtain', s_curtain_open: 'Open the curtain', s_hold_curtain: 'HOLD THE CURTAIN',
-    s_door_use: 'Double-tap: light · HOLD: shut', s_curtain_use: 'Double-tap: open · HOLD: shut', s_cab_use: 'Double-tap: light on / off', s_flash: 'Hold to shine the light', s_breath: 'Hold to stop breathing', s_listen: 'Listen…',
+    s_door_use: 'Double-tap: light · HOLD: shut', s_curtain_use: 'Double-tap: open · HOLD: shut', s_cab_use: 'Double-tap: light on / off', s_cab_flash: 'Double-tap: flash', s_flash: 'Hold to shine the light', s_breath: 'Hold to stop breathing', s_listen: 'Listen…',
     prologue_skip: 'Skip', prologue_answer: 'Answer', prologue_title: 'Before the first night', start_night: 'Begin',
     made_by: 'Made by Straw0127',
     made_desc: 'A current student who created an original survival horror game inspired by Five Nights at Freddy\'s 4.',
     attributions: 'Scenes rendered in Blender (Cycles) · Sound effects and music synthesized for this game · Tita Cora\'s voice: Microsoft neural text-to-speech (fil-PH Blessica) · Fonts: Oswald, Special Elite, Inter (SIL Open Font License) · Entities inspired by Filipino folklore: Batibat, Manananggal, Mambabarang, Tiyanak, Aswang.',
     c1_hint: {
-      kumot: 'From the middle of the room you cannot see her. Go to the door: if a shadow is down the hall, flash your light twice and she goes back. If she is right at the door, do NOT flash: HOLD the door shut until the light blinks.',
-      silip: 'Keep the curtain shut. When she is close her shadow shows on it. Open it and stare at her for 6 seconds to push her back a step; when she is near, HOLD the curtain shut about five seconds. Left open while you are away, she comes faster.',
-      barang: 'You can see the aparador open from anywhere in the room. Flash your light on it twice to push it back a step. Three steps open, then it gets you.'
+      kumot: 'You will not see her from the middle of the room, and the door is black: listen. Go to the door and flash your light (double-tap): a shadow down the hall, light it twice and she goes back. Right at the door: do NOT light her, HOLD the door shut until she leaves. If she gets in, it is over.',
+      silip: 'Keep the curtain shut. She comes from far over the yard, slowly; when she is close her shadow shows on it. When she is near, HOLD the curtain shut about five seconds. Left open while you are away, she comes faster.',
+      barang: 'The aparador opens very quietly: listen, and look at it often. Flash it twice (double-tap) to push it back a step. Three steps open, then it gets you.'
     },
     rooms: { bedroom: 'Bedroom', hall: 'Hallway', living: 'Living room', kitchen: 'Kitchen', curtain: 'Curtain' },
     run: 'Run', walk: 'Walk',
@@ -748,18 +748,19 @@ var STR = {
     a_hide_sofa: 'Hide behind sofa', a_unhide: 'Get out', a_breath: 'HOLD BREATH', a_tv: 'Turn off TV', a_lights_on: 'Lights on', a_lights_off: 'Lights off',
     a_curtain_open: 'Open curtain', a_curtain_close: 'Close curtain', a_hold_curtain: 'HOLD CURTAIN', a_light: 'FLASHLIGHT', a_salt: 'Throw asin ({n})', a_breaker: 'Reset breaker',
     begin: 'Tap to begin', survived: 'You survived', time_survived: 'Time survived', next: 'Continue',
-    surv_t: "HOW TO SURVIVE", surv: {"kal_away": ["She left the kitchen and came looking for you.", "When the clinking moves toward you, hide where you are (bed, cupboard or sofa) and stay still; she goes back.", "Or meet her in the kitchen with salt before she leaves it."], "kumot_away": ["She got into the bedroom, did not find you there, and came looking for you.", "Hold the bedroom door so she never gets in.", "If she is out (shuffling in the hall), hide where you are and stay still until she goes back."], "barang_away": ["The aparador opened all the way and she came out.", "Go back and keep your flashlight on the aparador before it opens fully.", "You cannot hide from her once she is out: watch the aparador."], "malikmata_away": ["It came out of the TV and went looking for you in another room.", "When the TV switches itself on, go and switch it off before it comes out.", "If it is already out (giggling, getting closer): hide right where you are (bed, cupboard or sofa) and stay still until it goes back."], "silip_away": ["She broke in through the back door and came looking for you.", "When the crickets go quiet, go to the curtain. When she is at the glass, keep it SHUT and HOLD it until she leaves.", "Staying in another room does not keep you safe from her."], "kumot_c1": ["From the middle of the room you will not see her: go to the door now and then.", "A shadow down the hall: flash your light twice and she goes back.", "She is right at the door: do NOT flash. HOLD the door shut until the light blinks.", "If she gets in: under the bed, and HOLD your breath until she leaves."], "kumot": ["Tap the bedroom door to stand at it. Double-tap for your flashlight down the hall.", "When the handle rattles, HOLD the door shut until she walks away.", "If she bursts in, you have about two seconds: hide under the bed right away (do not go to the door).", "Under the bed, HOLD your breath while the blanket moves."], "kumotu": ["She heard you under the bed.", "HOLD your breath (press and hold) from the moment the blanket rustles until she walks away.", "Do not tap anything else while she is searching.", "If your breath is running out, it is safer to hold the door earlier next time so she never gets in."], "bangungot": ["Your sanity ran out: you fainted.", "The e-fans keep you sane. When one switches itself off, the warning shows under SANITY: go and tap it to switch it back on.", "One fan off: sanity comes back slower. All fans off: it drains.", "A blackout stops the fans: fix the breaker in the kitchen quickly."], "silip": ["Keep the curtain shut; her shadow shows on it when she is close.", "Open it and stare at her 6 seconds: she backs off a step.", "When she is near, HOLD the curtain shut about five seconds.", "Do not leave it open while you are away: she comes faster."], "silipc": ["When the crickets go quiet, she is coming to the back door.", "Open the curtain and keep your flashlight on her: the light pushes her back.", "When she is at the glass (nails tapping), keep the curtain SHUT and HOLD it. Do not open it then."], "barang": ["Watch the aparador: you can see it open from anywhere in the room.", "Flash your light on it twice: it goes back a step.", "Three steps open, then it gets you: do not let it get there."], "malikmata": ["When the TV switches itself on (static, a baby crying), go to the living room and switch it off fast.", "If it is already out (giggling): switch the lights off and hide behind the sofa. Do not move.", "If you are in another room when it comes for you, hide."], "malikh": ["You hid behind the sofa, but the lights were on.", "Switch the living room lights off before you hide: in the light it finds you.", "Stay hidden and still until the giggling stops."], "kal": ["Do not run: the noise brings her.", "When the metal clinks get close, throw salt at her, or hide in the kitchen cupboard.", "If she is in the kitchen and you are not hidden, she gets you in about two seconds."], "kalh": ["She found you in the cupboard because you moved.", "While she is in the kitchen, do not tap anything at all, not even the screen.", "Wait until the knife tapping stops and she leaves."]},
+    surv_t: "HOW TO SURVIVE", surv: {"kal_away": ["She left the kitchen and came looking for you.", "When the clinking moves toward you, hide where you are (bed, cupboard or sofa) and stay still; she goes back.", "Or meet her in the kitchen with salt before she leaves it."], "kumot_away": ["She got into the bedroom, did not find you there, and came looking for you.", "Hold the bedroom door so she never gets in.", "If she is out (shuffling in the hall), hide where you are and stay still until she goes back."], "barang_away": ["The aparador opened all the way and she came out.", "Go back and keep your flashlight on the aparador before it opens fully.", "You cannot hide from her once she is out: watch the aparador."], "malikmata_away": ["It came out of the TV and went looking for you in another room.", "When the TV switches itself on, go and switch it off before it comes out.", "If it is already out (giggling, getting closer): hide right where you are (bed, cupboard or sofa) and stay still until it goes back."], "silip_away": ["She broke in through the back door and came looking for you.", "When the crickets go quiet, go to the curtain. When she is at the glass, keep it SHUT and HOLD it until she leaves.", "Staying in another room does not keep you safe from her."], "kumot_c1": ["You will not see her from the middle of the room, and the door is black: listen for her steps and breathing.", "Go to the door and flash your light (double-tap): a shadow down the hall, light it twice and she goes back.", "She is right at the door: do NOT light her. HOLD the door shut until she leaves.", "There is nowhere to hide in this room: if she gets in, it is over."], "kumot": ["Tap the bedroom door to stand at it. Double-tap for your flashlight down the hall.", "When the handle rattles, HOLD the door shut until she walks away.", "If she bursts in, you have about two seconds: hide under the bed right away (do not go to the door).", "Under the bed, HOLD your breath while the blanket moves."], "kumotu": ["She heard you under the bed.", "HOLD your breath (press and hold) from the moment the blanket rustles until she walks away.", "Do not tap anything else while she is searching.", "If your breath is running out, it is safer to hold the door earlier next time so she never gets in."], "bangungot_c1": ["Your sanity ran out: you fainted.", "The candle left of the door keeps you sane. When it goes out, tap it to light it again.", "While it is out your sanity drains and the room goes darker."], "bangungot": ["Your sanity ran out: you fainted.", "The e-fans keep you sane. When one switches itself off, the warning shows under SANITY: go and tap it to switch it back on.", "One fan off: sanity comes back slower. All fans off: it drains.", "A blackout stops the fans: fix the breaker in the kitchen quickly."], "silip": ["Keep the curtain shut; she comes slowly from far over the yard, and her shadow shows on it when she is close.", "Listen for faint wings: earphones help.", "When she is near, HOLD the curtain shut about five seconds.", "Do not leave it open while you are away: she comes faster."], "silipc": ["When the crickets go quiet, she is coming to the back door.", "Open the curtain and keep your flashlight on her: the light pushes her back.", "When she is at the glass (nails tapping), keep the curtain SHUT and HOLD it. Do not open it then."], "barang": ["The aparador opens very quietly: look at it often from the middle of the room.", "Flash it twice (double-tap): it goes back a step.", "Three steps open, then it gets you: do not let it get there."], "malikmata": ["When the TV switches itself on (static, a baby crying), go to the living room and switch it off fast.", "If it is already out (giggling): switch the lights off and hide behind the sofa. Do not move.", "If you are in another room when it comes for you, hide."], "malikh": ["You hid behind the sofa, but the lights were on.", "Switch the living room lights off before you hide: in the light it finds you.", "Stay hidden and still until the giggling stops."], "kal": ["Do not run: the noise brings her.", "When the metal clinks get close, throw salt at her, or hide in the kitchen cupboard.", "If she is in the kitchen and you are not hidden, she gets you in about two seconds."], "kalh": ["She found you in the cupboard because you moved.", "While she is in the kitchen, do not tap anything at all, not even the screen.", "Wait until the knife tapping stops and she leaves."]},
     caught: 'caught you.', retry: 'Retry Night', rotate: 'Turn your phone sideways', play_anyway: 'Play anyway',
-    who: { kumot: 'KUMOT', malik: 'MALIKMATA', kal: 'KALANSING', silip: 'SILIP', barang: 'BARANG', bangungot: 'BANGUNGOT' },
+    who: { kumot: 'Hindi mo siya makikita mula sa gitna ng kwarto, at madilim ang pinto: makinig. Pumunta sa pinto at mag-flash (i-double-tap): may anino sa pasilyo, ilawan nang dalawang beses at babalik siya. Nasa harap na ng pinto: HUWAG ilawan, HAWAKAN ang pinto hanggang umalis siya. Kapag nakapasok siya, tapos ka na.', malik: 'MALIKMATA', kal: 'KALANSING', silip: 'Panatilihing sarado ang kurtina. Galing siya sa malayo, dahan-dahan; kapag malapit na, may anino sa kurtina. Kapag malapit na siya, HAWAKAN ang kurtina nang mga limang segundo. Kapag iniwang bukas habang wala ka, mas mabilis siya.', barang: 'Tahimik na tahimik bumukas ang aparador: makinig, at tingnan ito palagi. Mag-flash nang dalawang beses (i-double-tap) para umatras ng isang hakbang. Tatlong hakbang na bukas, saka ka niya kukunin.', bangungot: 'BANGUNGOT' },
     s_fan: 'Turn on e-fan', s_fan_off: 'Turn off e-fan', fan_on_hint: 'The e-fan is running again: your sanity slowly comes back. Its hum covers quiet sounds.', fan_nopower: 'No power: the fan will not turn.',
     pant_hint: 'You ran: you are out of breath and cannot hold it as long for a while. Walking is quieter.',
     c3_hall_lit: 'The hall light is on: you can already see down it.',
     tired1: 'Your mind is slipping. Switch an e-fan back on.', tired2: 'You are about to faint. Get to a fan NOW.',
     hint_bangungot: 'Your sanity ran out and you fainted: Kumot sat on you. When an e-fan switches off, switch it back on.', fan_rule_t: 'Sanity · E-fan',
-    fan_rule_c1: 'The e-fan in the corner of the room (look right) keeps you sane. Now and then it switches itself off: go and switch it back on. While it is off your sanity drains; at zero you faint and the bangungot takes you.',
+    s_candle: 'Light the candle', candle_out_hint: 'The candle went out! Tap it (left of the door) to light it again: in the dark your sanity drains.', bangungot_c1_t: '',
+    fan_rule_c1: 'The bulb in this room is dead: the candle on the stool left of the door is your only light, and it keeps you sane. Now and then a draught puts it out: tap it to light it again. While it is out your sanity drains and the room goes darker. Your flashlight is always on: move it with your finger.',
     fan_rule_c2: 'The e-fan in the living room keeps you sane. Now and then it switches itself off: go and switch it back on. While it is off your sanity drains, and a blackout stops it until the power is back.',
     fan_rule_c3: 'The e-fans in the bedroom and the living room keep you sane. Now and then one switches itself off. One off: your sanity comes back slower. Both off: it drains. Switch them back on.',
-    fan_off_hint: 'An e-fan switched itself off! Go and switch it back on before your sanity runs out.', fan_off_c1: 'E-fan off', fan_off_fan: 'Living room fan off', fan_off_fanB: 'Bedroom fan off', fan_off_all: 'All fans off', fan_rule_n12: 'Tonight it rarely switches off.', fan_rule_n35: 'Tonight it switches off now and then.', fan_rule_n67: 'Tonight it switches off often: keep an eye on it.', fan_rule_dark: 'No power tonight, but the fans are rechargeable.', sanity: 'Sanity',
+    fan_off_hint: 'An e-fan switched itself off! Go and switch it back on before your sanity runs out.', fan_off_c1: 'Candle out', fan_off_fan: 'Living room fan off', fan_off_fanB: 'Bedroom fan off', fan_off_all: 'All fans off', fan_rule_n12: 'Tonight it rarely switches off.', fan_rule_n35: 'Tonight it switches off now and then.', fan_rule_n67: 'Tonight it switches off often: keep an eye on it.', fan_rule_dark: 'No power tonight, but the fans are rechargeable.', sanity: 'Sanity',
 
     hint: {
       kumot: 'Tap the bedroom door to stand at it. Double-tap there for your flashlight down the hall; when the handle rattles, HOLD to keep it shut. If she gets in, hide under the bed and hold your breath when the blanket moves.',
@@ -804,7 +805,7 @@ var STR = {
     h_light: 'Pindutin nang matagal ang dilim para sa flashlight', h_breath: 'PINDUTIN nang matagal kahit saan para pigilan ang hininga', h_run: 'Mabilis ang takbo pero maingay', run_on: 'TAKBO', run_off: 'LAKAD',
     ph_calling: 'TUMATAWAG', ph_answer: 'Sagutin', ph_decline: 'Tanggihan', ph_mute: 'Ibaba', ph_live: 'KAUSAP', ph_ended: 'TAPOS ANG TAWAG', ph_who: 'Tita Cora',
     a_close_short: 'Isara', a_lights: 'Switch ng ilaw', a_salt_jar: 'Asin', a_door: 'Pinto',
-    c1_all: 'Ang pinto, ang kurtina, ang aparador. Gising silang tatlo ngayong gabi.', c1_final: 'Mamamatay ang kuryente pagsapit ng alas-kuwatro. Tipirin ang flashlight.',
+    c1_all: 'Ang pinto, ang kurtina, ang aparador. Gising silang tatlo ngayong gabi.', c1_final: 'Pagsapit ng alas-kuwatro, papatayin ng hangin ang kandila. Sindihan ulit, at tipirin ang flashlight.',
     c1_end: 'Tumunog ang kampana sa San Lucio. Pumasok ang araw sa rehas ng bintana. Nag-text si Tita: "Nakaraos ka, anak. Mamayang gabi, sa sala ka na matulog. I-lock mo ang kwarto."',
     h_door1: 'Double-tap: flashlight · Pindutin nang MATAGAL kahit saan: isara ang pinto',
     chapters: 'Mga Kabanata', custom_night: 'Custom Night', soon: 'Malapit na', ch_n: 'Kabanata {n}',
@@ -825,7 +826,7 @@ var STR = {
     pos: { center: 'Kwarto ni Lola', door: 'Pinto', window: 'Bintana', cabinet: 'Aparador', bed: 'Ilalim ng kama' },
     s_door: 'Pinto', s_window: 'Bintana', s_cabinet: 'Aparador', s_bed: 'Magtago sa ilalim ng kama', s_back: 'Bumalik', s_out: 'Gumapang palabas',
     s_hold_door: 'HAWAKAN ANG PINTO', s_curtain_close: 'Isara ang kurtina', s_curtain_open: 'Buksan ang kurtina', s_hold_curtain: 'HAWAKAN ANG KURTINA',
-    s_door_use: 'I-double-tap: ilaw · HAWAKAN: isara', s_curtain_use: 'I-double-tap: buksan · HAWAKAN: isara', s_cab_use: 'I-double-tap: buksan / patayin ang ilaw', s_flash: 'Pindutin nang matagal para ilawan', s_breath: 'Pindutin nang matagal para pigilan ang hininga', s_listen: 'Makinig…',
+    s_door_use: 'I-double-tap: ilaw · HAWAKAN: isara', s_curtain_use: 'I-double-tap: buksan · HAWAKAN: isara', s_cab_use: 'I-double-tap: buksan / patayin ang ilaw', s_cab_flash: 'I-double-tap: flash', s_flash: 'Pindutin nang matagal para ilawan', s_breath: 'Pindutin nang matagal para pigilan ang hininga', s_listen: 'Makinig…',
     prologue_skip: 'Laktawan', prologue_answer: 'Sagutin', prologue_title: 'Bago ang unang gabi', start_night: 'Simulan',
     made_by: 'Gawa ni Straw0127',
     made_desc: 'Isang estudyante na gumawa ng orihinal na survival horror game na hango sa Five Nights at Freddy\'s 4.',
@@ -841,7 +842,7 @@ var STR = {
     a_hide_sofa: 'Magtago sa likod ng sofa', a_unhide: 'Lumabas', a_breath: 'PIGILAN ANG HININGA', a_tv: 'Patayin ang TV', a_lights_on: 'Buksan ang ilaw', a_lights_off: 'Patayin ang ilaw',
     a_curtain_open: 'Buksan ang kurtina', a_curtain_close: 'Isara ang kurtina', a_hold_curtain: 'HAWAKAN ANG KURTINA', a_light: 'FLASHLIGHT', a_salt: 'Ihagis ang asin ({n})', a_breaker: 'I-reset ang breaker',
     begin: 'I-tap para magsimula', survived: 'Nakaligtas ka', time_survived: 'Tagal ng pagligtas', next: 'Ituloy',
-    surv_t: "PAANO MAKALIGTAS", surv: {"kal_away": ["Umalis siya sa kusina at hinanap ka.", "Kapag papalapit sa'yo ang kalansing, magtago kung nasaan ka (kama, paminggalan o sofa) at huwag gagalaw; babalik siya.", "O harapin siya sa kusina gamit ang asin bago siya lumabas."], "kumot_away": ["Nakapasok siya sa kwarto, wala ka roon, kaya hinanap ka niya.", "Hawakan ang pinto ng kwarto para hindi siya makapasok.", "Kapag nakalabas na siya (may kaluskos sa hallway), magtago kung nasaan ka at huwag gagalaw hanggang bumalik siya."], "barang_away": ["Tuluyang bumukas ang aparador at lumabas siya.", "Bumalik at ilawan ang aparador bago ito tuluyang bumukas.", "Hindi ka makakapagtago sa kanya kapag nakalabas na: bantayan ang aparador."], "malikmata_away": ["Lumabas siya sa TV at hinanap ka sa ibang kwarto.", "Kapag kusang bumukas ang TV, puntahan at patayin ito bago siya lumabas.", "Kapag nakalabas na siya (humahagikgik, papalapit): magtago kung nasaan ka (kama, paminggalan o sofa) at huwag gagalaw hanggang bumalik siya."], "silip_away": ["Pumasok siya sa pintuan sa likod at hinanap ka.", "Kapag tumahimik ang mga kuliglig, pumunta sa kurtina. Kapag nasa salamin na siya, panatilihing SARADO at HAWAKAN hanggang umalis siya.", "Hindi ka ligtas sa kanya kahit nasa ibang kwarto ka."], "kumot_c1": ["Mula sa gitna ng kwarto, hindi mo siya makikita: puntahan ang pinto paminsan-minsan.", "May anino sa pasilyo: ilawan nang dalawang beses at babalik siya.", "Nasa harap na siya ng pinto: HUWAG ilawan. HAWAKAN ang pinto hanggang kumurap ang ilaw.", "Kapag nakapasok: sa ilalim ng kama, at PIGILAN ang hininga hanggang umalis siya."], "kumot": ["I-tap ang pinto ng kwarto para lumapit dito. I-double-tap para sa flashlight sa pasilyo.", "Kapag kumalansing ang hawakan, HAWAKAN ang pinto hanggang umalis siya.", "Kapag bigla siyang pumasok, may mga dalawang segundo ka: magtago agad sa ilalim ng kama (huwag pumunta sa pinto).", "Sa ilalim ng kama, PIGILAN ang hininga habang gumagalaw ang kumot."], "kumotu": ["Narinig ka niya sa ilalim ng kama.", "PIGILAN ang hininga (pindutin nang matagal) mula sa pagkaluskos ng kumot hanggang umalis siya.", "Huwag pipindot ng iba habang naghahanap siya.", "Kung nauubusan ka ng hininga, mas ligtas na hawakan nang mas maaga ang pinto para hindi siya makapasok."], "bangungot": ["Naubos ang sanity mo: nahimatay ka.", "Ang mga electric fan ang nagpapanatili ng sanity mo. Kapag namatay ang isa, lalabas ang babala sa ilalim ng SANITY: puntahan at i-tap para buksan ulit.", "Isa ang patay: mas mabagal bumalik ang sanity. Lahat patay: nababawasan ito.", "Pinapatay ng brownout ang mga fan: ayusin agad ang breaker sa kusina."], "silip": ["Panatilihing sarado ang kurtina; may anino rito kapag malapit na siya.", "Buksan at titigan siya nang 6 segundo: aatras siya.", "Kapag malapit na, HAWAKAN ang kurtina nang mga limang segundo.", "Huwag iwanang bukas habang wala ka: mas mabilis siyang lalapit."], "silipc": ["Kapag tumahimik ang mga kuliglig, papunta na siya sa pintuan sa likod.", "Buksan ang kurtina at itutok ang flashlight sa kanya: itinataboy siya ng liwanag.", "Kapag nasa salamin na siya (may kumakatok na kuko), panatilihing SARADO ang kurtina at HAWAKAN. Huwag itong bubuksan."], "barang": ["Bantayan ang aparador: kita ang pagbukas nito kahit saan sa kwarto.", "Ilawan nang dalawang beses: aatras ito ng isang hakbang.", "Tatlong hakbang na bukas, saka ka niya kukunin: huwag hayaang umabot doon."], "malikmata": ["Kapag kusang bumukas ang TV (may static at umiiyak na sanggol), pumunta sa sala at patayin ito agad.", "Kapag nakalabas na siya (may humahagikgik): patayin ang ilaw at magtago sa likod ng sofa. Huwag gagalaw.", "Kung nasa ibang kwarto ka nang hanapin ka niya, magtago."], "malikh": ["Nagtago ka sa likod ng sofa pero bukas ang ilaw.", "Patayin muna ang ilaw sa sala bago magtago: sa liwanag, makikita ka niya.", "Manatiling nakatago at huwag gagalaw hanggang tumigil ang hagikgik."], "kal": ["Huwag tatakbo: dinadala siya ng ingay.", "Kapag malapit na ang kalansing, ihagis ang asin sa kanya, o magtago sa paminggalan sa kusina.", "Kapag nasa kusina siya at hindi ka nakatago, mahuhuli ka niya sa mga dalawang segundo."], "kalh": ["Nahanap ka niya sa paminggalan dahil gumalaw ka.", "Habang nasa kusina siya, huwag pipindot ng kahit ano, kahit ang screen.", "Hintaying tumigil ang tunog ng kutsilyo at umalis siya."]},
+    surv_t: "PAANO MAKALIGTAS", surv: {"kal_away": ["Umalis siya sa kusina at hinanap ka.", "Kapag papalapit sa'yo ang kalansing, magtago kung nasaan ka (kama, paminggalan o sofa) at huwag gagalaw; babalik siya.", "O harapin siya sa kusina gamit ang asin bago siya lumabas."], "kumot_away": ["Nakapasok siya sa kwarto, wala ka roon, kaya hinanap ka niya.", "Hawakan ang pinto ng kwarto para hindi siya makapasok.", "Kapag nakalabas na siya (may kaluskos sa hallway), magtago kung nasaan ka at huwag gagalaw hanggang bumalik siya."], "barang_away": ["Tuluyang bumukas ang aparador at lumabas siya.", "Bumalik at ilawan ang aparador bago ito tuluyang bumukas.", "Hindi ka makakapagtago sa kanya kapag nakalabas na: bantayan ang aparador."], "malikmata_away": ["Lumabas siya sa TV at hinanap ka sa ibang kwarto.", "Kapag kusang bumukas ang TV, puntahan at patayin ito bago siya lumabas.", "Kapag nakalabas na siya (humahagikgik, papalapit): magtago kung nasaan ka (kama, paminggalan o sofa) at huwag gagalaw hanggang bumalik siya."], "silip_away": ["Pumasok siya sa pintuan sa likod at hinanap ka.", "Kapag tumahimik ang mga kuliglig, pumunta sa kurtina. Kapag nasa salamin na siya, panatilihing SARADO at HAWAKAN hanggang umalis siya.", "Hindi ka ligtas sa kanya kahit nasa ibang kwarto ka."], "kumot_c1": ["Hindi mo siya makikita mula sa gitna ng kwarto, at madilim ang pinto: pakinggan ang yabag at hininga niya.", "Pumunta sa pinto at mag-flash (i-double-tap): may anino sa pasilyo, ilawan nang dalawang beses at babalik siya.", "Nasa harap na siya ng pinto: HUWAG ilawan. HAWAKAN ang pinto hanggang umalis siya.", "Walang taguan sa kwartong ito: kapag nakapasok siya, tapos ka na."], "kumot": ["I-tap ang pinto ng kwarto para lumapit dito. I-double-tap para sa flashlight sa pasilyo.", "Kapag kumalansing ang hawakan, HAWAKAN ang pinto hanggang umalis siya.", "Kapag bigla siyang pumasok, may mga dalawang segundo ka: magtago agad sa ilalim ng kama (huwag pumunta sa pinto).", "Sa ilalim ng kama, PIGILAN ang hininga habang gumagalaw ang kumot."], "kumotu": ["Narinig ka niya sa ilalim ng kama.", "PIGILAN ang hininga (pindutin nang matagal) mula sa pagkaluskos ng kumot hanggang umalis siya.", "Huwag pipindot ng iba habang naghahanap siya.", "Kung nauubusan ka ng hininga, mas ligtas na hawakan nang mas maaga ang pinto para hindi siya makapasok."], "bangungot_c1": ["Naubos ang sanity mo: nahimatay ka.", "Ang kandila sa kaliwa ng pinto ang nagpapanatili ng sanity mo. Kapag namatay, i-tap para sindihan ulit.", "Habang patay, nababawasan ang sanity mo at mas dumidilim ang kwarto."], "bangungot": ["Naubos ang sanity mo: nahimatay ka.", "Ang mga electric fan ang nagpapanatili ng sanity mo. Kapag namatay ang isa, lalabas ang babala sa ilalim ng SANITY: puntahan at i-tap para buksan ulit.", "Isa ang patay: mas mabagal bumalik ang sanity. Lahat patay: nababawasan ito.", "Pinapatay ng brownout ang mga fan: ayusin agad ang breaker sa kusina."], "silip": ["Panatilihing sarado ang kurtina; dahan-dahan siyang lumalapit mula sa malayo, at may anino rito kapag malapit na.", "Pakinggan ang mahinang pakpak: makakatulong ang earphones.", "Kapag malapit na siya, HAWAKAN ang kurtina nang mga limang segundo.", "Huwag iwanang bukas habang wala ka: mas mabilis siyang lalapit."], "silipc": ["Kapag tumahimik ang mga kuliglig, papunta na siya sa pintuan sa likod.", "Buksan ang kurtina at itutok ang flashlight sa kanya: itinataboy siya ng liwanag.", "Kapag nasa salamin na siya (may kumakatok na kuko), panatilihing SARADO ang kurtina at HAWAKAN. Huwag itong bubuksan."], "barang": ["Tahimik na bumubukas ang aparador: tingnan ito palagi mula sa gitna ng kwarto.", "Mag-flash nang dalawang beses (i-double-tap): aatras ito ng isang hakbang.", "Tatlong hakbang na bukas, saka ka niya kukunin: huwag hayaang umabot doon."], "malikmata": ["Kapag kusang bumukas ang TV (may static at umiiyak na sanggol), pumunta sa sala at patayin ito agad.", "Kapag nakalabas na siya (may humahagikgik): patayin ang ilaw at magtago sa likod ng sofa. Huwag gagalaw.", "Kung nasa ibang kwarto ka nang hanapin ka niya, magtago."], "malikh": ["Nagtago ka sa likod ng sofa pero bukas ang ilaw.", "Patayin muna ang ilaw sa sala bago magtago: sa liwanag, makikita ka niya.", "Manatiling nakatago at huwag gagalaw hanggang tumigil ang hagikgik."], "kal": ["Huwag tatakbo: dinadala siya ng ingay.", "Kapag malapit na ang kalansing, ihagis ang asin sa kanya, o magtago sa paminggalan sa kusina.", "Kapag nasa kusina siya at hindi ka nakatago, mahuhuli ka niya sa mga dalawang segundo."], "kalh": ["Nahanap ka niya sa paminggalan dahil gumalaw ka.", "Habang nasa kusina siya, huwag pipindot ng kahit ano, kahit ang screen.", "Hintaying tumigil ang tunog ng kutsilyo at umalis siya."]},
     caught: 'ang nakahuli sa\'yo.', retry: 'Ulitin ang Gabi', rotate: 'Ipahiga ang phone mo', play_anyway: 'Laruin pa rin',
     who: { kumot: 'KUMOT', malik: 'MALIKMATA', kal: 'KALANSING', silip: 'SILIP', barang: 'BARANG', bangungot: 'BANGUNGOT' },
     s_fan: 'Buksan ang e-fan', s_fan_off: 'Patayin ang e-fan', fan_on_hint: 'Umaandar na ulit ang electric fan: unti-unting bumabalik ang sanity mo. Natatakpan ng ugong nito ang mahihinang tunog.', fan_nopower: 'Walang kuryente: hindi aandar ang electric fan.',
@@ -849,10 +850,11 @@ var STR = {
     c3_hall_lit: 'Bukas ang ilaw sa pasilyo: kita mo na ang daan.',
     tired1: 'Nawawala ka na sa sarili. Buksan ulit ang electric fan.', tired2: 'Mahihimatay ka na. Pumunta sa electric fan NGAYON.',
     hint_bangungot: 'Naubos ang sanity mo at nahimatay ka: dinaganan ka ni Kumot. Kapag namatay ang electric fan, buksan ito ulit.', fan_rule_t: 'Sanity · Electric fan',
-    fan_rule_c1: 'Ang electric fan sa sulok ng kwarto (lumingon pakanan) ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ito nang kusa: puntahan at buksan ulit. Habang patay ito, nababawasan ang sanity mo; kapag naubos, mahihimatay ka at mababangungot.',
+    s_candle: 'Sindihan ang kandila', candle_out_hint: 'Namatay ang kandila! I-tap ito (kaliwa ng pinto) para sindihan ulit: sa dilim, nababawasan ang sanity mo.', bangungot_c1_t: '',
+    fan_rule_c1: 'Pundido ang bumbilya sa kwartong ito: ang kandila sa bangkito sa kaliwa ng pinto lang ang ilaw mo, at ito ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ito sa hangin: i-tap para sindihan ulit. Habang patay, nababawasan ang sanity mo at mas dumidilim ang kwarto. Laging bukas ang flashlight mo: igalaw gamit ang daliri.',
     fan_rule_c2: 'Ang electric fan sa sala ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ito nang kusa: puntahan at buksan ulit. Habang patay ito, nababawasan ang sanity mo, at titigil ito kapag nag-brownout hanggang bumalik ang kuryente.',
     fan_rule_c3: 'Ang mga electric fan sa kwarto at sa sala ang nagpapanatili ng sanity mo. Paminsan-minsan, namamatay ang isa nang kusa. Isa ang patay: mas mabagal bumalik ang sanity mo. Parehong patay: nababawasan ito. Buksan ulit.',
-    fan_off_hint: 'Namatay ang electric fan! Puntahan at buksan ulit bago maubos ang sanity mo.', fan_off_c1: 'Patay ang fan', fan_off_fan: 'Patay ang fan sa sala', fan_off_fanB: 'Patay ang fan sa kwarto', fan_off_all: 'Patay lahat ng fan', fan_rule_n12: 'Ngayong gabi, bihira itong mamatay.', fan_rule_n35: 'Ngayong gabi, paminsan-minsan itong namamatay.', fan_rule_n67: 'Ngayong gabi, madalas itong mamatay: bantayan mo.', fan_rule_dark: 'Walang kuryente ngayong gabi, pero rechargeable ang mga electric fan.', sanity: 'Sanity',
+    fan_off_hint: 'Namatay ang electric fan! Puntahan at buksan ulit bago maubos ang sanity mo.', fan_off_c1: 'Patay ang kandila', fan_off_fan: 'Patay ang fan sa sala', fan_off_fanB: 'Patay ang fan sa kwarto', fan_off_all: 'Patay lahat ng fan', fan_rule_n12: 'Ngayong gabi, bihira itong mamatay.', fan_rule_n35: 'Ngayong gabi, paminsan-minsan itong namamatay.', fan_rule_n67: 'Ngayong gabi, madalas itong mamatay: bantayan mo.', fan_rule_dark: 'Walang kuryente ngayong gabi, pero rechargeable ang mga electric fan.', sanity: 'Sanity',
 
     hint: {
       kumot: 'I-tap ang pinto ng kwarto para lumapit dito. I-double-tap doon para sa flashlight sa pasilyo; pag kumalansing ang hawakan, I-HOLD para manatiling sarado. Pag nakapasok siya, magtago sa ilalim ng kama at pigilan ang hininga pag gumalaw ang kumot',
@@ -1430,13 +1432,15 @@ var C1 = (function () {
     var tier = g.night <= 2 ? 0 : g.night <= 5 ? 1 : 2;
     var GAP = [[150, 240], [70, 115], [36, 60]][tier];
     function gap() { return GAP[0] + rng() * (GAP[1] - GAP[0]); }
-    g.house.fan = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
+    g.house.fan = true; g.house.candle = true; g.fanNext = { fan: N.P ? 20 : 18 + rng() * 20 + gap() * 0.6 };
     var S_UP = 2.5, S_DRAIN = 100 / 65;
     function energy(dt) {
       var p = g.p, e0 = p.energy, H = g.house;
-      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.fan && H.power && (!N.P || rng() < (N.P.fan || 0))) { H.fan = false; emit('fan', { on: false, which: 'fan', auto: true }); } }   // every 24 s a chance it goes off
-      if (H.fan && H.power) p.energy = Math.min(100, p.energy + dt * S_UP);
-      else p.energy = Math.max(0, p.energy - dt * S_DRAIN * (H.power ? 1 : 0.3));
+      // the candle by the door (the bulb is dead): now and then a draught puts it out. Lit: sanity comes back. Out: it drains,
+      // and the room is so dark your flashlight comes on by itself (and eats the battery) until you light it again
+      if (g.time >= g.fanNext.fan) { g.fanNext.fan = g.time + (N.P ? 45 : gap()); if (H.candle && (!N.P || rng() < (N.P.fan || 0))) { H.candle = false; emit('candle', { on: false, auto: true }); } }
+      if (H.candle) p.energy = Math.min(100, p.energy + dt * S_UP);
+      else p.energy = Math.max(0, p.energy - dt * S_DRAIN);
       if (e0 > 30 && p.energy <= 30) emit('tired', { lvl: 1 });
       if (e0 > 12 && p.energy <= 12) emit('tired', { lvl: 2 });
       if (e0 <= 30 && p.energy > 30) emit('tired', { lvl: 0 });
@@ -1459,6 +1463,7 @@ var C1 = (function () {
           p.travel = { from: p.pos, to: arg, t: moveTime(p.pos, arg) }; p.travel.left = p.travel.t;
           emit('travel', { from: p.pos, to: arg, t: p.travel.t }); return true;
         case 'hide':
+          return false;
           if (p.pos !== 'center') return false;
           releaseAll(); p.travel = { from: 'center', to: 'bed', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'center', to: 'bed', t: MOVE.center.bed, hide: true }); return true;
@@ -1466,28 +1471,28 @@ var C1 = (function () {
           if (p.pos !== 'bed') return false;
           releaseAll(); p.travel = { from: 'bed', to: 'center', t: MOVE.center.bed, left: MOVE.center.bed };
           emit('travel', { from: 'bed', to: 'center', t: MOVE.center.bed, unhide: true }); return true;
-        case 'fan':   // the stand fan in the corner: on, it gives you back your strength (but its hum covers small sounds)
-          if (p.pos !== 'center') return false;
-          if (!g.house.power) { emit('fan_nopower'); return false; }
-          if (g.house.fan) return false;
-          g.house.fan = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('fan', { on: true, which: 'fan' }); return true;
+        case 'candle':   // light the candle again (one tap, from the middle of the room)
+          if (p.pos !== 'center' || g.house.candle) return false;
+          g.house.candle = true; g.fanNext.fan = g.time + (N.P ? 45 : gap()); emit('candle', { on: true });
+          return true;
         case 'curtain':
           if (p.pos !== 'window') return false;
           if (g.house.curtain) { g.house.curtain = false; emit('curtain_close'); if (g.s.phase === 'seen') { g.s.phase = ''; emit('silip_grip'); } }
           else { g.house.curtain = true; emit('curtain_open'); if (g.s.st === 3) seen(); }
           return true;
-        case 'peek':   // flashlight down the hall through the gap: on until you switch it off (double-tap again)
-          if (p.pos !== 'door') return false;
-          if (p.peek > 0) { p.peek = 0; emit('peek_off'); return true; }
-          if (p.holdDoor || p.battery <= 0) return false;
-          p.peek = 1; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; p.battery = Math.max(0, p.battery - 1); emit('peek', { st: p.peekSt });
+        case 'flash':   // the aparador: one bright flash (double-tap); twice and Barang shrinks back a step
+          if (p.pos !== 'cabinet' || p.flashT > 0) return false;
+          p.flashT = 0.45; emit('flash'); return true;
+        case 'peek':   // the door: one flash down the dark hall (double-tap); it shows her for a moment, then black again
+          if (p.pos !== 'door' || p.peek > 0 || p.holdDoor) return false;
+          p.peek = 0.9; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; emit('peek', { st: p.peekSt });
           if (g.k.on && g.k.st >= 1 && g.k.st <= 2) { g.k.flashN = (g.k.flashN || 0) + 1; if (g.k.flashN >= 2) { g.k.flashN = 0; g.k.st = 0; g.k.t = 9; emit('kumot_back'); } }   // light her up twice in the hall: she goes back
           if (g.k.st === 3) { g.k.win = Math.min(g.k.win, 1.1); emit('kumot_startled'); }   // she was right there: she shoves
           return true;
       }
       return false;
     };
-    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; emit('light', { on: false }); } }
+    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; p.autoLight = false; emit('light', { on: false, silent: true }); } }
     g.hold = function (what, on) {
       var p = g.p; if (g.over || p.travel) { if (!on) { p.holdDoor = p.holdCurtain = p.holdBreath = false; p.light = false; } return; }
       if (what === 'door') {
@@ -1497,7 +1502,7 @@ var C1 = (function () {
         p.holdDoor = v;
       } else if (what === 'curtain') p.holdCurtain = !!on && p.pos === 'window' && !g.house.curtain;
       else if (what === 'breath') { var b = !!on && p.pos === 'bed' && p.breath > 0.05; if (b && !p.holdBreath) emit('breath_in'); p.holdBreath = b; }
-      else if (what === 'light') { var l = !!on && p.battery > 0 && p.pos !== 'bed'; if (l !== p.light) emit('light', { on: l }); p.light = l; }
+      else if (what === 'light') {}   // the flashlight is always on (no battery): it simply follows your finger
     };
 
     // ------------------------------------------------------------------ Kumot: footsteps in the hall, breathing at the door
@@ -1516,14 +1521,14 @@ var C1 = (function () {
           if (!(k.st === 2 && (holding || critical('k'))) && roll('k')) {
             k.st++;
             k.flashN = 0;
-            if (k.st === 1) emit('cue', { id: 'scuffs_far', room: 'hall', vol: 0.55 });
-            else if (k.st === 2) emit('cue', { id: 'scuffs_near', room: 'hall', vol: 0.85 });
+            if (k.st === 1) emit('cue', { id: 'scuffs_far', room: 'hall', vol: 0.18 });   // barely there: earphones
+            else if (k.st === 2) emit('cue', { id: 'scuffs_near', room: 'hall', vol: 0.3 });
             else { k.win = lerp(10, 6, diff('k')); emit('kumot_door'); }
           }
         }
       } else if (k.st === 3) {
         if (!holding) k.win -= dt;                        // she cannot push in while you hold it
-        if (k.win <= 0) { k.st = 4; k.rattled = false; k.grace = 2.4; k.search = 0; k.lifted = false; k.warned = false; k.slip = 0; k.held = 0; emit('kumot_enter', { open: true }); }
+        if (k.win <= 0) { k.st = 4; die('kumot'); return; }   // no hiding place in this room: once she is in, she has you
       } else if (k.st === 4) {
         if (p.pos === 'bed' && !p.travel) {
           if (!k.search) { k.search = 15; emit('kumot_search'); }
@@ -1547,16 +1552,15 @@ var C1 = (function () {
       if (s.phase === 'seen') { s.grace -= dt; if (s.grace <= 0) die('silip'); return; }
       if (s.st >= 2 && holding) {                         // hold the curtain shut until she flies off
         s.held += dt;
-        if (s.held >= 5) { s.st = 0; s.t = 10; s.held = 0; emit('silip_leave', { fought: true }); return; }
+        if (s.held >= 5) { s.st = 0; s.pre = 0; s.t = 10; s.held = 0; emit('silip_leave', { fought: true }); return; }
       }
-      var watching = p.pos === 'window' && !p.travel && g.house.curtain && s.st >= 1 && s.st < 3;
-      if (watching) { s.stare = (s.stare || 0) + dt; if (s.stare >= 6) { s.stare = 0; s.st--; s.t = 8; if (s.st === 0) emit('silip_leave', { fought: true }); else emit('silip_near', { st: s.st }); return; } }
-      else s.stare = Math.max(0, (s.stare || 0) - dt * 0.5);
+      var watching = false;   // staring her down no longer works
       if (s.st < 3) {
         s.t -= dt;
         if (s.t <= 0) {
-          s.t = 6;
+          s.t = 7.5;   // slower, and two far-off steps (out over the yard) before she is anywhere near the window
           if (!watching && !(s.st === 2 && (holding || critical('s'))) && roll('s', g.house.curtain && p.pos !== 'window' ? 1.5 : 1)) {
+            if (s.st === 0 && (s.pre || 0) < 2) { s.pre = (s.pre || 0) + 1; emit('silip_far', { pre: s.pre }); return; }
             s.st++;
             if (s.st < 3) emit('silip_near', { st: s.st });
             else { s.t3 = lerp(17, 12, diff('s')); emit('silip_scratch'); if (g.house.curtain) seen(); }
@@ -1570,7 +1574,7 @@ var C1 = (function () {
     // ------------------------------------------------------------------ Barang: the aparador door creeps open; light drives it back
     function updB(dt) {
       var b = g.b, p = g.p; if (!b.on) return;
-      var lit = p.light && p.pos === 'cabinet' && !p.travel;
+      var lit = p.flashT > 0 && p.pos === 'cabinet' && !p.travel;   // only a flash counts
       if (lit && !b.wasLit && b.st > 0) { b.flashN = (b.flashN || 0) + 1; if (b.flashN >= 2) { b.flashN = 0; b.st--; b.flash = 0; b.t = 8; b.atk = 0; emit('barang_back', { st: b.st }); } }
       b.wasLit = lit;
       if (lit && b.st > 0) {
@@ -1596,15 +1600,17 @@ var C1 = (function () {
         p.travel.left -= dt;
         if (p.travel.left <= 0) { var to = p.travel.to, fr = p.travel.from; p.travel = null; p.pos = to; emit('arrive', { to: to, from: fr }); if (to === 'bed') emit('hide'); if (fr === 'bed') emit('unhide'); }
       }
-      if (p.light) { p.battery -= dt * (g.house.power ? 0.6 : 0.5); if (p.battery <= 0) { p.battery = 0; p.light = false; emit('light', { on: false }); emit('battery_dead'); } }
-      if (p.peek > 0) {   // the light is on down the hall: it drains, and shows her wherever she moves to
-        p.battery -= dt * 0.7;
-        if (p.battery <= 0) { p.battery = 0; p.peek = 0; emit('peek_off'); emit('battery_dead'); }
+      p.light = !p.travel && p.pos !== 'door' && p.pos !== 'bed'; p.battery = 100;   // always on, no battery
+      if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
+      if (p.peek > 0) {   // the flash down the hall: a moment, then black
+        p.peek -= dt;
+        if (p.peek <= 0) { p.peek = 0; emit('peek_off', { auto: true }); }
         else { var ps = g.k.on ? Math.min(3, g.k.st) : 0; if (ps !== p.peekSt) { p.peekSt = ps; emit('peek', { st: ps, moved: true }); } }
       }
       if (p.holdBreath) { p.breath -= dt; if (p.breath <= 0) { p.breath = 0; p.holdBreath = false; emit('gasp'); } }
       else p.breath = Math.min(p.breathMax, p.breath + dt * 2.2);
-      if (g.blackoutAt && g.house.power && g.hour() >= g.blackoutAt) { g.house.power = false; emit('blackout'); }
+      if (g.blackoutAt && !g.gusted && g.hour() >= g.blackoutAt) { g.gusted = true; if (g.house.candle) { g.house.candle = false; emit('candle', { on: false, auto: true, gust: true }); } }
+
       if (!g.quiet && energy(dt)) return;
       if (!g.quiet) {
         updK(dt); if (g.over) return;
@@ -1650,10 +1656,11 @@ if (typeof module !== 'undefined') module.exports = C1;
     'hide_cabinet', 'hide_sofa', 'turn_whoosh', 'run_pant', 'nervous_breath', 'floor_creak', 'steps_run_cement', 'flashlight_on', 'salt_throw', 'tv_click_off',
     'ringtone', 'phone_pickup', 'phone_hangup', 'line_static',
     'wing_flap', 'wing_flap_far', 'wind_gust', 'beetles', 'beetle_scatter', 'aparador_creak', 'kumot_breath', 'theme_menu',
-    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break'];
+    'step_w1', 'step_w2', 'step_w3', 'step_c1', 'step_c2', 'step_c3', 'bulb_flicker', 'efan', 'efan_click', 'yawn', 'glass_break', 'match_strike', 'candle_out'];
   IMG.push('c1_door_k3', 'c1_win_shadow2', 'c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18', 'c1_hub', 'c1_hub_open', 'c1_hub_kumot', 'c1_hub_lit', 'c1_door_ajar', 'c1_peek_0', 'c1_peek_2', 'c1_peek_3', 'c1_door_closed', 'c1_win_closed', 'c1_win_shadow', 'c1_win_open',
     'c1_win_s1', 'c1_win_s2', 'c1_win_s3', 'hero_barang', 'c1_under', 'c1_under_kumot', 'c1_under_kin', 'c1_under_klift');
   for (var _i = 0; _i < 5; _i++) IMG.push('c1_cab_' + _i, 'c1_cab_' + _i + '_lit');
+  IMG.push('c1p_hub_c', 'c1p_hub_o', 'c1p_hub_c0', 'c1p_hub_o0', 'c1p_hub_lit');   // the dead-bulb room: candle lit / out
   var VOICE = [];
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
   if (typeof CALLS !== 'undefined') Object.keys(CALLS).forEach(function (n) { CALLS[n].forEach(function (_, i) { VOICE.push(n + '_' + pad2(i)); }); });
@@ -1755,7 +1762,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     var total = IMG.length + SFX.length + VOICE.length, done = 0;
     function tick() { done++; onProgress(done / total); }
     var jobs = [];
-    ['hubx_b1', 'hubx_k3', 'hubx_s2c', 'hubx_s3c', 'hubx_s2o', 'hubx_s3o', 'hubx_b2', 'hubx_b3', 'hubx_b4'].forEach(function (k) { var i = new Image(); i.src = IMGDIR(k) + k + '.webp'; imgs[k] = i; });
+    ['hubx_b1p', 'hubx_s2cp', 'hubx_s3cp', 'hubx_s2op', 'hubx_s3op', 'hubx_b2p', 'hubx_b3p', 'hubx_b4p'].forEach(function (k) { var i = new Image(); i.src = IMGDIR(k) + k + '.webp'; imgs[k] = i; });
     IMG.forEach(function (k) { jobs.push(new Promise(function (res) { var i = new Image(); i.onload = i.onerror = function () { tick(); res(); }; i.src = IMGDIR(k) + k + '.jpg'; imgs[k] = i; })); });
     SFX.forEach(function (k) { jobs.push(fetch('assets/sfx/' + k + '.mp3').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { rawAudio[k] = b; tick(); }).catch(function () { tick(); })); });
     VOICE.forEach(function (k) { jobs.push(fetch('assets/voice/' + k + '.mp3').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { rawAudio['v_' + k] = b; tick(); }).catch(function () { tick(); })); });
@@ -2166,7 +2173,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     $('hint').style.opacity = 0;
     var run = d.run, ms = d.t * 1000 / speed();
     var surf = d.to === 'kitchen' || d.to === 'living' || d.from === 'kitchen' || d.from === 'living';
-    play('turn_whoosh', { vol: 0.5 });
+    if (!isC1()) play('turn_whoosh', { vol: 0.5 });
     steps(Math.max(2, Math.round(ms / (run ? 200 : 300))), ms, surf ? 'cement' : 'wood', run);
     if (run) { if (runH) stop(runH, 0.1); runH = play('run_pant', { vol: 0.5 }); play('floor_creak', { vol: 0.7 }); }
     releaseHolds(); buildHot();
@@ -2370,7 +2377,7 @@ if (typeof module !== 'undefined') module.exports = C1;
 
   // ============================================================ turning: the bedroom, sala and kitchen are panoramas you
   // slide left / right in (FNAF4). PANO lists every picture wider than the 16:9 screen (filled in by the build).
-  var PANO = /*PANO*/{"c1_hub": 3.4556, "c1_hub_kumot": 3.4556, "c1_hub_lit": 3.4556, "c1_hub_off": 3.4556, "c1_hub_off_lit": 3.4556, "c1_hub_open": 3.4556, "c3_bed": 3.4556, "c3_bed_c": 3.4556, "c3_bed_cl": 3.4556, "c3_bed_closed": 3.4556, "c3_bed_closed_c": 3.4556, "c3_bed_closed_cl": 3.4556, "c3_bed_kumot": 3.4556, "c3_bed_kumot_c": 3.4556, "c3_bed_kumot_cl": 3.4556, "kitchen_empty": 3.125, "kitchen_empty_c": 3.125, "kitchen_empty_cl": 3.125, "kitchen_kal": 3.125, "kitchen_kal_c": 3.125, "kitchen_kal_cl": 3.125, "living_empty": 3.2611, "living_lights": 3.2611, "living_lights_off_tv": 3.2611, "living_malik": 3.2611, "living_malik_c": 3.2611, "living_malik_cl": 3.2611, "living_tvoff": 3.2611, "living_tvoff_c": 3.2611, "living_tvoff_cl": 3.2611};
+  var PANO = /*PANO*/{"c1_hub": 3.4556, "c1_hub_kumot": 3.4556, "c1_hub_lit": 3.4556, "c1_hub_off": 3.4556, "c1_hub_off_lit": 3.4556, "c1_hub_open": 3.4556, "c1p_hub_c": 3.4556, "c1p_hub_c0": 3.4556, "c1p_hub_lit": 3.4556, "c1p_hub_o": 3.4556, "c1p_hub_o0": 3.4556, "c3_bed": 3.4556, "c3_bed_c": 3.4556, "c3_bed_cl": 3.4556, "c3_bed_closed": 3.4556, "c3_bed_closed_c": 3.4556, "c3_bed_closed_cl": 3.4556, "c3_bed_kumot": 3.4556, "c3_bed_kumot_c": 3.4556, "c3_bed_kumot_cl": 3.4556, "kitchen_empty": 3.125, "kitchen_empty_c": 3.125, "kitchen_empty_cl": 3.125, "kitchen_kal": 3.125, "kitchen_kal_c": 3.125, "kitchen_kal_cl": 3.125, "living_empty": 3.2611, "living_lights": 3.2611, "living_lights_off_tv": 3.2611, "living_malik": 3.2611, "living_malik_c": 3.2611, "living_malik_cl": 3.2611, "living_tvoff": 3.2611, "living_tvoff_c": 3.2611, "living_tvoff_cl": 3.2611};
   // pan.t is where you are turning to, pan.x where the view is (it eases after the finger, then coasts on a fling)
   var pan = { x: 0, t: 0, place: '', v: 0, mem: {}, fv: 0 }, PAN_HOME = { c1hub: 0, bedroom: 0, living: 0.5, kitchen: 0.5 };
   function kOf(key) { var a = key && PANO[key]; return a ? Math.max(1, a / (16 / 9)) : 1; }
@@ -2498,6 +2505,11 @@ if (typeof module !== 'undefined') module.exports = C1;
     var w = g.fanHere && g.fanHere(); return w && fanSpin[w].v > 0.3 ? 0.7 : 1;
   }
   // a fan switched on (by you) or off (by itself): the click, and the first time each, a hint
+  function candleEvent(d) {   // Chapter 1: the candle by the door went out (a draught) or you lit it again
+    if (d.on) play('match_strike', { vol: 0.6 }); else play('candle_out', { vol: d.gust ? 0.7 : 0.4 });
+    hotSig = 'none'; buildHot(); setView(true);
+    if (!d.on && !save.seenCandleOut) { save.seenCandleOut = 1; hint(T('candle_out_hint'), 4.5); }
+  }
   function fanEvent(d) {
     var room = isC1() ? null : (d.which === 'fanB' ? 'bedroom' : 'living');
     play('efan_click', room ? { vol: 0.8, room: room } : { vol: d.auto && game && game.p.pos !== 'center' && game.p.pos !== 'bed' ? 0.5 : 0.8 });
@@ -2511,7 +2523,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     var e = Math.max(0, Math.min(100, g.p.energy === undefined ? 100 : g.p.energy)), q = Math.round(e * 2) / 2;
     if (en._lang !== T('sanity')) { en._lang = T('sanity'); $('sn-l').textContent = T('sanity'); en.setAttribute('aria-label', T('sanity')); }
     if (en._q !== q) { en._q = q; var fg = en.querySelector('.sn-fg'); fg.setAttribute('stroke-dasharray', q + ' 100'); fg.style.stroke = e > 55 ? '#e9dfcb' : e > 28 ? '#e0a24a' : '#c0392b'; }
-    var fans = g.fans || ['fan'], off = fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
+    var fans = g.fans || ['fan'], off = isC1() ? (g.house.candle ? [] : ['fan']) : fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
     var w = off.length ? (off.length === fans.length && fans.length > 1 ? T('fan_off_all') : T('fan_off_' + (isC1() ? 'c1' : off[0]))) : '';
     if (en._w !== w) { en._w = w; $('sn-w').textContent = w ? '⚠ ' + w : ''; }
     en.classList.toggle('warn', !!w); en.classList.toggle('drain', off.length === fans.length); en.classList.toggle('low', e < 20);
@@ -2618,7 +2630,13 @@ if (typeof module !== 'undefined') module.exports = C1;
     var dk = $('dark'), lit = g.p.light;
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
-    if (needDark) {
+    var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
+    if (isC1() && !g.p.travel) { var pp = g.p.pos; c1A = pp === 'door' ? (g.p.peek > 0 ? 0 : 0.96) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }   // the renders are already dark (dead bulb)
+    var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
+    if (c1A || fl) {
+      css(dk, 'opacity', '1');
+      css(dk, 'background', fl ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,250,235,.45) 0, rgba(255,245,225,.18) 260px, rgba(0,0,0,' + (c1A * 0.4).toFixed(2) + ') 560px)' : lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,215,.05) 0, rgba(0,0,0,' + (c1A * 0.15).toFixed(2) + ') 90px, rgba(0,0,0,' + (c1A * 0.7).toFixed(2) + ') 180px, rgba(0,0,0,' + c1A + ') 300px)' : 'rgba(0,0,0,' + c1A + ')');
+    } else if (needDark) {
       css(dk, 'opacity', '1');
       css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.35)'));
     } else if (lit) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,210,.16) 0, rgba(255,240,210,.06) 170px, rgba(0,0,0,.25) 420px)'); }
@@ -2640,7 +2658,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     // the phone's battery: five bars (its flashlight is the phone's own)
     var bars = Math.max(0, Math.min(5, Math.ceil(g.p.battery / 20 - 1e-6))), bi = $('batt-img');
     if (bi.getAttribute('data-n') !== String(bars)) { bi.src = 'assets/ui/bat_' + bars + '.webp'; bi.setAttribute('data-n', bars); bi.alt = bars + ' / 5'; }
-    bi.classList.toggle('low', bars <= 1);
+    bi.classList.toggle('low', bars <= 1); bi.parentNode.style.display = isC1() ? 'none' : '';   // Chapter 1: no battery, the light is always on
     sanityHUD(g);
     $('salt').style.display = !isC1() && g.night >= 3 ? 'flex' : 'none';
     $('salt-n').textContent = g.p.salt || 0;
@@ -2852,7 +2870,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     if (p.travel) {   // walking away from the door: the door has swung back open, so leave from the ajar view
       if (swing) { clearTimeout(swing.to); swing = null; }
       if (lastKey && /^c1_door_(sw|closed)/.test(lastKey)) lastKey = 'c1_door_ajar';
-      return lastKey || 'c1_hub';
+      return lastKey || 'c1p_hub_c';
     }
     switch (p.pos) {
       case 'door':
@@ -2866,25 +2884,23 @@ if (typeof module !== 'undefined') module.exports = C1;
       case 'cabinet': return 'c1_cab_' + b.st;
       case 'bed': return underKey(k.st === 4 && k.search > 0 ? (k.search > 13.6 ? 0 : k.search > 7 ? 1 : k.search > 0.4 ? 2 : 0) : -1);
     }
-    if (k.st === 4) return 'c1_hub_kumot';
-    if (!H.power && !H.curtain) return 'c1_hub_off';   // brownout: only the moon through the curtain
-    return H.curtain ? 'c1_hub_open' : 'c1_hub';
+    return 'c1p_hub_' + (H.curtain ? 'o' : 'c') + (H.candle ? '' : '0');   // the bulb is dead: candlelight (or none) and the moon
   }
-  var peekSt = 0;
+  var peekSt = 0, flashUntil = 0;
   // what the room shows from the middle, one cut-out per entity: Kumot at the doorway, Silip at the window, Barang's aparador
   var ovlSig = '';
   function c1Shadow() {   // her shadow far down the hall, seen from the door without your light (only at her second step)
     var el = $('c1shadow'), g = game; if (!el) return;
-    var on = g && g.chapter === 1 && g.k.on && g.k.st === 2 && g.at('door') && !g.p.peek && !g.p.holdDoor;
+    var on = false;   // the door is black now: you only see her with your light
     var st = on ? g.k.st : 0;
     if (el._st !== st) { el._st = st; el.style.opacity = st ? 0.45 : 0; if (st) { el.style.height = '52%'; el.style.top = '32%'; el.style.left = '52.5%'; } }   // one far shadow only, and only at her second step; no nearer one
   }
   function c1Overlays() {
     c1Shadow();
     var g = game, p = g.p, H = g.house, k = g.k, s = g.s, b = g.b, keys = [];
-    if (g.chapter === 1 && p.pos === 'center' && !p.travel && !p.hidden && H.power && k.st !== 4) {
-      if (s.on && s.st >= 2) keys.push('hubx_s' + Math.min(3, s.st) + (H.curtain ? 'o' : 'c'));
-      if (b.on && b.st >= 1) keys.push('hubx_b' + Math.min(4, b.st));
+    if (g.chapter === 1 && p.pos === 'center' && !p.travel && !p.hidden && k.st !== 4) {
+      if (s.on && s.st >= 2) keys.push('hubx_s' + Math.min(3, s.st) + (H.curtain ? 'o' : 'c') + 'p');
+      if (b.on && b.st >= 1) keys.push('hubx_b' + Math.min(4, b.st) + 'p');
     }
     ovlSwap(keys);
   }
@@ -2903,7 +2919,7 @@ if (typeof module !== 'undefined') module.exports = C1;
   function c1LitKey() {   // the flashlight-lit render that the beam reveals
     var p = game.p; if (!p.light || p.travel) return null;
     if (p.pos === 'cabinet') return 'c1_cab_' + game.b.st + '_lit';
-    if (p.pos === 'center' && !game.house.curtain && game.k.st !== 4) return game.house.power ? 'c1_hub_lit' : 'c1_hub_off_lit';
+    if (p.pos === 'center' && !game.house.curtain) return 'c1p_hub_lit';
     return null;
   }
   function c1Spots() {
@@ -2916,8 +2932,7 @@ if (typeof module !== 'undefined') module.exports = C1;
         S.push({ id: 'door', x: d1[0], y: d1[1], w: d1[2], h: d1[3], label: T('s_door'), tap: function () { c1Go('door'); } });
         S.push({ id: 'cabinet', x: c1_[0], y: c1_[1], w: c1_[2], h: c1_[3], label: T('s_cabinet'), tap: function () { c1Go('cabinet'); } });
         S.push({ id: 'curtain', x: w1[0], y: w1[1], w: w1[2], h: w1[3], label: T('s_window'), tap: function () { c1Go('window'); } });
-        S.push({ id: 'bed', x: b1[0], y: b1[1], w: b1[2], h: b1[3], label: T('s_bed'), tap: function () { act('hide'); } });
-        if (PK1 && !game.house.fan) S.push({ id: 'fan', x: 81.5, y: 55, w: 7.5, h: 44, label: T('s_fan'), tap: function () { act('fan'); } });
+        if (!game.house.candle) { var cd = Q([30.5, 50, 6, 26], [23, 50, 8, 26]); S.push({ id: 'candle', x: cd[0], y: cd[1], w: cd[2], h: cd[3], label: T('s_candle'), tap: function () { act('candle'); } }); }
         break;
       case 'door':     // anywhere: double-tap = flashlight down the hall (again = off), hold = shut the door and keep it shut
         S.push({ id: 'door', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_door_use'), hold: 'door', dbl: function () { act('peek'); } });
@@ -2926,7 +2941,7 @@ if (typeof module !== 'undefined') module.exports = C1;
         S.push({ id: 'curtain', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_curtain_use'), hold: 'curtain', preHold: function () { if (game && game.house.curtain) act('curtain'); }, dbl: function () { act('curtain'); } });
         S.push(back); break;
       case 'cabinet':  // double-tap = flashlight on the aparador (again = off)
-        S.push({ id: 'cabinet', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_cab_use'), dbl: lightToggle });
+        S.push({ id: 'cabinet', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_cab_flash'), dbl: function () { act('flash'); } });
         S.push(back); break;
       case 'bed':
         S.push({ id: 'out', x: 36, y: 86, w: 28, h: 14, cls: 'exit up', label: T('s_out').toUpperCase(), tap: function () { act('unhide'); } });
@@ -2934,7 +2949,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     }
     return S;
   }
-  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && (p.pos === 'cabinet' || !game.house.power); }
+  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && p.pos !== 'door'; }   // the bulb is dead: the flashlight works anywhere in the room (at the door it is the peek)
   function c1Go(pos) { if (!game || game.p.travel) return; act('go', pos); }
   // synced footsteps: one short step per head-bob down, wood floor, small room reverb
   function steps(n, ms, surface, run) {
@@ -2962,36 +2977,39 @@ if (typeof module !== 'undefined') module.exports = C1;
     switch (e.type) {
       case 'cue': play(d.id, { room: d.room, vol: (d.vol || 1) * fanMask(), delay: d.delay || 0 }); break;
       case 'travel': c1Travel(d); break;
-      case 'kumot_back': case 'barang_back': case 'silip_leave': case 'kumot_leave': if (!d.inside && (e.type !== 'barang_back' || true)) flicker(); if (e.type === 'kumot_back') play('scuffs_far', { vol: 0.5 }); break;
+      case 'kumot_back': play('scuffs_far', { room: 'hall', vol: 0.22 }); break;   // no blink, no sting: only her steps going away
       case 'arrive': if (d.to !== 'bed' && d.from !== 'bed') c1Arrive(d); break;
       case 'door_shut': if (isC1()) { c1Swing(true); break; } play('door_close_shut', { vol: 0.85 }); setView(true, true); jolt(); break;
       case 'peek':   /* Chapter 1 has two sightings: down the hall (2) and at the door (3); the light stays on until switched off */
         peekSt = d.st >= 2 ? d.st : 0;
-        if (!d.moved) { play('flashlight_on', { vol: 0.5 }); play('door_creak', { vol: 0.3 }); }
+        if (!d.moved) { play('flashlight_click', { vol: 0.5 }); flashUntil = performance.now() + 900; }
         setView(true, !d.moved);
         if (d.st === 3) { play('wheeze', { vol: 1 }); jolt(); flashRed(); }
         break;
-      case 'peek_off': play('flashlight_click', { vol: 0.45 }); setView(true, true); break;
+      case 'peek_off': setView(true, true); break;
+      case 'flash': flashUntil = performance.now() + 450; play('flashlight_click', { vol: 0.5 }); break;
       case 'kumot_startled': play('door_slam', { vol: 0.5, delay: 0.3 }); break;
       case 'silip_tear': play('curtain_open_pull', { vol: 1 }); break;
       case 'door_release': if (isC1()) { c1Swing(false); break; } play('door_creak', { vol: 0.35 }); setView(true, true); break;
-      case 'kumot_leave': if (d.inside) play('door_creak', { vol: 0.6 }); play('scuffs_far', { room: 'hall', vol: 0.45 }); break;
+      case 'kumot_leave': play('scuffs_far', { room: 'hall', vol: 0.22 }); break;
       case 'kumot_enter': play('door_slam', { vol: 1 }); play('door_creak', { vol: 0.6, delay: 0.15 }); jolt(); flashRed(); setView(true, true); break;
       case 'kumot_search': play('lullaby_hum', { vol: 0.55 }); break;
       case 'lift_warn': play('kulambo_rustle', { vol: 0.9 }); break;
       case 'lift': play('wheeze', { vol: 0.9 }); jolt(); break;
-      case 'silip_near': play(d.st === 1 ? 'wing_flap_far' : 'wing_flap', { room: 'window', vol: d.st === 1 ? 0.45 : 0.7 }); break;
+      case 'silip_far': play('wing_flap_far', { room: 'window', vol: 0.12 }); break;   // far out over the yard: almost nothing
+      case 'silip_near': play(d.st === 1 ? 'wing_flap_far' : 'wing_flap', { room: 'window', vol: d.st === 1 ? 0.2 : 0.3 }); break;
       case 'silip_scratch': play('nail_taps', { room: 'window', vol: 0.9 }); play('wing_flap', { room: 'window', vol: 0.5 }); break;
       case 'silip_seen': play('static_swell', { room: 'window', vol: 0.7 }); play('wing_flap', { room: 'window', vol: 1 }); jolt(); break;
       case 'silip_grip': play('curtain_grip', { room: 'window', vol: 1 }); jolt(); break;
-      case 'silip_leave': play('wing_flap_far', { room: 'window', vol: 0.55 }); break;
-      case 'curtain_open': play('curtain_open_pull', { room: 'window', vol: 0.9 }); clothSwish(); break;
-      case 'curtain_close': play('curtain_close_pull', { room: 'window', vol: 0.9 }); clothSwish(); break;
+      case 'silip_leave': play('wing_flap_far', { room: 'window', vol: 0.2 }); break;
+      case 'curtain_open': play('curtain_open_pull', { room: 'window', vol: 0.45 }); clothSwish(); break;
+      case 'curtain_close': clothSwish(); break;   // closing makes no sound
       case 'curtain_blown': clothSwish(); break;
-      case 'barang_step': play('aparador_creak', { room: 'cabinet', vol: 0.4 + d.st * 0.12 }); break;
-      case 'barang_back': play('beetle_scatter', { room: 'cabinet', vol: 0.8 }); setView(true); break;
-      case 'light': play(d.on ? 'flashlight_on' : 'flashlight_click', { vol: 0.45 }); break;
+      case 'barang_step': play('aparador_creak', { room: 'cabinet', vol: 0.1 + d.st * 0.04 }); break;   // she opens it very quietly: listen and watch
+      case 'barang_back': play('cabinet_close', { room: 'cabinet', vol: 0.15 }); setView(true); break;
+      case 'light': if (!d.silent) play('flashlight_click', { vol: 0.45 }); break;   // a plain click on and off
       case 'breath_in': break;
+      case 'candle': candleEvent(d); break;
       case 'fan': fanEvent(d); break;
       case 'fan_nopower': hint(T('fan_nopower'), 3); break;
       case 'tired': if (d.lvl === 1) { play('yawn', { vol: 0.7 }); hint(T('tired1'), 4); } else if (d.lvl === 2) { play('yawn', { vol: 0.9 }); hint(T('tired2'), 4); } break;
@@ -3010,14 +3028,14 @@ if (typeof module !== 'undefined') module.exports = C1;
     setLoopVol(amb.garden, g.s.st >= 1 ? 0 : (pos === 'window' ? 0.55 : 0.25));
     // beetles inside the aparador, louder the further the door has opened
     if (g.b.on && !amb.beetles) amb.beetles = play('beetles', { bus: 'amb', loop: true, vol: 0 });
-    if (amb.beetles) setLoopVol(amb.beetles, [0, 0.12, 0.25, 0.4, 0.6][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.6));
+    if (amb.beetles) setLoopVol(amb.beetles, [0, 0.04, 0.08, 0.14, 0.24][g.b.st] * (pos === 'cabinet' ? 1.4 : 0.5));
     // her breathing: you hear her coming. Faint down the hall, plain from anywhere in the room once she is at the door
     // (no need to shine the light then), loudest with your ear at the gap, and right over you once she is inside.
     if (g.k.on && !amb.kbreath) amb.kbreath = play('kumot_breath', { bus: 'sfx', loop: true, vol: 0 });
     if (amb.kbreath) {
       var kb = 0, st = g.k.st;
-      if (st === 2) kb = pos === 'door' ? 0.24 : 0.08;   // quieter: you have to listen for her
-      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.5 : 0.6) : pos === 'center' ? 0.36 : 0.25;
+      if (st === 2) kb = pos === 'door' ? 0.12 : 0;   // only with your ear at the gap: earphones
+      else if (st === 3) kb = pos === 'door' ? (p.holdDoor ? 0.32 : 0.36) : pos === 'center' ? 0.1 : 0.05;
       else if (st === 4) kb = pos === 'bed' ? 0.6 : 0.5;
       setLoopVol(amb.kbreath, kb * fanMask());
     }
@@ -3028,7 +3046,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     var all = ['c1_door_sw80', 'c1_door_sw62', 'c1_door_sw46', 'c1_door_sw32', 'c1_door_sw18'], seq = close ? all : all.slice().reverse(), start = 0;
     if (swing) { clearTimeout(swing.to); var cur = swing.seq[swing.i]; start = Math.max(0, seq.indexOf(cur)); }
     swing = { seq: seq, i: start, close: close };
-    play(close ? 'door_creak' : 'door_creak', { vol: close ? 0.4 : 0.3 });
+    if (!close) play('door_creak', { vol: 0.18 });   // shutting it makes no sound; letting go, a faint creak
     if (close && !lowFx()) camAnim([{ transform: 'scale(1)' }, { transform: 'scale(1.045) translateX(-1.2%)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], 520, [32, 55], 'ease-out');   // you lean into it as you pull it shut
     (function step() {
       setView(true, true);
@@ -3315,7 +3333,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     scareTimers.push(setTimeout(function () { im.src = base + '7' + EXT; sc.classList.remove('hit'); }, 1500));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
-    var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
+    var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
     var oh = $('over-hint'); oh.innerHTML = '';
     if (tips && tips.length) {
       var ht = document.createElement('b'); ht.className = 'surv-t'; ht.textContent = T('surv_t'); oh.appendChild(ht);

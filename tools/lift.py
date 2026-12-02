@@ -20,7 +20,7 @@ def graded_png(k, gamma_from=None):   # the lifted + graded frame as a lossless 
     return np.asarray(Image.open(out).convert('RGB')).astype(np.int16)
 # hub overlays: each entity state is the difference from the empty room, cut out with a soft edge (transparent WebP)
 for src in sorted(glob.glob(R + 'hubx_*.png')):
-    k = os.path.basename(src)[:-4]; base = {'o': 'c1_hub_open', 'l': 'c3_bed', 'n': 'c3_bed_c'}.get(k[-1], 'c1_hub'); f = 'dist/assets/img/' + k + '.webp'
+    k = os.path.basename(src)[:-4]; base = ('c1p_hub_o' if k[-2] == 'o' else 'c1p_hub_c') if k[-1] == 'p' else {'o': 'c1_hub_open', 'l': 'c3_bed', 'n': 'c3_bed_c'}.get(k[-1], 'c1_hub'); f = 'dist/assets/img/' + k + '.webp'
     if os.path.exists(f) and os.path.getmtime(f) > max(os.path.getmtime(src), os.path.getmtime(R + base + '.png')): continue
     v = graded_png(k, base); b = graded_png(base)
     d = np.abs(v - b).max(axis=2).astype(np.uint8)
@@ -46,6 +46,7 @@ def family_base(k):
     elif k.startswith('c1_peek_'): b = 'c1_peek_0'
     elif k.startswith('c1_under'): b = 'c1_under'
     elif k in ('c1_hub', 'c1_hub_open', 'c1_hub_kumot'): b = 'c1_hub'
+    elif re.match(r'c1p_hub_[co]0?$', k): b = 'c1p_hub_c'   # the dead-bulb room: candle out is simply darker
     elif re.match(r'c3_bed(_closed|_kumot)?(_c|_cl)?$', k): b = 'c3_bed' + suf
     elif k.startswith('c3_look'): b = 'c3_look'
     else: b = k
