@@ -49,7 +49,10 @@ def family_base(k):
     elif re.match(r'c1p_hub_[co]0?$', k): b = 'c1p_hub_c'   # the dead-bulb room: candle out is simply darker
     elif k in ('menu_candle', 'menu_candle_off'): b = 'c1p_hub_c'
     elif k in ('kitchen2_c', 'kitchen2_c0'): b = 'kitchen2_c'   # Chapter 2 kitchen: the candle out is simply darker
-    elif k.startswith('kitchen2_hide'): b = 'kitchen2_hide'   # the menu is the same candlelit room
+    elif k in ('liv2', 'liv2_tv', 'liv2_tvm', 'liv2_m'): b = 'liv2_tv'   # Chapter 2 sala: one exposure, so the TV going on/off or Malikmata appearing does not jump
+    elif k in ('sofa2', 'sofa2_tv', 'sofa2_m'): b = 'sofa2_tv'
+    elif k in ('liv2l', 'liv2_ml'): b = 'liv2l'
+    elif k.startswith('kitchen2_hide'): b = 'kitchen2_hide'
     elif re.match(r'c3_bed(_closed|_kumot)?(_c|_cl)?$', k): b = 'c3_bed' + suf
     elif k.startswith('c3_look'): b = 'c3_look'
     else: b = k
@@ -66,7 +69,7 @@ for src in sorted(glob.glob(R + '*.png')):
     target = 0.09 if k.startswith(('scare', 'hero', 'ext', 'js_')) else 0.15
     if lum < target and k not in KEEP_DARK:
         a = a ** max(np.log(target) / np.log(max(lum, 1e-3)), 0.5)
-    GAIN = {'living_tvoff': 2.3, 'menu_living_tvoff': 2.0, 'living_tvoff_c': 1.3, 'sofa_tvoff': 2.0, 'sofa_tvoff_c': 1.3}   # the dark sala must still be readable
+    GAIN = {'hall2': 2.6, 'kitchen2_c0': 1.8, 'living_tvoff': 2.3, 'menu_living_tvoff': 2.0, 'living_tvoff_c': 1.3, 'sofa_tvoff': 2.0, 'sofa_tvoff_c': 1.3}   # the dark sala must still be readable
     if k in GAIN: a = np.clip(a * GAIN[k], 0, 1)
     tmp = '/tmp/lift_' + k + '.png'
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(tmp)

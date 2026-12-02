@@ -580,7 +580,7 @@ var AS = (function () {
       if (here('kitchen')) {
         if (p.hidden === 'cabinet') {
           c.sniff -= dt; if (c.sniff <= 0) { c.sniff = 2.2; emit('cue', { id: 'sniff', room: 'kitchen', cap: 'cap_sniff' }); }
-          if (!p.holdBreath) { c.loud = (c.loud || 0) + dt; if (c.loud > 1.0) { kill('kal'); return; } } else c.loud = Math.max(0, (c.loud || 0) - dt * 0.5);
+          if (!p.holdBreath) { c.loud = (c.loud || 0) + dt; if (c.loud > 1.8) { kill('kal'); return; } } else c.loud = Math.max(0, (c.loud || 0) - dt * 0.5);
           if (g._gasp && g.time - g._gasp < 0.3) { kill('kal'); return; }
         } else { c.grace -= dt; if (c.grace <= 0) { kill('kal'); return; } }
       } else if (!p.travel) {

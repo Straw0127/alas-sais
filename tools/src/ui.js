@@ -71,10 +71,10 @@
   var JS = { kumot: 'kumot', malik: 'malikmata', kal: 'kalansing', silip: 'silip', barang: 'barang', bangungot: 'bangungot' }, scareTimers = [];
   var JSDIR = 'assets/img/';   // jumpscare frames are full size on every graphics setting (seen for a second; no small copies)
   function preloadCuts(dark) { ['malikmata', 'silip'].forEach(function (n) { (dark ? ['dark'] : ['warm', 'cold']).forEach(function (l) { for (var f = 0; f < 8; f++) { var k = 'cut_' + n + '_' + l + '_' + f; if (!imgs[k]) { var i = new Image(); i.src = JSDIR + k + '.webp'; imgs[k] = i; } } }); }); }
-  function preloadScares() { Object.keys(JS).map(function (w) { return JS[w]; }).concat(['kumotu', 'malikh', 'kalh', 'silipc', 'kumoth', 'silipw', 'barangh']).forEach(function (n) { for (var f = 0; f < 8; f++) { var k = 'js_' + n + '_' + f; if (!imgs[k + JSDIR]) { var i = new Image(); i.src = JSDIR + k + '.jpg'; imgs[k + JSDIR] = i; } } }); }
+  function preloadScares() { Object.keys(JS).map(function (w) { return JS[w]; }).concat(['kumotu', 'malikh', 'kalh', 'silipc', 'kumoth', 'silipw', 'barangh', 'kal2']).forEach(function (n) { for (var f = 0; f < 8; f++) { var k = 'js_' + n + '_' + f; if (!imgs[k + JSDIR]) { var i = new Image(); i.src = JSDIR + k + '.jpg'; imgs[k + JSDIR] = i; } } }); }
   var HERO = { kumot: 'hero_kumot', malik: 'hero_malikmata', kal: 'hero_kalansing', silip: 'hero_silip', barang: 'hero_barang' };
   var C1_RULES = { 1: ['kumot'], 2: ['silip'], 3: ['barang'], 4: [], 5: [] };
-  var C2_RULES = { 1: ['malik', 'silip'], 2: ['kal'], 3: [], 4: [], 5: [] };
+  var C2_RULES = { 1: ['malik', 'silip'], 2: ['kal'], 3: [], 4: [], 5: [] };   // nights 3-5: all three, already explained
   var C3_RULES = { 1: ['kumot', 'malik', 'barang'], 2: ['kal', 'silip'], 3: [], 4: [], 5: [], 6: [], 7: [] };
 
   // ------------------------------------------------------------ save / settings
@@ -87,8 +87,27 @@
       if (s && s.prog) { save.prog = Object.assign(save.prog, s.prog); save.cur = s.cur || save.cur; save.custom = s.custom || save.custom; save.pro = s.pro || {}; save.played = !!s.played; }
     } catch (e) {}
   }
-  function store() { try { localStorage.setItem('alassais', JSON.stringify(save)); } catch (e) {} }
+  // The itch page and the full-screen tab (iPhone) keep separate storage, so the two copies pass the save to each other:
+  // the tab gets it in its address when it opens, and every save is sent to the other window. The newest save wins.
+  var peer = null;
+  function storeLocal() { try { localStorage.setItem('alassais', JSON.stringify(save)); } catch (e) {} }
+  function store() {
+    save.t = Date.now(); storeLocal();
+    [window.opener, peer].forEach(function (w) { try { if (w && !w.closed) w.postMessage({ as_save: save }, '*'); } catch (e) {} });
+  }
+  function takeSave(s_) {
+    if (!s_ || typeof s_ !== 'object' || !s_.prog || !s_.set || (s_.t || 0) <= (save.t || 0)) return false;
+    save.set = s_.set; save.set.vol = Object.assign({}, DEF.vol, s_.set.vol); save.prog = Object.assign({ c1: 0, c2: 0, c3: 0 }, s_.prog);
+    save.cur = s_.cur || save.cur; save.custom = s_.custom || save.custom; save.pro = s_.pro || {}; save.played = !!s_.played; save.t = s_.t;
+    storeLocal(); return true;
+  }
   load();
+  try { var s0 = JSON.parse(localStorage.getItem('alassais') || 'null'); save.t = (s0 && s0.t) || 0; } catch (e) {}
+  if (/^#as=/.test(location.hash)) {   // opened full screen from the itch page: bring its save along
+    try { takeSave(JSON.parse(decodeURIComponent(location.hash.slice(4)))); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) { if (e.data && e.data.as_save && takeSave(e.data.as_save)) { try { renderTexts(); } catch (er) {} } });
   if (save.set.motion === undefined) { try { save.set.motion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { save.set.motion = false; } }
   // ask the browser to keep this save even when space runs low (Chrome grants it for sites you return to)
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -295,6 +314,7 @@
     preloadScares();
     customRun = null;
     curCh = ch || curCh || 1;
+    if (curCh === 2 && idx === 0 && !save.pro.c2 && !window.__AS_NOCALL) { return story('c2', function () { save.pro.c2 = true; store(); startNight(0, 2); }); }
     if (curCh === 1 && idx === 0 && !save.pro.c1 && !window.__AS_NOCALL) { return story('c1', function () { prologue('c1', function () { save.pro.c1 = true; store(); startNight(0, 1); }); }); }
     stopMenu();
     save.cur = { ch: curCh, n: idx + 1 }; save.played = true; store();   // Continue always points at the night you last played
@@ -312,14 +332,14 @@
       var d = document.createElement('div'); d.className = 'rule';
       var im = document.createElement('img'); im.src = IMGDIR() + HERO[w] + '.jpg'; im.alt = '';
       var tx = document.createElement('div'); var b = document.createElement('b'); b.textContent = T('new_threat') + ': ' + T('who')[w];
-      var p = curCh === 1 ? howRows(T('c1_how')[w]) : document.createElement('div'); if (curCh !== 1) { p.textContent = T('hint')[w] || T('c1_hint')[w]; p.style.marginTop = '6px'; p.style.fontSize = '16px'; p.style.lineHeight = '1.45'; }
+      var p = curCh <= 2 ? howRows(T('c' + curCh + '_how')[w]) : document.createElement('div'); if (curCh > 2) { p.textContent = T('hint')[w] || T('c1_hint')[w]; p.style.marginTop = '6px'; p.style.fontSize = '16px'; p.style.lineHeight = '1.45'; }
       tx.appendChild(b); tx.appendChild(p); d.appendChild(im); d.appendChild(tx); rules.appendChild(d);
     });
     if (curCh <= 3) {   // the e-fan / sanity rule, every night
       var fr = document.createElement('div'); fr.className = 'rule';
-      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? 'menu_living_on' : curCh === 1 ? (idx === 4 ? 'c1p_hub_c0' : 'c1p_hub_c') : 'menu_bed') + '.jpg'; fim.alt = '';   // Chapter 1: the candle by the door fim.alt = '';
-      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh === 1 ? (idx === 4 ? 'mbox_rule_t' : 'candle_rule_t') : 'fan_rule_t');
-      var fp = curCh === 1 ? howRows(T(idx === 4 ? 'mbox_how' : 'candle_how').concat([[T('how_tonight'), T(idx === 4 ? 'mbox_tonight' : idx <= 1 ? 'fan_rule_n12' : 'fan_rule_n35')]])) : document.createElement('div'); if (curCh !== 1) fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
+      var fim = document.createElement('img'); fim.src = IMGDIR() + (curCh === 2 ? (idx === 4 ? 'kitchen2_c0' : 'kitchen2_c') : curCh === 1 ? (idx === 4 ? 'c1p_hub_c0' : 'c1p_hub_c') : 'menu_bed') + '.jpg'; fim.alt = '';   // Chapter 1: the candle by the door fim.alt = '';
+      var ftx = document.createElement('div'); var fb = document.createElement('b'); fb.textContent = T(curCh <= 2 ? (idx === 4 ? 'mbox_rule_t' : 'candle_rule_t') : 'fan_rule_t');
+      var fp = curCh <= 2 ? howRows(T(idx === 4 ? (curCh === 2 ? 'mbox2_how' : 'mbox_how') : (curCh === 2 ? 'kcandle_how' : 'candle_how')).concat([[T('how_tonight'), T(idx === 4 ? 'mbox_tonight' : idx <= 1 ? 'fan_rule_n12' : 'fan_rule_n35')]])) : document.createElement('div'); if (curCh > 2) fp.textContent = T('fan_rule_c' + curCh) + ' ' + T(idx <= 1 ? 'fan_rule_n12' : idx <= 4 ? 'fan_rule_n35' : 'fan_rule_n67') + (curCh === 3 && idx >= 5 ? ' ' + T('fan_rule_dark') : ''); fp.style.marginTop = '6px'; fp.style.fontSize = '16px'; fp.style.lineHeight = '1.45';
       ftx.appendChild(fb); ftx.appendChild(fp); fr.appendChild(fim); fr.appendChild(ftx); rules.insertBefore(fr, rules.firstChild);
     }
     rules.classList.toggle('many', rules.children.length >= 3);
@@ -333,8 +353,8 @@
     (rows || []).forEach(function (r) { var row = document.createElement('div'); var c = document.createElement('i'); c.textContent = r[0]; var t = document.createElement('span'); t.textContent = r[1]; row.appendChild(c); row.appendChild(t); box.appendChild(row); });
     return box;
   }
-  var C2_IMG = ['hallway_empty', 'hallway_salatv', 'living_tvoff', 'living_empty', 'living_lights', 'living_lights_off_tv', 'living_malik', 'kitchen_empty', 'kitchen_kal',
-    'cabinet_empty', 'cabinet_kal', 'curtain_closed', 'curtain_shadow', 'curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_silip', 'curtain_glass', 'sofa_tvoff', 'sofa_tv', 'sofa_lights', 'sofa_lights_tv', 'sofa_malik'];
+  var C2_IMG = ['hall2', 'hall2l', 'liv2', 'liv2l', 'liv2_tv', 'liv2_tvm', 'liv2_m', 'liv2_ml', 'kitchen2_c', 'kitchen2_c0', 'kitchen2_hide', 'kitchen2_hide_k',
+    'curtain_closed', 'curtain_shadow', 'curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass', 'sofa2', 'sofa2_tv', 'sofa2_m'];
   var C3_LIT = ['c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c', 'hallway_empty_c', 'hallway_kumot_c', 'living_tvoff_c', 'living_malik_c', 'kitchen_empty_c', 'kitchen_kal_c',
     'curtain_closed_c', 'curtain_shadow_c', 'curtain_open_c', 'curtain_s1_c', 'curtain_s2_c', 'curtain_silip_c', 'curtain_glass_c'];
   var C3_IMG = ['c3_bed', 'c3_bed_closed', 'c3_bed_kumot', 'hallway_kumot', 'c3_look', 'c3_look_tv', 'c3_look_k2', 'c3_look_k3', 'c3_bed_c', 'c3_bed_closed_c', 'c3_bed_kumot_c',
@@ -389,6 +409,11 @@
     if (game.house.lights && !amb.hum) amb.hum = play('fluorescent_hum', { bus: 'amb', loop: true, vol: 0.4, room: 'living' });
     if (!game.house.lights && amb.hum) { stop(amb.hum, 0.2); amb.hum = null; }
     if (amb.hum) setLoopVol(amb.hum, 0.4, 'living');
+    if (game.musicbox) { var mb2 = game.house.mbox || 0;
+      if (mb2 > 0 && !amb.mbox) amb.mbox = play('mbox_tune', { bus: 'amb', loop: true, vol: 0, room: 'kitchen' });
+      if (mb2 <= 0 && amb.mbox) { stop(amb.mbox, 0.4); amb.mbox = null; }
+      if (amb.mbox) { setLoopVol(amb.mbox, 0.42 * Math.min(1, 0.35 + mb2 / 60), 'kitchen'); try { amb.mbox.src.playbackRate.value = 0.78 + 0.22 * Math.min(1, mb2 / 40); } catch (e) {} }
+      if (game.p.winding && !amb.wind) amb.wind = play('mbox_wind', { loop: true, vol: 0.5 }); if (!game.p.winding && amb.wind) { stop(amb.wind, 0.05); amb.wind = null; } }
     }
     if (c3d.light && game && !isC1()) { game.p.battery = Math.max(0, game.p.battery - dt * 0.6); if (game.p.battery <= 0 || !c3d.on) c3DoorLight(false); }
     if (c3d.on && game && (game.p.room !== 'bedroom' || game.p.hidden)) { c3d.on = false; c3d.light = false; game.doorView = false; }
@@ -431,6 +456,18 @@
         case 'curtain_close': play('curtain_close_pull', { room: 'curtain', vol: 0.9 }); if (here('curtain')) curtainAnim(false); break;
         case 'salt': play('salt_throw', { vol: 0.9 }); saltAnim(); break;
         case 'kal_retreat': play('sniff', { room: 'kitchen' }); cap('kal_retreat'); break;
+        case 'candle': candleEvent(d); break;
+        case 'kal_back': play('sniff', { room: 'kitchen', vol: 0.6 }); play('clinks', { room: 'kitchen', vol: 0.25, delay: 0.3 }); break;
+        case 'kal_in': play('clinks', { room: 'kitchen', vol: 0.8 }); if (here('kitchen')) { jolt(); hint(T('c2_kal_hide'), 3); } break;
+        case 'salt_useless': hint(T('salt_useless'), 3); break;
+        case 'salt_refill': play('salt_throw', { vol: 0.35 }); hint(T('salt_full'), 2.5); break;
+        case 'malik_tv': play('static_swell', { room: 'living', vol: 0.25 }); break;
+        case 'malik_cry_leave': if (here('living')) jolt(); break;
+        case 'silip_far': play('wing_flap_far', { room: 'curtain', vol: 0.15 }); break;
+        case 'silip_glass': play('nail_taps', { room: 'curtain', vol: 0.9 }); play('wing_flap', { room: 'curtain', vol: 0.5 }); break;
+        case 'silip_seen': play('static_swell', { room: 'curtain', vol: 0.7 }); play('wing_flap', { room: 'curtain', vol: 1 }); jolt(); break;
+        case 'silip_grip': play('curtain_grip', { room: 'curtain', vol: 1 }); jolt(); break;
+        case 'mbox_low': hint(T('mbox_low'), 3); break;
         case 'breaker': play('breaker'); cap('breaker'); flashWhite(); jolt(); break;
         case 'blackout': play('power_down'); cap('blackout'); jolt(); if (e.data && e.data.cut) { play('light_switch', { vol: 0.9, room: 'living' }); hint(T('c2_cut'), 4); } break;
         case 'breaker_fail': play('door_slam', { vol: 0.5 }); jolt(); break;
@@ -692,6 +729,7 @@
     if (p.travel) return lastKey || 'hallway_empty';
     if (c3d.on && p.room === 'bedroom' && !p.hidden && g.k.st !== 4) return c3DoorKey();
     if (g.chapter === 3) return c3Key();
+    if (g.chapter === 2) return c2Key();
     switch (p.room) {
       case 'bedroom':
         if (p.hidden === 'bed') return g.k.st === 4 ? 'under_kumot' : 'under_empty';
@@ -712,6 +750,32 @@
         return ['curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_silip', 'curtain_glass', 'curtain_glass'][g.s.st];
     }
     return 'hallway_empty';
+  }
+  // Chapter 2: the dark house. The sala has no light (the TV, and your flashlight); the kitchen only its candle;
+  // the sala door in the hall is kept shut.
+  function c2Key() {
+    var g = game, p = g.p, H = g.house, m = g.m;
+    switch (p.room) {
+      case 'hall': return 'hall2';
+      case 'living':
+        var mv = m.st >= 1;
+        if (p.hidden === 'sofa') return mv ? 'sofa2_m' : (H.tv ? 'sofa2_tv' : 'sofa2');
+        if (mv) return H.tv ? 'liv2_tvm' : 'liv2_m';
+        return H.tv ? 'liv2_tv' : 'liv2';
+      case 'kitchen':
+        if (p.hidden === 'cabinet') return g.c.st === 3 ? 'kitchen2_hide_k' : 'kitchen2_hide';
+        return H.candle ? 'kitchen2_c' : 'kitchen2_c0';
+      case 'curtain':
+        if (!H.curtain) return g.s.st >= 2 ? 'curtain_shadow' : 'curtain_closed';
+        return ['curtain_open', 'curtain_s1', 'curtain_s2', 'curtain_glass'][Math.min(3, g.s.st)];
+    }
+    return 'hall2';
+  }
+  function c2Overlays() {   // Kalansing's steps in from the front door, over the kitchen (dimmed when the candle is out)
+    var g = game, p = g.p, keys = [];
+    if (p.room === 'kitchen' && !p.travel && !p.hidden && g.c.st >= 1) keys.push('kx2_' + Math.min(3, g.c.st));
+    ovlSwap(keys);
+    var f = g.house.candle ? '' : 'brightness(.3)'; if ($('ovl').style.filter !== f) $('ovl').style.filter = f;
   }
   // Chapter 3: every view comes from the one house; nights 6-7 use the candle-lit renders (suffix _c)
   function c3Key() {
@@ -900,8 +964,8 @@
     var e = Math.max(0, Math.min(100, g.p.energy === undefined ? 100 : g.p.energy)), q = Math.round(e * 2) / 2;
     if (en._lang !== T('sanity')) { en._lang = T('sanity'); $('sn-l').textContent = T('sanity'); en.setAttribute('aria-label', T('sanity')); }
     if (en._q !== q) { en._q = q; var fg = en.querySelector('.sn-fg'); fg.setAttribute('stroke-dasharray', q + ' 100'); fg.style.stroke = e > 55 ? '#e9dfcb' : e > 28 ? '#e0a24a' : '#c0392b'; }
-    var fans = g.fans || ['fan'], off = isC1() ? (g.house.candle ? [] : ['fan']) : fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
-    var w = off.length ? (off.length === fans.length && fans.length > 1 ? T('fan_off_all') : T('fan_off_' + (isC1() ? 'c1' : off[0]))) : '';
+    var cm = isC1() || g.chapter === 2, fans = cm ? ['fan'] : g.fans || ['fan'], off = g.musicbox ? (g.house.mbox > 0 ? [] : ['fan']) : cm ? (g.house.candle ? [] : ['fan']) : fans.filter(function (f) { return !(g.fanRuns ? g.fanRuns(f) : (g.house[f] && g.house.power)); });
+    var w = off.length ? (off.length === fans.length && fans.length > 1 ? T('fan_off_all') : T(g.musicbox ? 'mbox_off' : 'fan_off_' + (cm ? 'c1' : off[0]))) : '';
     if (en._w !== w) { en._w = w; $('sn-w').textContent = w ? '⚠ ' + w : ''; }
     en.classList.toggle('warn', !!w); en.classList.toggle('drain', off.length === fans.length); en.classList.toggle('low', e < 20);
     var v = Math.max(fanSpin.fan.v, fanSpin.fanB.v); en._a = ((en._a || 0) + v * 14) % 360; en._f = (en._f || 0) + 1; if (en._f % 2) return;
@@ -995,7 +1059,9 @@
     var torch3 = !isC1() && g.p.light && (g.dark || !g.house.power) && !g.p.travel;
     var litOK = torch3 && g.dark && /_c$/.test(key) && key.indexOf('cabinet') < 0;
     if (torch3) lk = litOK ? key + 'l' : key;   // candle nights: the same view lit by the torch (rendered), revealed under the beam
-    css(li, 'filter', torch3 && g.dark && !litOK ? 'brightness(4.2) saturate(.75) contrast(1.05)' : '');
+    var C2LIT = { hall2: 'hall2l', liv2: 'liv2l', liv2_m: 'liv2_ml' };
+    if (g.chapter === 2) { torch3 = g.p.light && !g.p.travel; litOK = !!C2LIT[key]; lk = torch3 ? (C2LIT[key] || key) : null; }
+    css(li, 'filter', torch3 && (g.dark || g.chapter === 2) && !litOK ? 'brightness(3.6) saturate(.75) contrast(1.05)' : '');
     if (lk) {
       if (li.getAttribute('data-k') !== lk) { li.src = IMGDIR(lk) + lk + '.jpg'; li.setAttribute('data-k', lk); li._ok = false; css(li, 'opacity', '0'); (li.decode ? li.decode() : Promise.resolve()).then(function () { if (li.getAttribute('data-k') === lk) li._ok = true; }, function () { li._ok = true; }); }
       var lkK = kOf(lk), bxo = beam[0] + pan.x * (lkK - 1) * 1280;
@@ -1009,7 +1075,8 @@
       css(li, 'opacity', li._ok === false ? '0' : '1');
     } else css(li, 'opacity', '0');
     if (pz && (!game || game.over || game.p.room !== 'kitchen' || game.p.travel || game.house.power)) puzzleClose();
-    if (isC1()) c1Overlays(); else if (game.chapter === 3) c3Overlays(); else if (ovlSig || ovlWant) { ovlSig = ovlWant = ''; $('ovl').innerHTML = ''; }
+    if (game.chapter !== 2 && $('ovl').style.filter) $('ovl').style.filter = '';
+    if (isC1()) c1Overlays(); else if (game.chapter === 3) c3Overlays(); else if (game.chapter === 2) c2Overlays(); else if (ovlSig || ovlWant) { ovlSig = ovlWant = ''; $('ovl').innerHTML = ''; }
     // flashlight beam follows the finger
     var dk = $('dark'), lit = g.p.light;
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
@@ -1034,7 +1101,7 @@
   // ------------------------------------------------------------ HUD
   function renderHUD() {
     var g = game, c = g.clock();
-    var mbx = $('mbox'), mbOn = isC1() && g.musicbox && g.p.pos === 'center' && !g.p.travel;   // night 5: hold the music box to wind it
+    var mbx = $('mbox'), mbOn = g.musicbox && !g.p.travel && (isC1() ? g.p.pos === 'center' : g.p.room === 'kitchen' && !g.p.hidden);   // night 5: hold the music box to wind it
     css(mbx, 'display', mbOn ? '' : 'none');
     if (mbOn) { css($('mbox-f'), 'width', Math.round(g.house.mbox || 0) + '%'); mbx.classList.toggle('low', (g.house.mbox || 0) < 25); var ml = T(g.p.winding ? 'mbox_winding' : 'mbox_hold'); if ($('mbox-l').textContent !== ml) $('mbox-l').textContent = ml; }
     var mm = c.m < 10 ? '0' + c.m : '' + c.m;
@@ -1078,7 +1145,7 @@
     stopBreath(); if (holdH) { stop(holdH, 0.2); holdH = null; }
     document.querySelectorAll('.spot.down').forEach(function (b) { b.classList.remove('down'); });
   }
-  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
+  function lightAllowed() { if (isC1()) return c1LightAllowed(); var g = game, H = g.house, r = g.p.room; if (g.chapter === 2) return !g.p.hidden && (r === 'hall' || r === 'living' || (r === 'curtain' && H.curtain) || (r === 'kitchen' && !H.candle)); return !g.p.hidden && ((r === 'curtain' && H.curtain) || !H.power || r === 'hall' || (g.chapter === 3 && r === 'bedroom') || (g.dark && r === 'living')); }
   // CHAPTER 3 / CUSTOM: the bedroom door works as in Chapter 1. Tap the door to go up to it; there, double-tap = your
   // flashlight down the hall, HOLD = pull the door shut and keep it shut, Back = into the room, Hallway = go out.
   var c3d = { on: false, light: false };
@@ -1121,6 +1188,24 @@
     var PK = kOf(viewKey()) > 1.01, R = function (pano, flat) { return PK ? pano : flat; };   // panorama or flat-picture coordinates
     var exit = { id: 'exit', x: 28, y: 86, w: 44, h: 14, cls: 'exit', label: '▼  ' + T('go_hall').toUpperCase(), tap: function () { go('hall', [50, 100]); } };
     var out = { id: 'exit', x: 28, y: 86, w: 44, h: 14, cls: 'exit', label: '▲  ' + T('a_unhide').toUpperCase(), tap: function () { act('hide'); } };
+    if (g.chapter === 2 && (r === 'living' || r === 'kitchen')) {
+      if (p.hidden) {
+        S.push({ id: 'breath', x: 0, y: 0, w: 100, h: 84, cls: 'gesture', gesture: true, label: T('a_hold_breath2'), hold: 'breath' });
+        S.push(out); return S;
+      }
+      if (r === 'living') {
+        var tv2 = R([69.5, 55, 12.5, 30], [37, 46, 19, 27]), so2 = R([0, 72, 30, 28], [0, 70, 27, 30]);
+        if (H.tv) S.push({ id: 'tv', x: tv2[0], y: tv2[1], w: tv2[2], h: tv2[3], label: T('a_tv'), tap: function () { act('tv'); } });
+        if (PK) S.push({ id: 'fan', x: 30.3, y: 44, w: 7.6, h: 28, cls: 'faint', label: T(H.fan ? 's_fan_off' : 's_fan'), tap: function () { act('fan'); } });
+        S.push({ id: 'sofa', x: so2[0], y: so2[1], w: so2[2], h: so2[3], label: T('a_hide_sofa'), tap: function () { act('hide'); } });
+      } else {
+        if (!H.candle && !g.musicbox) S.push({ id: 'candle', x: 45.5, y: 50, w: 7, h: 22, cls: 'urgent', label: T('s_candle'), tap: function () { act('candle'); } });
+        S.push({ id: 'salt', x: 59.5, y: 18, w: 9, h: 50, cls: p.salt > 0 ? '' : 'off', label: T('a_salt2', p.salt), tap: function () { act('salt'); } });
+        if (p.salt < 5) S.push({ id: 'refill', x: 87.5, y: 48, w: 8, h: 28, cls: 'hold', label: T('a_refill'), hold: 'refill' });
+        S.push({ id: 'cabinet', x: 70.5, y: 26, w: 12, h: 60, label: T('a_hide_cab'), tap: function () { act('hide'); } });
+      }
+      S.push(exit); return S;
+    }
     if (r === 'bedroom' && g.chapter === 3) {
       if (p.hidden) S.push(out);
       else {
@@ -1513,7 +1598,7 @@
     var ph = $('phone'); ph.className = 'pe show ring'; phoneImg(ph);
     $('ph-state').textContent = T('ph_calling'); $('ph-time').textContent = ''; $('ph-who').textContent = T('ph_who');
     $('ph-ans').textContent = T('ph_answer'); $('ph-dec').textContent = T('ph_decline');
-    if ((n === 1 || n === 'c1n1') && game) game.quiet = true;
+    if ((n === 1 || n === 'c1n1' || n === 'c2n1') && game) game.quiet = true;
     buildHot();
     return true;
   }
@@ -1632,7 +1717,7 @@
     var ck = game.clock(), ch1 = isC1(), night = game.night;
     var hid = game.p.hidden || (ch1 && game.p.pos === 'bed' ? 'bed' : null);
     // FNAF4: where it got you is the background. Hiding places have their own; Silip comes through the back door after Chapter 1
-    var jsn = who === 'kumot' && hid === 'bed' ? 'kumotu' : who === 'malik' && hid === 'sofa' ? 'malikh' : who === 'kal' && hid === 'cabinet' ? 'kalh' : who === 'silip' && !ch1 ? 'silipc' : null;
+    var jsn = who === 'kumot' && hid === 'bed' ? 'kumotu' : who === 'malik' && hid === 'sofa' ? 'malikh' : who === 'kal' && game && game.chapter === 2 ? 'kal2' : who === 'kal' && hid === 'cabinet' ? 'kalh' : who === 'silip' && !ch1 ? 'silipc' : null;
     // Chapter 1, caught in the middle of the room (or on the way): you watch it come at you from where it was
     if (ch1 && !jsn && game.p.pos !== 'door' && game.p.pos !== 'window' && game.p.pos !== 'cabinet') jsn = { kumot: 'kumoth', silip: 'silipw', barang: 'barangh' }[who] || null;
     if (ch1 && !jsn && game.p.travel) jsn = { kumot: 'kumoth', silip: 'silipw', barang: 'barangh' }[who] || null;
@@ -1893,7 +1978,11 @@
     if (on) { if (AC) AC.suspend(); releaseHolds(); show('scr-pause'); }
     else { show(null); lastT = performance.now(); if (AC) AC.resume(); }
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden && game && !paused) pause(true); });
+  var handedOff = false;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && game && !paused) pause(true);
+    if (AC) { if (document.hidden) { if (AC.suspend) AC.suspend(); } else if (!handedOff) AC.resume(); }   // a hidden page makes no sound
+  });
 
   // ------------------------------------------------------------ fullscreen
   function goFull() {
@@ -1955,11 +2044,17 @@
     on('e-menu', function () { toMenu(); });
     on('s-full', function () {
       if (IOS && !STANDALONE && !CAN_FS) {
+        if (handedOff) { handedOff = false; if (AC) AC.resume(); $('s-full-tip').style.display = 'none'; return; }   // play here again instead
         var tip = $('s-full-tip'), fil = save.set.lang === 'fil', framed = window.top !== window;
         tip.style.display = ''; tip.textContent = framed
           ? (fil ? 'Bubuksan ang laro sa sariling tab. Doon, i-tap ang Share → Add to Home Screen para full screen.' : 'The game opens in its own tab. There, tap Share → Add to Home Screen for full screen.')
           : (fil ? 'Sa iPhone: i-tap ang Share → Add to Home Screen, tapos buksan mula sa Home Screen para full screen.' : 'On iPhone: tap Share → Add to Home Screen, then open it from the Home Screen for full screen.');
-        if (framed) setTimeout(function () { window.open(location.href, '_blank'); }, 900);
+        if (framed) setTimeout(function () {
+          var u = location.href.split('#')[0] + '#as=' + encodeURIComponent(JSON.stringify(save));
+          peer = window.open(u, '_blank');
+          handedOff = true; stopMenu(); stopAll(); if (AC && AC.suspend) AC.suspend();   // only one copy plays: no echo
+          tip.textContent = fil ? 'Nasa kabilang tab na ang laro. Pindutin ulit ang Fullscreen para dito na lang maglaro.' : 'The game is playing in the other tab. Tap Fullscreen again to play here instead.';
+        }, 900);
         return;
       }
       if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} } else goFull();
