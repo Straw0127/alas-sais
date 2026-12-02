@@ -430,3 +430,128 @@ def add_aswang_tongue(x, y):
     tg = mat_skin('aswTongue', (0.22, 0.05, 0.05), (0.35, 0.1, 0.08), sss=0.3, rough=0.2)
     pts = [(0, 0, 0), (0.01, -0.12, -0.08), (0.03, -0.22, -0.3), (0.0, -0.28, -0.6), (-0.02, -0.3, -0.85)]
     return skin_body('aswTongue', pts, [(k, k + 1) for k in range(4)], [0.012, 0.011, 0.009, 0.007, 0.003], tg, sub=2, loc=(x, y - 0.88, 0.99))
+
+# ================================================================ REVAMP: Silip as a real manananggal (look-dev v2)
+def _curve_tube(name, pts, r0, r1, mat, res=12):
+    """A smooth tube along points (hair strands, guts): bezier curve with a tapering bevel."""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r0; cu.bevel_resolution = 3; cu.resolution_u = res
+    sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
+    for i, p in enumerate(pts):
+        bp_ = sp.bezier_points[i]; bp_.co = p; bp_.handle_left_type = bp_.handle_right_type = 'AUTO'
+        bp_.radius = 1.0 + (r1 - 1.0) * i / max(1, len(pts) - 1)   # r1: end thickness as a fraction of the start
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o); cu.materials.append(mat)
+    return o
+
+def mat_wetskin(name, c1, c2, vein=(0.18, 0.2, 0.26)):
+    """Sallow, clammy skin: subsurface, a wet sheen, blotches and faint dark veins."""
+    m = mat_skin(name, c1, c2, sss=0.35, rough=0.32)
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    try: b.inputs['Coat Weight'].default_value = 0.35; b.inputs['Coat Roughness'].default_value = 0.2
+    except Exception: pass
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.inputs['Scale'].default_value = 6; wv.inputs['Distortion'].default_value = 14; wv.inputs['Detail'].default_value = 6
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = 0.0; cr.color_ramp.elements[1].position = 0.08
+    cr.color_ramp.elements[0].color = (*vein, 1); cr.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(wv.outputs['Fac'], cr.inputs['Fac'])
+    base_link = b.inputs['Base Color'].links[0] if b.inputs['Base Color'].links else None
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 0.55
+    if base_link: nt.links.new(base_link.from_socket, mx.inputs['A'])
+    else: mx.inputs['A'].default_value = (*c1, 1)
+    nt.links.new(cr.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    return m
+
+def build_manananggal(x=0, y=0, z=1.35, wing=1.0):
+    """Silip, the manananggal: an emaciated upper body torn at the waist, hovering on leathery bat wings; ribs and spine
+    under clammy grey skin, guts hanging wet, long black hair, and the cracked capiz mask with one red eye."""
+    import random as _r; _r.seed(17)
+    skin = mat_wetskin('mnSkin', (0.16, 0.17, 0.14), (0.27, 0.27, 0.22))   # grey-green, corpse-sallow
+    # torso: hunched forward, ribs pushing through
+    v = [(0, 0, 0), (0, 0.0, 0.12), (0, -0.01, 0.26), (0, -0.03, 0.4), (0, -0.06, 0.5),
+         (-0.15, -0.02, 0.42), (-0.27, -0.3, 0.36), (-0.3, -0.62, 0.44),     # arms reaching out at you, about to grab
+         (0.15, -0.02, 0.42), (0.27, -0.3, 0.36), (0.3, -0.62, 0.44)]
+    e = [(0, 1), (1, 2), (2, 3), (3, 4), (3, 5), (5, 6), (6, 7), (3, 8), (8, 9), (9, 10)]
+    r = [(0.085, 0.07), (0.075, 0.06), (0.12, 0.085), (0.13, 0.09), 0.038, 0.042, 0.028, 0.02, 0.042, 0.028, 0.02]
+    body = skin_body('mnBody', v, e, r, skin, sub=3, loc=(x, y, z))
+    rib = body.modifiers.new('ribs', 'DISPLACE'); t = bpy.data.textures.new('mnRibT', 'WOOD'); t.wood_type = 'BANDS'; t.noise_basis_2 = 'SIN'; t.noise_scale = 0.035
+    rib.texture = t; rib.strength = 0.016; rib.texture_coords = 'OBJECT'
+    import entities2
+    for s_ in (-1, 1):   # long hooked fingers
+        entities2._claws('mnH%d' % s_, (x + s_ * 0.3, y - 0.62, z + 0.44), (s_ * 0.12, -1, 0.12), skin, n=4, L=0.2, spread=0.03, curl=-0.07)   # fingers splayed, hooked, open
+    # spine knuckles down the back
+    bonem = mat_basic('mnBoneM', (0.5, 0.46, 0.38), 0.45)
+    for k in range(7): sphere('mnVert%d' % k, 0.017, (x, y + 0.075 - 0.004 * k, z + 0.08 + k * 0.058), skin, scale=(1, 0.8, 0.7))
+    # the torn waist: a ragged rim of flesh, the spine stub sticking out, guts hanging
+    flesh = mat_skin('mnFlesh', (0.22, 0.03, 0.03), (0.38, 0.06, 0.05), sss=0.5, rough=0.22)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.03, location=(x, y, z - 0.01)); rim = bpy.context.active_object; rim.name = 'mnRim'
+    rim.scale = (1.15, 0.9, 0.7); dm = rim.modifiers.new('d', 'DISPLACE'); tx = bpy.data.textures.new('mnRimT', 'CLOUDS'); tx.noise_scale = 0.03; dm.texture = tx; dm.strength = 0.03
+    bpy.ops.object.shade_smooth(); rim.data.materials.append(flesh)
+    _bone_ = cyl('mnSpineStub', 0.014, 0.12, (x, y + 0.05, z - 0.05), bonem, verts=10)
+    gut = mat_skin('mnGut', (0.16, 0.025, 0.03), (0.3, 0.07, 0.07), sss=0.55, rough=0.12)
+    try: gut.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 0.8
+    except Exception: pass
+    for i in range(9):
+        L = _r.uniform(0.35, 1.0); px, py = x + _r.uniform(-0.06, 0.06), y + _r.uniform(-0.04, 0.05)
+        pts = [(px, py, z - 0.01)]
+        for k in range(1, 6): pts.append((px + _r.uniform(-0.07, 0.07), py + _r.uniform(-0.06, 0.06), z - 0.01 - L * k / 5))
+        _curve_tube('mnGut%d' % i, pts, _r.uniform(0.016, 0.026), 0.4, gut)
+    # head: long skull, jaw hanging open with teeth, the capiz mask over the eyes
+    hz = z + 0.64
+    sphere('mnHead', 0.1, (x, y - 0.02, hz), skin, scale=(0.82, 0.95, 1.22))
+    sphere('mnJaw', 0.06, (x, y - 0.06, hz - 0.11), skin, scale=(1.0, 0.9, 1.3))
+    mouth = mat_basic('mnMouth', (0.03, 0.005, 0.005), 0.4)
+    sphere('mnMouthIn', 0.035, (x, y - 0.105, hz - 0.12), mouth, scale=(1.1, 0.5, 1.6))
+    tooth = mat_basic('mnTooth', (0.62, 0.56, 0.42), 0.35)
+    for k in range(7):
+        a_ = (k - 3) * 0.28
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.006, depth=0.032, location=(x + 0.03 * math.sin(a_), y - 0.118 + 0.01 * abs(a_), hz - 0.085))
+        tt = bpy.context.active_object; tt.name = 'mnTooth%d' % k; tt.rotation_euler = (math.radians(180), 0, 0); tt.data.materials.append(tooth)
+    m = bpy.data.materials.new('mnCapiz'); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 0.22
+    b.inputs['Emission Color'].default_value = (0.8, 0.78, 0.7, 1); b.inputs['Emission Strength'].default_value = 0.08
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 8
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[1].position = 0.03; cr.color_ramp.elements[0].color = (0.03, 0.02, 0.02, 1)
+    nt.links.new(vo.outputs['Distance'], cr.inputs['Fac'])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1; mx.inputs['A'].default_value = (0.72, 0.69, 0.6, 1)
+    nt.links.new(cr.outputs['Color'], mx.inputs['B']); nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    sphere('mnMask', 0.095, (x, y - 0.075, hz + 0.03), m, scale=(0.85, 0.3, 0.62))
+    sphere('mnEyeW', 0.016, (x - 0.032, y - 0.1, hz + 0.035), emission('mnEyeG', (1.0, 0.12, 0.05), 3.0))
+    sphere('mnEyeP', 0.007, (x - 0.032, y - 0.114, hz + 0.035), mat_basic('mnEP', (0, 0, 0), 0.2))
+    # long wet black hair from the crown, some strands falling across the mask
+    hair = mat_basic('mnHair', (0.006, 0.006, 0.007), 0.18)
+    for i in range(70):
+        a_ = _r.uniform(-math.pi, math.pi); L = _r.uniform(0.55, 1.1)
+        sx, sy = x + 0.085 * math.sin(a_), y + 0.07 * math.cos(a_) - 0.01
+        front = math.cos(a_) < -0.55 and i % 3 == 0
+        pts = [(sx, sy, hz + 0.1)]
+        for k in range(1, 5):
+            out_ = 1 + 0.25 * k
+            pts.append((x + (sx - x) * out_ + _r.uniform(-0.02, 0.02), (y + (sy - y) * out_ if not front else y - 0.12) + _r.uniform(-0.015, 0.015) + 0.03 * k * (0 if front else 1), hz + 0.1 - L * k / 4))
+        _curve_tube('mnHairS%d' % i, pts, 0.0035, 0.3, hair, res=8)
+    # bat wings: arm and finger bones from the shoulder blades, a scalloped leathery membrane with veins
+    mem = mat_wetskin('wingMem', (0.03, 0.022, 0.02), (0.038, 0.028, 0.024), vein=(0.004, 0.002, 0.002))
+    mb = mem.node_tree.nodes['Principled BSDF']
+    wbone = mat_wetskin('mnWBone', (0.07, 0.055, 0.045), (0.11, 0.09, 0.07))
+    try: mb.inputs['Transmission Weight'].default_value = 0.25
+    except Exception: pass
+    for s_ in (-1, 1):
+        root = Vector((x + s_ * 0.07, y + 0.07, z + 0.42)); elbow = Vector((x + s_ * 0.42 * wing, y + 0.28, z + 0.72)); wrist = Vector((x + s_ * 0.78 * wing, y + 0.32, z + 0.98))
+        tips = [Vector((x + s_ * 1.32 * wing, y + 0.38, z + 0.82)), Vector((x + s_ * 1.42 * wing, y + 0.36, z + 0.35)), Vector((x + s_ * 1.12 * wing, y + 0.3, z - 0.15)), Vector((x + s_ * 0.62 * wing, y + 0.2, z - 0.35))]
+        chain = [root, elbow, wrist]
+        skin_body('mnWArm%d' % s_, [tuple(p) for p in chain], [(0, 1), (1, 2)], [0.026, 0.018, 0.013], wbone, sub=2)
+        for k, tp in enumerate(tips): skin_body('mnWF%d%d' % (s_, k), [tuple(wrist), tuple(tp)], [(0, 1)], [0.009, 0.003], wbone, sub=1)
+        sphere('mnClaw%d' % s_, 0.01, tuple(wrist + Vector((0, -0.02, 0.04))), bonem, scale=(1, 1, 2.2))
+        verts = [root, elbow, wrist]
+        prev = elbow
+        loop = [elbow] + tips + [Vector((x + s_ * 0.14, y + 0.08, z + 0.05))]
+        faces_pts = []
+        for k in range(len(loop) - 1):   # scallop: the membrane edge sags inward between each pair of fingers
+            a1, a2 = loop[k], loop[k + 1]; mid = (a1 + a2) / 2; sag = (wrist - mid) * 0.22
+            faces_pts += [a1, mid + sag]
+        faces_pts.append(loop[-1])
+        vs = [tuple(wrist)] + [tuple(p) for p in faces_pts] + [tuple(root)]
+        fs = [(0, i, i + 1) for i in range(1, len(vs) - 1)]
+        me = bpy.data.meshes.new('wing%d' % s_); me.from_pydata(vs, [], fs)
+        wo = bpy.data.objects.new('wing%d' % s_, me); bpy.context.collection.objects.link(wo)
+        wo.modifiers.new('sol', 'SOLIDIFY').thickness = 0.003; sb = wo.modifiers.new('sub', 'SUBSURF'); sb.levels = 3
+        dm = wo.modifiers.new('d', 'DISPLACE'); tx = bpy.data.textures.new('wingT%d' % s_, 'CLOUDS'); tx.noise_scale = 0.12; dm.texture = tx; dm.strength = 0.04
+        me.materials.append(mem)
+    return body
