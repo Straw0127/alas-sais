@@ -103,7 +103,7 @@ def build_kumot(x=0, y=0, cloth_frames=70, peer=False):
     dmw = wrap.modifiers.new('d', 'DISPLACE'); tw = bpy.data.textures.new('wrapT', 'CLOUDS'); tw.noise_scale = 0.035; dmw.texture = tw; dmw.strength = 0.07
     wrap.modifiers.new('sub', 'SUBSURF').levels = 2
     # moth hole eye + lid
-    eyeM = mat_basic('kEye', (0.75, 0.62, 0.5), 0.15, emit=(0.6, 0.45, 0.35), emit_str=0.6)
+    eyeM = mat_basic('kEye', (0.55, 0.45, 0.36), 0.12, emit=(0.6, 0.45, 0.35), emit_str=0.12)   # wet, not glowing
     ez = 2.15 if not peer else 1.86; ey = -0.405 if not peer else -0.5
     sphere('kEyeBall', 0.02, (x - 0.02, y + ey, ez), eyeM)
     pupil = mat_basic('kPupil', (0, 0, 0), 0.2)
@@ -328,15 +328,27 @@ def build_kumot_batibat(x=0, y=0, peer=False):
     hair = mat_basic('whiteHair', (0.55, 0.53, 0.5), 0.45)
     hx, hy, hz = (x, y - 0.33, 2.02) if not peer else (x, y - 0.42, 1.74)
     import random as _r; _r.seed(13)
-    hair.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35
-    for i in range(170):   # fine, clumped, wavy strands (thinner than before), a few long ones reaching her chest
-        L = _r.uniform(0.45, 1.05) * (1.15 if i % 9 == 0 else 1); cl = (i % 14) / 13.0 - 0.5
-        ox = cl * 0.22 + _r.uniform(-0.012, 0.012); oy = _r.uniform(-0.03, 0.03)
+    # (v3) hair that sits in the scene: grey-white and dirty, uneven lengths, clumps with gaps, waves, some strands
+    # starting lower or curling to the side, so the dark shroud shows through instead of a flat white curtain
+    hairs = [hair, mat_basic('whiteHairD', (0.3, 0.28, 0.24), 0.55), mat_basic('whiteHairY', (0.36, 0.33, 0.25), 0.6)]
+    for h_ in hairs: h_.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.55
+    hair.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.41, 0.38, 1)
+    for i in range(120):
+        cl = _r.choice([-0.1, -0.06, -0.025, 0.02, 0.055, 0.095]); ox = cl + _r.gauss(0, 0.012); oy = _r.uniform(-0.035, 0.03)
+        L = _r.uniform(0.3, 1.05) * (0.6 if _r.random() < 0.25 else 1.0); z0 = _r.uniform(-0.03, 0.02); amp = _r.uniform(0.006, 0.022); ph = _r.uniform(0, 6.3)
         pts = []
-        for j in range(6):
-            u = j / 5; w = 0.01 * math.sin(u * 7 + i * 0.9) * u
-            pts.append((hx + ox + w + 0.014 * u * (1 if ox > 0 else -1), hy + oy - 0.012 * u, hz + 0.1 - L * u))
-        _curve_tube('wHair%d' % i, pts, _r.uniform(0.0009, 0.0014), 0.4, hair, res=6)
+        for j in range(7):
+            u = j / 6; w = amp * math.sin(u * _r.uniform(5, 9) + ph) * u
+            pts.append((hx + ox + w + 0.02 * u * u * (1 if ox > 0 else -1), hy + oy - 0.015 * u + 0.01 * math.sin(u * 4 + ph) * u, hz + 0.1 + z0 - L * u))
+        _curve_tube('wHair%d' % i, pts, _r.uniform(0.0007, 0.0012), 0.3, hairs[i % 3], res=6)
+    # the cloth over her head: creased like the rest
+    wr_ = bpy.data.objects.get('kHeadWrap')
+    if wr_:
+        wd2 = wr_.modifiers.new('wrinkle', 'DISPLACE'); wt2 = bpy.data.textures.new('kWrinkleH', 'DISTORTED_NOISE'); wt2.noise_scale = 0.11; wt2.distortion = 1.2
+        wd2.texture = wt2; wd2.strength = 0.003   # soft creases, not lumps
+    # a dark sunken socket around the eye
+    eb_ = bpy.data.objects.get('kEyeBall')
+    if eb_: sphere('kSocket', 0.032, tuple(eb_.location + Vector((0, 0.008, 0))), mat_basic('kSocketM', (0.02, 0.015, 0.012), 0.9), scale=(1.0, 0.5, 1.15))
     # black mourning ribbon (luksa) pinned on the shroud
     blk = mat_basic('luksa', (0.01, 0.01, 0.01), 0.5)
     box('luksa', (0.05, 0.01, 0.09), (x + 0.12, y - 0.28, 1.6 if not peer else 1.5), blk, rot=(0, 0, 0.3))
