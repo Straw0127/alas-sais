@@ -70,7 +70,7 @@
   var JS = { kumot: 'kumot', malik: 'malikmata', kal: 'kalansing', silip: 'silip', barang: 'barang', bangungot: 'bangungot' }, scareTimers = [];
   var JSDIR = 'assets/img/';   // jumpscare frames are full size on every graphics setting (seen for a second; no small copies)
   function preloadCuts(dark) { ['malikmata', 'silip'].forEach(function (n) { (dark ? ['dark'] : ['warm', 'cold']).forEach(function (l) { for (var f = 0; f < 8; f++) { var k = 'cut_' + n + '_' + l + '_' + f; if (!imgs[k]) { var i = new Image(); i.src = JSDIR + k + '.webp'; imgs[k] = i; } } }); }); }
-  function preloadScares() { Object.keys(JS).map(function (w) { return JS[w]; }).concat(['kumotu', 'malikh', 'kalh', 'silipc']).forEach(function (n) { for (var f = 0; f < 8; f++) { var k = 'js_' + n + '_' + f; if (!imgs[k + JSDIR]) { var i = new Image(); i.src = JSDIR + k + '.jpg'; imgs[k + JSDIR] = i; } } }); }
+  function preloadScares() { Object.keys(JS).map(function (w) { return JS[w]; }).concat(['kumotu', 'malikh', 'kalh', 'silipc', 'kumoth', 'silipw', 'barangh']).forEach(function (n) { for (var f = 0; f < 8; f++) { var k = 'js_' + n + '_' + f; if (!imgs[k + JSDIR]) { var i = new Image(); i.src = JSDIR + k + '.jpg'; imgs[k + JSDIR] = i; } } }); }
   var HERO = { kumot: 'hero_kumot', malik: 'hero_malikmata', kal: 'hero_kalansing', silip: 'hero_silip', barang: 'hero_barang' };
   var C1_RULES = { 1: ['kumot'], 2: ['silip'], 3: ['barang'], 4: [], 5: [] };
   var C2_RULES = { 1: ['malik', 'silip'], 2: ['kal'], 3: [], 4: [], 5: [] };
@@ -993,6 +993,7 @@
       if (li.getAttribute('data-k') !== lk) { li.src = IMGDIR(lk) + lk + '.jpg'; li.setAttribute('data-k', lk); li._ok = false; css(li, 'opacity', '0'); (li.decode ? li.decode() : Promise.resolve()).then(function () { if (li.getAttribute('data-k') === lk) li._ok = true; }, function () { li._ok = true; }); }
       var lkK = kOf(lk), bxo = beam[0] + pan.x * (lkK - 1) * 1280;
       var m = 'radial-gradient(circle at ' + bxo + 'px ' + beam[1] + 'px, #000 0, #000 120px, rgba(0,0,0,.6) 190px, transparent 280px)';
+      var c1b = isC1(); $('litWrap').classList.toggle('c1beam', c1b); if (c1b) m = 'none';   // Chapter 1: the fixed mask on the frame does it
       if (li._m !== m) { li._m = m; li.style.webkitMaskImage = li.style.maskImage = m; }
       // Chapter 1: from the middle of the room the torch does not reach through the doorway; the door stays dark
       var dOp = 1;
@@ -1614,6 +1615,9 @@
     var hid = game.p.hidden || (ch1 && game.p.pos === 'bed' ? 'bed' : null);
     // FNAF4: where it got you is the background. Hiding places have their own; Silip comes through the back door after Chapter 1
     var jsn = who === 'kumot' && hid === 'bed' ? 'kumotu' : who === 'malik' && hid === 'sofa' ? 'malikh' : who === 'kal' && hid === 'cabinet' ? 'kalh' : who === 'silip' && !ch1 ? 'silipc' : null;
+    // Chapter 1, caught in the middle of the room (or on the way): you watch it come at you from where it was
+    if (ch1 && !jsn && game.p.pos !== 'door' && game.p.pos !== 'window' && game.p.pos !== 'cabinet') jsn = { kumot: 'kumoth', silip: 'silipw', barang: 'barangh' }[who] || null;
+    if (ch1 && !jsn && game.p.travel) jsn = { kumot: 'kumoth', silip: 'silipw', barang: 'barangh' }[who] || null;
     // Caught away from where it lives (it came looking for you): the room you are in, with the entity laid over it
     var HOME = { kumot: 'bedroom', malik: 'living', kal: 'kitchen', silip: 'curtain', barang: 'bedroom' }, cut = null;
     var awayRoom = game.p.room;
@@ -1695,13 +1699,19 @@
     sc.style.display = 'block'; sc.className = 'anim' + (cut ? ' cut' : ''); if (!keep) im.src = base + '0' + EXT;
     // (v2) a beat of dead silence while it is simply there, then the scream, a sub-bass hit and crushed static all at once
     if (!keep) stopAll();
-    var T0 = keep ? [0, 0, 120, 165, 210, 255, 300, 345] : [0, 170, 350, 395, 440, 485, 530, 575], HIT = keep ? 120 : 350;
+    var APR = jsn === 'kumoth' || jsn === 'silipw' || jsn === 'barangh';   // a slow approach you watch, the scream when it is close
+    var T0 = keep ? [0, 0, 120, 165, 210, 255, 300, 345] : APR ? [0, 420, 800, 1100, 1350, 1550, 1700, 1800] : [0, 170, 350, 395, 440, 485, 530, 575], HIT = keep ? 120 : APR ? 1550 : 350, DL = HIT - 350;
+    if (APR) {   // what you hear as it comes
+      if (jsn === 'kumoth') { play('scuffs_near', { vol: 0.7 }); play('scuffs_near', { vol: 0.9, delay: 0.75 }); play('wheeze', { vol: 0.5, delay: 1.0 }); }
+      else if (jsn === 'silipw') { play('glass_break', { vol: 1 }); play('wing_flap', { vol: 0.9, delay: 0.45 }); play('wing_flap', { vol: 1, delay: 1.1 }); }
+      else { play('aparador_creak', { vol: 1 }); play('beetle_scatter', { vol: 0.9, delay: 0.3 }); play('step_c2', { vol: 0.8, delay: 1.0 }); }
+    }
     if (!keep) { scareTimers.forEach(clearTimeout); scareTimers = []; }
     scareTimers.push(setTimeout(function () {
       play(WHO_SFX[who], { vol: soft ? 0.45 : 1 }); play('js_impact', { vol: soft ? 0.35 : 0.9 }); if (!soft) play('js_static', { vol: 0.35 });
     }, keep ? 0 : HIT - 20));
     if (!soft && !still) {   // violent, decaying shake with a punch-in, and two negative-image flickers
-      for (var sk_ = HIT; sk_ < 1650; sk_ += 35) (function (t) { scareTimers.push(setTimeout(function () {
+      for (var sk_ = HIT; sk_ < 1650 + DL; sk_ += 35) (function (t) { scareTimers.push(setTimeout(function () {
         var d = Math.max(0.15, 1 - (t - HIT) / 1500), r = function (a) { return (Math.random() * 2 - 1) * a * d; };
         im.style.transform = 'translate(' + r(3.2).toFixed(2) + '%,' + r(2.4).toFixed(2) + '%) rotate(' + r(3).toFixed(2) + 'deg) scale(' + (1.12 + 0.1 * d + r(0.03)).toFixed(3) + ')';
       }, t)); })(sk_);
@@ -1715,12 +1725,12 @@
         if (navigator.vibrate) try { navigator.vibrate([90, 30, 140, 30, 220]); } catch (e) {}
       }
     }, HIT));
-    for (var tj = 640, alt = 0; tj < 1500; tj += 70, alt++) (function (t, a) { scareTimers.push(setTimeout(function () { im.src = base + (a % 2 ? 7 : 6) + EXT; }, t)); })(tj, alt);
-    scareTimers.push(setTimeout(function () { im.src = base + '7' + EXT; sc.classList.remove('hit'); }, 1500));
+    for (var tj = 640 + DL, alt = 0; tj < 1500 + DL; tj += 70, alt++) (function (t, a) { scareTimers.push(setTimeout(function () { im.src = base + (a % 2 ? 7 : 6) + EXT; }, t)); })(tj, alt);
+    scareTimers.push(setTimeout(function () { im.src = base + '7' + EXT; sc.classList.remove('hit'); }, 1500 + DL));
     scareTimers.push(setTimeout(function () {   // hard cut: a burst of static on black, then the game-over screen
       im.style.transform = ''; im.style.filter = ''; im.style.visibility = 'hidden'; var sb = $('scare-bg'); if (sb) sb.style.visibility = 'hidden';
       sc.classList.add('cutout'); if (!soft) { sc.classList.add('static'); play('js_static', { vol: 0.5 }); }
-    }, 1650));
+    }, 1650 + DL));
     $('over-who').textContent = T('who')[who];
     // how to beat the one that got you (and what went wrong where you were caught)
     var sk = cut ? (who === 'malik' ? 'malikmata' : who) + '_away' : jsn || (who === 'bangungot' && ch1 ? 'bangungot_c1' : who === 'kumot' ? (ch1 ? 'kumot_c1' : 'kumot') : who === 'malik' ? 'malikmata' : who), tips = (T('surv') || {})[sk];
@@ -1733,7 +1743,7 @@
     var c = ck; $('over-time').textContent = (ch1 ? T('ch_n', 1) + ' · ' : '') + T('night_n', night) + ' · ' + c.h + ':' + (c.m < 10 ? '0' : '') + c.m + ' AM';
     $('over-bg').src = cut && cut.bg ? cut.bg : JSDIR + 'js_' + (jsn || JS[who]) + '_7.jpg';
     game = null;
-    setTimeout(function () { sc.style.display = 'none'; sc.className = ''; im.style.transform = ''; im.style.filter = ''; im.style.visibility = ''; if ($('scare-bg')) $('scare-bg').style.visibility = ''; show('scr-over'); play('amb_menu', { bus: 'music', loop: true, vol: 0.5 }); }, 2050);
+    setTimeout(function () { sc.style.display = 'none'; sc.className = ''; im.style.transform = ''; im.style.filter = ''; im.style.visibility = ''; if ($('scare-bg')) $('scare-bg').style.visibility = ''; show('scr-over'); play('amb_menu', { bus: 'music', loop: true, vol: 0.5 }); }, 2050 + DL);
   }
 
   // ------------------------------------------------------------ main menu: the room you have reached, its light failing

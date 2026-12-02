@@ -490,3 +490,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #scare.cutout{background:#000!important}
 #scare.cutout.static{background:#000 var(--noise) 0 0/256px 256px!important;animation:scstat .07s steps(2) infinite}
 @keyframes scstat{50%{background-position:97px 41px}}
+
+/* the torch-lit layer sits in a fixed frame: in Chapter 1 the beam's mask never moves, only the picture slides (cheap on phones) */
+#litWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px)}
