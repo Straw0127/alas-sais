@@ -576,3 +576,4 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #energy.drain .sn-candle .sn-flame{opacity:0;animation:none}
 @keyframes snFlick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) rotate(-3deg)}60%{transform:scale(1.05,.94) rotate(2deg)}}
 .sn-fan.sn-candle{inset:7px!important;width:26px!important;height:26px!important}
+.cred-attr{white-space:pre-line;line-height:1.6 !important}

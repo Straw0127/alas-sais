@@ -590,6 +590,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 #energy.drain .sn-candle .sn-flame{opacity:0;animation:none}
 @keyframes snFlick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) rotate(-3deg)}60%{transform:scale(1.05,.94) rotate(2deg)}}
 .sn-fan.sn-candle{inset:7px!important;width:26px!important;height:26px!important}
+.cred-attr{white-space:pre-line;line-height:1.6 !important}
 </style>
 </head>
 <body>
@@ -862,7 +863,7 @@ var STR = {
     prologue_skip: 'Skip', prologue_answer: 'Answer', prologue_title: 'Before the first night', start_night: 'Begin',
     made_by: 'Made by Straw0127',
     made_desc: 'A current student who created an original survival horror game inspired by Five Nights at Freddy\'s 4.',
-    attributions: 'Scenes rendered in Blender (Cycles) · Sound effects and music synthesized for this game · Tita Cora\'s voice: Microsoft neural text-to-speech (fil-PH Blessica) · Fonts: Oswald, Special Elite, Inter (SIL Open Font License) · Entities inspired by Filipino folklore: Batibat, Manananggal, Mambabarang, Tiyanak, Aswang.',
+    attributions: 'Chapter 1: Lola\'s Bedroom\nChapter 2: After the Blessing\nRooms, characters and jumpscares modelled and rendered in Blender (Cycles)\nSound effects, ambience and Lola\'s music box melody made for this game\nNo voice acting: Tita Cora\'s calls are on-screen text\nFonts: Oswald, Special Elite, Inter (SIL Open Font License)\nEntities from Filipino folklore: Kumot (Batibat), Silip (Manananggal), Barang (Mambabarang), Malikmata (Tiyanak), Kalansing (Aswang)\nThank you for playing.',
     c1_hint: {
       kumot: 'You will not see her from the middle of the room, and the door is black: listen. Go to the door and flash your light (double-tap): a shadow down the hall, light it twice and she goes back. Right at the door (you hear her breathing): do NOT light her, HOLD the door shut until she leaves. Light her there, or let her in, and it is over.',
       silip: 'Keep the curtain shut. She comes from far over the yard, slowly; when she is close her shadow shows on it. When she is near, HOLD the curtain shut about five seconds. Left open while you are away, she comes faster.',
@@ -900,7 +901,6 @@ var STR = {
     final_night: 'All four are awake. Survive until the bell.',
     end_title: 'UMAGA', end_text: 'The bell rings over San Lucio. You walk out into the morning light. Your phone buzzes: "Salamat, Migo. Kita tayo mamayang gabi." The vow is yours now.',
     thanks: 'Thank you for playing.', exit_text: 'You can close this tab now.',
-    credits_text: 'ALAS-SAIS\nDesign, story, 3D scenes, sound and code: made with Claude for Straw0127\n\nAll images rendered in Blender (Cycles)\nAll sounds synthesized from scratch\nFonts: Oswald, Special Elite, Inter (SIL Open Font License)\n\nInspired by the room-to-room survival of Five Nights at Freddy\'s: Sister Location.\nAll characters, story, art and sound are original.\nEntities inspired by Filipino folklore: Batibat, Tiyanak, Aswang, Manananggal.',
     cap: {
       cap_scuffs_far: '[ slow slipper scuffs, far down the hallway ]', cap_scuffs_near: '[ slipper scuffs, close to the bedroom ]', cap_wheeze: '[ a wet wheeze outside the door ]',
       cap_rattle: '[ the door handle rattles ]', cap_scuffs_leave: '[ scuffs fading away ]', cap_hum: '[ an old woman humming, inside the room ]', cap_lift: '[ the mosquito net moves... ]',
@@ -981,7 +981,7 @@ var STR = {
     prologue_skip: 'Laktawan', prologue_answer: 'Sagutin', prologue_title: 'Bago ang unang gabi', start_night: 'Simulan',
     made_by: 'Gawa ni Straw0127',
     made_desc: 'Isang estudyante na gumawa ng orihinal na survival horror game na hango sa Five Nights at Freddy\'s 4.',
-    attributions: 'Mga eksenang ni-render sa Blender (Cycles) · Mga sound effect at musikang ginawa para sa larong ito · Boses ni Tita Cora: Microsoft neural text-to-speech (fil-PH Blessica) · Fonts: Oswald, Special Elite, Inter (SIL Open Font License) · Mga nilalang na hango sa alamat ng Pilipinas: Batibat, Manananggal, Mambabarang, Tiyanak, Aswang.',
+    attributions: 'Chapter 1: Ang Kwarto ni Lola\nChapter 2: Pagkatapos ng Basbas\nMga kwarto, karakter at jumpscare na ginawa at ni-render sa Blender (Cycles)\nMga sound effect, ambience at himig ng music box ni Lola na ginawa para sa larong ito\nWalang voice acting: text sa screen ang mga tawag ni Tita Cora\nFonts: Oswald, Special Elite, Inter (SIL Open Font License)\nMga nilalang mula sa alamat ng Pilipinas: Kumot (Batibat), Silip (Manananggal), Barang (Mambabarang), Malikmata (Tiyanak), Kalansing (Aswang)\nSalamat sa paglalaro.',
     c1_hint: {
       kumot: 'Hindi mo siya makikita mula sa gitna ng kwarto, at madilim ang pinto: makinig. Pumunta sa pinto at mag-flash (i-double-tap): may anino sa pasilyo, ilawan nang dalawang beses at babalik siya. Nasa harap na ng pinto (naririnig mo ang hininga): HUWAG ilawan, HAWAKAN ang pinto hanggang umalis siya. Kapag inilawan mo siya roon, o nakapasok siya, tapos ka na.',
       silip: 'Panatilihing sarado ang kurtina. Galing siya sa malayo, dahan-dahan; kapag malapit na, may anino sa kurtina. Kapag malapit na siya, HAWAKAN ang kurtina nang mga limang segundo. Kapag iniwang bukas habang wala ka, mas mabilis siya.',
@@ -1017,7 +1017,6 @@ var STR = {
     final_night: 'Gising na silang apat. Mabuhay hanggang tumunog ang kampana.',
     end_title: 'UMAGA', end_text: 'Tumunog ang kampana sa San Lucio. Lumabas ka sa liwanag ng umaga. Nag-vibrate ang phone mo: "Salamat, Migo. Kita tayo mamayang gabi." Sa\'yo na ang panata.',
     thanks: 'Salamat sa paglalaro.', exit_text: 'Puwede mo nang isara ang tab na ito.',
-    credits_text: 'ALAS-SAIS\nDisenyo, kuwento, 3D, tunog at code: ginawa kasama si Claude para kay Straw0127\n\nLahat ng larawan ay ni-render sa Blender (Cycles)\nLahat ng tunog ay ginawa mula sa simula\nFonts: Oswald, Special Elite, Inter (SIL Open Font License)\n\nHango sa room-to-room survival ng Five Nights at Freddy\'s: Sister Location.\nOrihinal ang lahat ng karakter, kuwento, larawan at tunog.\nMga nilalang na hango sa alamat ng Pilipinas: Batibat, Tiyanak, Aswang, Manananggal.',
     cap: {
       cap_scuffs_far: '[ mabagal na kaluskos ng tsinelas, malayo sa pasilyo ]', cap_scuffs_near: '[ kaluskos ng tsinelas, malapit na sa kwarto ]', cap_wheeze: '[ basang paghinga sa labas ng pinto ]',
       cap_rattle: '[ kumakalansing ang hawakan ng pinto ]', cap_scuffs_leave: '[ papalayong kaluskos ]', cap_hum: '[ may matandang humuhuni, nasa loob ng kwarto ]', cap_lift: '[ gumagalaw ang kulambo... ]',
