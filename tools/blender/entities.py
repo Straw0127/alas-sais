@@ -176,7 +176,7 @@ def build_malikmata(x=0, y=0, rotz=0.0):
     return body
 
 # ---------------------------------------------------------------- KALANSING
-def build_kalansing(x=0, y=0):
+def build_kalansing_old(x=0, y=0):
     skin = mat_skin('kalSkin', (0.07, 0.055, 0.045), (0.14, 0.1, 0.08), sss=0.05, rough=0.75)
     # crawling: torso low and long, limbs splayed like a spider, head pushed forward
     v = [(0, 0.25, 0.75), (0, 0.0, 0.85), (0, -0.25, 0.9), (0, -0.42, 0.98), (0, -0.55, 1.02),      # 0-4 spine->neck
@@ -236,6 +236,84 @@ def build_kalansing(x=0, y=0):
     for s in (-1, 1):
         for k in range(3):
             box('fspoon%d%d' % (s, k), (0.012, 0.004, 0.1), (x + s * (0.55 + 0.03 * (k - 1)), y - 0.7, 0.04), metal, rot=(math.radians(70), 0, 0))
+    return body
+
+
+# ================================================================ REVAMP: Kalansing as an aswang (look-dev v2)
+def build_kalansing(x=0, y=0):
+    """Kalansing, the aswang: a gaunt woman crawling on all fours like a dog, wet sallow skin over ribs and spine, long black
+    hair hanging to the floor around her face, black eye sockets with pin-point glints, the jaw hanging open; tin cans,
+    spoons and a knife tied around her waist on wire, so she clinks when she moves."""
+    import random as _r; _r.seed(23)
+    import entities2
+    skin = mat_skin('kalSkin2', (0.12, 0.105, 0.08), (0.2, 0.17, 0.13), sss=0.12, rough=0.62)
+    v = [(0, 0.3, 0.74), (0, 0.05, 0.8), (0, -0.2, 0.86), (0, -0.4, 0.92), (0, -0.56, 0.96),      # 0-4 hips -> neck
+         (-0.17, -0.25, 0.86), (-0.36, -0.42, 0.5), (-0.34, -0.66, 0.06),                           # 5-7 front L (shoulder, elbow out, hand)
+         (0.17, -0.25, 0.86), (0.38, -0.36, 0.52), (0.36, -0.58, 0.06),                             # 8-10 front R
+         (-0.15, 0.32, 0.7), (-0.36, 0.12, 0.42), (-0.3, 0.42, 0.05),                               # 11-13 back L (knee forward, foot back)
+         (0.15, 0.32, 0.7), (0.36, 0.14, 0.4), (0.3, 0.44, 0.05)]                                   # 14-16 back R
+    e = [(0, 1), (1, 2), (2, 3), (3, 4), (3, 5), (5, 6), (6, 7), (3, 8), (8, 9), (9, 10),
+         (0, 11), (11, 12), (12, 13), (0, 14), (14, 15), (15, 16)]
+    r = [(0.13, 0.1), (0.09, 0.075), (0.12, 0.085), (0.12, 0.08), 0.042, 0.045, 0.03, 0.02, 0.045, 0.03, 0.02, 0.07, 0.045, 0.03, 0.07, 0.045, 0.03]
+    body = skin_body('kalBody', v, e, r, skin, sub=3, loc=(x, y, 0))
+    rib = body.modifiers.new('ribs', 'DISPLACE'); t = bpy.data.textures.new('kalRibT', 'WOOD'); t.wood_type = 'BANDS'; t.noise_basis_2 = 'SIN'; t.noise_scale = 0.04
+    rib.texture = t; rib.strength = 0.014; rib.texture_coords = 'OBJECT'
+    lm = body.modifiers.new('lumps', 'DISPLACE'); t2 = bpy.data.textures.new('kalLumpT', 'CLOUDS'); t2.noise_scale = 0.05; lm.texture = t2; lm.strength = 0.012
+    for k in range(11): sphere('kalVert%d' % k, 0.02, (x, y + 0.3 - k * 0.083, 0.84 + 0.02 * min(k, 6) + (0.012 if k % 2 else 0)), skin, scale=(1, 1, 0.7))   # spine knuckles
+    for s_, hand, d_ in ((-1, (x - 0.34, y - 0.66, 0.06), (-0.15, -1, -0.05)), (1, (x + 0.36, y - 0.58, 0.06), (0.15, -1, -0.05))):
+        entities2._claws('kalH%d' % s_, hand, d_, skin, n=4, L=0.17, spread=0.035, curl=-0.03, splay=0.3)   # long fingers splayed on the floor
+    # head: low, pushed forward; long skull, sunken black sockets, jaw hanging open
+    hx, hy, hz = x, y - 0.72, 1.0
+    sphere('kalSkull', 0.115, (hx, hy + 0.02, hz + 0.02), skin, scale=(0.78, 1.0, 1.2))
+    sphere('kalJaw', 0.062, (hx, hy - 0.05, hz - 0.15), skin, scale=(0.95, 1.0, 1.35))
+    dark = mat_basic('kalMouth', (0.025, 0.004, 0.004), 0.45)
+    sphere('kalMouthIn', 0.045, (hx, hy - 0.1, hz - 0.1), dark, scale=(0.9, 0.5, 1.6))
+    tooth = mat_basic('kalTooth', (0.6, 0.53, 0.38), 0.3)
+    for row, zz, flip in ((0, hz - 0.035, 180), (1, hz - 0.17, 0)):
+        for k in range(9):
+            a_ = (k - 4) * 0.22
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.006, depth=0.034 + 0.01 * (k % 2), location=(hx + 0.04 * math.sin(a_), hy - 0.115 + 0.012 * abs(a_), zz))
+            tt = bpy.context.active_object; tt.name = 'kalTooth%d%d' % (row, k); tt.rotation_euler = (math.radians(flip), 0, 0); tt.data.materials.append(tooth)
+    sock = mat_basic('kalSock', (0.005, 0.004, 0.004), 0.6)
+    glint = emission('kalGlint', (1.0, 0.92, 0.7), 4.0)
+    for s_ in (-1, 1):
+        sphere('kalSock%d' % s_, 0.03, (hx + s_ * 0.038, hy - 0.072, hz + 0.045), sock, scale=(1.05, 0.45, 0.8))
+        sphere('kalGlint%d' % s_, 0.0028, (hx + s_ * 0.036, hy - 0.086, hz + 0.042), glint)
+    # long wet black hair from the crown, hanging down to the floor around the face; a few strands across it
+    hair = mat_basic('kalHair', (0.006, 0.006, 0.007), 0.42)
+    cap = sphere('kalHairCap', 0.118, (hx, hy + 0.045, hz + 0.06), hair, scale=(0.86, 1.0, 1.1))   # the hair mass over the crown and back
+    cdm = cap.modifiers.new('d', 'DISPLACE'); ct = bpy.data.textures.new('kalCapT', 'WOOD'); ct.wood_type = 'BANDS'; ct.noise_scale = 0.01; cdm.texture = ct; cdm.strength = 0.006
+    for i in range(150):   # rooted over the whole scalp (crown, sides, back), falling over the skull and down to the floor
+        th = math.radians(_r.uniform(0, 105)); ph = _r.uniform(-math.pi, math.pi)
+        if th > math.radians(60) and math.cos(ph) < -0.2: continue        # not over the face itself
+        ux, uy, uz = math.sin(th) * math.sin(ph), math.sin(th) * math.cos(ph), math.cos(th)
+        sx, sy, sz = hx + 0.092 * ux, hy + 0.02 + 0.118 * uy, hz + 0.02 + 0.14 * uz
+        front = math.cos(ph) < -0.5 and i % 2 == 0
+        L = _r.uniform(0.8, 1.0) * sz
+        pts = [(sx, sy, sz), (hx + 0.12 * ux + 0.01 * _r.uniform(-1, 1), (hy - 0.14 if front else hy + 0.02 + 0.15 * uy), sz - 0.12)]
+        for k in range(1, 5):
+            f_ = k / 4
+            px = hx + ux * (0.13 + 0.12 * f_) + _r.uniform(-0.03, 0.03)
+            py = (hy - 0.15 - 0.03 * f_ if front else hy + 0.02 + uy * (0.15 + 0.1 * f_)) + _r.uniform(-0.025, 0.025)
+            pts.append((px, py, max(0.01, sz - 0.12 - (L - 0.12) * f_)))
+        _curve_tube('kalHairS%d' % i, pts, 0.0042, 0.35, hair, res=8)
+    # the clinking: wires round the waist with tin cans, spoons, a ladle, a kitchen knife
+    wire = mat_basic('kalWire', (0.25, 0.25, 0.24), 0.4, metal=1)
+    tin = mat_noise('kalTin', (0.32, 0.32, 0.3), (0.55, 0.55, 0.52), scale=30, rough=0.32, bump=0.1); tin.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+    rust = mat_noise('kalRust', (0.18, 0.07, 0.03), (0.35, 0.16, 0.06), scale=25, rough=0.8)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.12, minor_radius=0.005, location=(x, y + 0.12, 0.76), rotation=(math.radians(90), 0, 0))
+    bpy.context.active_object.scale = (1.0, 1.25, 1.0); bpy.context.active_object.data.materials.append(wire)
+    for i in range(22):
+        a_ = _r.uniform(0, 2 * math.pi); px, py = x + 0.13 * math.cos(a_), y + 0.12 + _r.uniform(-0.12, 0.12)
+        pz = 0.76 + 0.1 * math.sin(a_)
+        if pz > 0.8: continue
+        L = _r.uniform(0.1, 0.32); z_ = pz - L; m = tin if _r.random() > 0.35 else rust
+        cyl('kalW%d' % i, 0.0022, L, (px, py, pz - L / 2), wire, verts=6)
+        kind = i % 4
+        if kind == 0: cyl('kalCan%d' % i, 0.04, 0.085, (px, py, z_ - 0.03), m, verts=18)
+        elif kind == 1: box('kalSpoon%d' % i, (0.011, 0.004, 0.12), (px, py, z_ - 0.06), m, rot=(0, _r.uniform(-0.3, 0.3), 0)); sphere('kalSpB%d' % i, 0.018, (px, py, z_ - 0.13), m, scale=(0.7, 0.3, 1.2))
+        elif kind == 2: cyl('kalLadle%d' % i, 0.005, 0.18, (px, py, z_ - 0.09), m, verts=8); sphere('kalLadC%d' % i, 0.045, (px, py, z_ - 0.19), m, scale=(1, 1, 0.55))
+        else: box('kalKnifeH%d' % i, (0.018, 0.012, 0.08), (px, py, z_ - 0.04), mat_basic('kalKh', (0.05, 0.03, 0.02), 0.6)); box('kalKnifeB%d' % i, (0.03, 0.003, 0.17), (px, py, z_ - 0.16), mat_basic('kalBlade', (0.55, 0.55, 0.53), 0.18, metal=1))
     return body
 
 # ---------------------------------------------------------------- SILIP
@@ -485,9 +563,9 @@ def build_manananggal(x=0, y=0, z=1.35, wing=1.0):
 
 def add_aswang_tongue(x, y):
     """Long thin tongue through Kalansing's stitched mouth (aswang)."""
-    tg = mat_skin('aswTongue', (0.22, 0.05, 0.05), (0.35, 0.1, 0.08), sss=0.3, rough=0.2)
-    pts = [(0, 0, 0), (0.01, -0.12, -0.08), (0.03, -0.22, -0.3), (0.0, -0.28, -0.6), (-0.02, -0.3, -0.85)]
-    return skin_body('aswTongue', pts, [(k, k + 1) for k in range(4)], [0.012, 0.011, 0.009, 0.007, 0.003], tg, sub=2, loc=(x, y - 0.88, 0.99))
+    tg = mat_skin('aswTongue', (0.13, 0.025, 0.03), (0.22, 0.05, 0.05), sss=0.3, rough=0.25)
+    pts = [(0, 0, 0), (0.0, -0.035, -0.1), (0.012, -0.045, -0.3), (0.0, -0.04, -0.55), (-0.012, -0.03, -0.78)]
+    return skin_body('aswTongue', pts, [(k, k + 1) for k in range(4)], [0.012, 0.011, 0.009, 0.007, 0.003], tg, sub=2, loc=(x, y - 0.81, 0.87))
 
 # ================================================================ REVAMP: Silip as a real manananggal (look-dev v2)
 def _curve_tube(name, pts, r0, r1, mat, res=12):
