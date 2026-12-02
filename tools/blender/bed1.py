@@ -539,10 +539,11 @@ if JS:
     SIDE = [0.0, 0.05, -0.04, 0.03, -0.03, 0.02, -0.015, 0.0]
     TILT = [0, 4, -6, 5, -8, 6, -4, 0]
     f = max(0, min(7, int(OPT.get('frame', 0)))); k = PROG[f]
+    if OPT.get('js') in ('kumoth', 'silipw', 'barangh'): k = [0.0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.9, 1.0][f]
     # who: (builder, start position, its face relative to its origin when facing -y, how close the face ends up)
     before = set(o.name for o in bpy.data.objects)
     WPS = []; BREAK = (); LEAP = 0.0; WG = 0.8 if f < 2 else 0.22   # wings spread outside, folded to come through
-    DROP = 0.3; OP = None; LENS1 = 30; AIM0 = 0.0; BEND = 0; AIMS = None; HEADK = 0.85
+    DROP = 0.3; OP = None; LENS1 = 30; AIM0 = 0.0; BEND = 0; AIMS = None; HEADK = 0.85; APPROACH = False; BREAK_AT = 2
     if JS == 'kumot':   # she does not fit through the door: she stays in the hall and leans in through the doorway, right to your face
         build_kumot_batibat(0, 0); P0 = (dx - 0.06, D + 0.72, 0); FL = (0, -0.5, 2.12)
         BEND = 0 if f < 2 else 42 + 22 * k   # she steps into the doorway bending at the waist under the lintel, her face at yours
@@ -569,6 +570,19 @@ if JS:
         if f >= 2: q_ = (f - 2) / 5.0; BEND = 78 * (1 - (1 - q_) ** 2); HEADK = 0.25
     elif JS == 'malikh':   build_tiyanak(0, 0, 0.0, crawl=True); P0 = LW(0.3, 2.15, 0); FL = (0, -0.34, 0.6); DC = 0.42   # round the end of the sofa
     elif JS == 'barang':   build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); P0 = (fx - 0.45, AY + 0.1, 0); FL = (0, -0.23, 1.45); DC = 0.42
+    # ---- Chapter 1, seen from the middle of the room (FNAF4): a slow approach you watch, then it is on you
+    elif JS == 'kumoth':   # she comes in through the door and walks straight up to you, bending to your face at the end
+        build_kumot_batibat(0, 0); P0 = (dx, D - 0.15, 0); FL = (0, -0.5, 2.12); BEND = 0 if f < 4 else 34 * (f - 3) / 4.0
+        OP = [(0.0, (dx, D - 0.15, 0), 0, 1), (0.2, (dx + 0.05, D - 0.75, 0), 0, 1), (0.45, (dx + 0.15, D - 1.55, 0), 0, 1), (0.7, (0.12, 1.2, 0), 0, 1), (1.0, (0.22, 0.62, 0), 0, 1)]
+        LENS1 = 24; APPROACH = True
+    elif JS == 'silipw':   # smashes in through the window (glass and bars gone), hangs there a moment, then comes at you
+        build_manananggal(0, 0, 0, wing=0.85 if f < 1 or f >= 4 else 0.3); P0 = (W / 2 + 0.55, WY, 1.05); FL = (0, -0.1, 0.66); BREAK = ('bar', 'barH', 'cz', 'sashV'); BREAK_AT = 1
+        OP = [(0.0, (W / 2 + 0.55, WY, 1.05), 0, 1), (0.15, (W / 2 - 0.25, WY, 1.15), 0, 1), (0.4, (W / 2 - 0.6, WY - 0.05, 1.1), 0, 1), (0.7, (0.95, 1.15, 1.0), 0, 1), (1.0, (0.45, 0.58, 1.05), 0, 1)]
+        LENS1 = 24; APPROACH = True
+    elif JS == 'barangh':   # climbs out of the open aparador, then comes across the room at you
+        build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); P0 = (fx - 0.12, AY + 0.1, 0); FL = (0, -0.23, 1.45)
+        OP = [(0.0, (fx - 0.1, AY + 0.1, 0), 0, 1), (0.2, (fx - 0.55, AY + 0.05, 0), 0, 1), (0.45, (fx - 1.1, AY - 0.35, 0), 0, 1), (0.7, (0.9, 1.3, 0), 0, 1), (1.0, (0.45, 0.62, 0), 0, 1)]
+        LENS1 = 24; APPROACH = True
     # Kumot bends at the waist (her legs stay standing): every point above the hip turns forward round the hip, the turn
     # easing in over a band, so the body curves instead of tipping over like a plank
     def bend_pt(p, a, hip=1.1, band=0.45):
@@ -623,16 +637,17 @@ if JS:
         for i_ in range(len(OP) - 1):
             if k <= OP[i_ + 1][0] or i_ == len(OP) - 2: a0, a1 = OP[i_], OP[i_ + 1]; break
         u = max(0.0, min(1.0, (k - a0[0]) / max(1e-6, a1[0] - a0[0])))
-        if f < 2: a0, a1, u = OP[0], OP[0], 0.0   # frames 0-1: still where it was (only the twitch)
+        if f < 2 and not APPROACH: a0, a1, u = OP[0], OP[0], 0.0   # frames 0-1: still where it was (only the twitch)
         O = mathutils.Vector(a0[1]).lerp(mathutils.Vector(a1[1]), u); pit = a0[2] + (a1[2] - a0[2]) * u; zs = a0[3] + (a1[3] - a0[3]) * u
         xs = (a0[4] if len(a0) > 4 else 1) + ((a1[4] if len(a1) > 4 else 1) - (a0[4] if len(a0) > 4 else 1)) * u
         vv = C - O; yaw = math.atan2(vv.x, -vv.y)
         side_ = mathutils.Vector((math.cos(yaw), math.sin(yaw), 0)) * SIDE[f]
         e.location = O + side_; e.rotation_euler = (math.radians(pit), 0, yaw); e.scale = (xs, 1, zs)
         af = min(1, (AIM0 if f >= 2 else 0) + k * 1.4) if AIMS is None else max(0.0, min(1.0, (k - AIMS) / (1 - AIMS))) ** 0.7
+        if APPROACH: af = 0.8 + 0.2 * k   # you have turned to watch it come
         F = face_at(); aim(cam, (C + fwd0 * 3).lerp(F, af), TILT[f] * (0.4 if AIMS is not None and k < AIMS else 1), lens0 + (LENS1 - lens0) * k)
         point('jsKey', tuple(F + mathutils.Vector((0.2, 0.2, 0.45))), 5 + 9 * k, color=(1.0, 0.75, 0.55), radius=0.15)
-        if f >= 2 and BREAK:
+        if f >= BREAK_AT and BREAK:
             for o in bpy.data.objects:
                 if o.name.startswith(BREAK): o.hide_render = True
     if (JS == 'kumotu' or OP is not None) and f >= 3:
@@ -670,7 +685,7 @@ if JS:
             t_ -= L_
         side = mathutils.Vector((-dh.y, dh.x, 0)) * SIDE[f]
         F = F + side; place(F)
-        if f >= 2 and BREAK:   # what it smashes through
+        if f >= BREAK_AT and BREAK:   # what it smashes through
             for o in bpy.data.objects:
                 if o.name.startswith(BREAK): o.hide_render = True
         # a sick key light rides with it; from frame 3 your own light catches the face
