@@ -293,26 +293,50 @@ def build_silip(x=0, y=0):
 def build_kumot_batibat(x=0, y=0, peer=False):
     """Kumot as a Batibat: old woman under a white lamay shroud, long white hair, rosary in grey fingers."""
     body, cloth = build_kumot(x, y, peer=peer)
-    shroud = mat_noise('shroud', (0.42, 0.4, 0.34), (0.6, 0.57, 0.5), scale=5, bump=0.25)
+    shroud = mat_noise('shroud', (0.36, 0.34, 0.28), (0.55, 0.52, 0.45), scale=5, bump=0.25)
     nt = shroud.node_tree; b = nt.nodes['Principled BSDF']
-    try: b.inputs['Sheen Weight'].default_value = 0.4
+    try: b.inputs['Sheen Weight'].default_value = 0.5; b.inputs['Sheen Tint'].default_value = (0.8, 0.75, 0.6, 1)
     except Exception: pass
+    # (look-dev v2) old linen: a fine weave in the bump, damp yellow-brown blotches, and grime rising from the hem
+    tc = nt.nodes.new('ShaderNodeTexCoord'); wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 260; wv.inputs['Distortion'].default_value = 2
+    nt.links.new(tc.outputs['Object'], wv.inputs['Vector'])
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.18; nt.links.new(wv.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+    ns = nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3.2; ns.inputs['Detail'].default_value = 8; nt.links.new(tc.outputs['Object'], ns.inputs['Vector'])
+    sr = nt.nodes.new('ShaderNodeValToRGB'); sr.color_ramp.elements[0].position = 0.52; sr.color_ramp.elements[1].position = 0.62
+    sr.color_ramp.elements[0].color = (1, 1, 1, 1); sr.color_ramp.elements[1].color = (0.42, 0.3, 0.16, 1); nt.links.new(ns.outputs['Fac'], sr.inputs['Fac'])
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+    hem = nt.nodes.new('ShaderNodeMapRange'); hem.inputs['From Min'].default_value = 0.0; hem.inputs['From Max'].default_value = 0.7; hem.inputs['To Min'].default_value = 0.25; hem.inputs['To Max'].default_value = 1.0
+    nt.links.new(sep.outputs['Z'], hem.inputs['Value'])
+    base_ = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].links else None
+    m1 = nt.nodes.new('ShaderNodeMix'); m1.data_type = 'RGBA'; m1.blend_type = 'MULTIPLY'; m1.inputs['Factor'].default_value = 1
+    if base_: nt.links.new(base_, m1.inputs['A'])
+    nt.links.new(sr.outputs['Color'], m1.inputs['B'])
+    m2 = nt.nodes.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MULTIPLY'; m2.inputs['Factor'].default_value = 1
+    nt.links.new(m1.outputs['Result'], m2.inputs['A']); nt.links.new(hem.outputs['Result'], m2.inputs['B']); nt.links.new(m2.outputs['Result'], b.inputs['Base Color'])
     # damp yellow-brown stains on the shroud
     st = mat_stain('shroudStain', (0.2, 0.14, 0.07), scale=3)
     cloth.data.materials.clear(); cloth.data.materials.append(shroud)
+    wd = cloth.modifiers.new('wrinkle', 'DISPLACE'); wt = bpy.data.textures.new('kWrinkle', 'DISTORTED_NOISE'); wt.noise_scale = 0.09; wt.distortion = 1.5
+    wd.texture = wt; wd.strength = 0.012; wd.texture_coords = 'OBJECT'
+    # grey, clammy skin on her hands; long dark nails
+    gsk = mat_wetskin('kSkinV2', (0.2, 0.2, 0.19), (0.32, 0.31, 0.29), vein=(0.12, 0.13, 0.17))
+    for o_ in bpy.data.objects:
+        if o_.name.startswith('kFinger') or o_.name == 'kumotBody': o_.data.materials.clear(); o_.data.materials.append(gsk)
     w = bpy.data.objects.get('kHeadWrap')
     if w: w.data.materials.clear(); w.data.materials.append(shroud)
     # long white hair spilling from under the shroud at the face: many fine strands, each hanging with a slight wave
     hair = mat_basic('whiteHair', (0.55, 0.53, 0.5), 0.45)
     hx, hy, hz = (x, y - 0.33, 2.02) if not peer else (x, y - 0.42, 1.74)
     import random as _r; _r.seed(13)
-    for i in range(90):
-        L = _r.uniform(0.45, 1.0); ox = _r.uniform(-0.12, 0.12); oy = _r.uniform(-0.03, 0.03)
-        n_ = 7; vv = []
-        for j in range(n_):
-            u = j / (n_ - 1); w = 0.008 * math.sin(u * 6 + i * 1.7) * u
-            vv.append((ox + w + 0.012 * u * (1 if ox > 0 else -1), oy - 0.01 * u, 0.1 - L * u))
-        h = skin_body('wHair%d' % i, vv, [(k_, k_ + 1) for k_ in range(n_ - 1)], [_r.uniform(0.0016, 0.0024)] * (n_ - 1) + [0.0008], hair, sub=1, loc=(hx, hy, hz))
+    hair.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35
+    for i in range(170):   # fine, clumped, wavy strands (thinner than before), a few long ones reaching her chest
+        L = _r.uniform(0.45, 1.05) * (1.15 if i % 9 == 0 else 1); cl = (i % 14) / 13.0 - 0.5
+        ox = cl * 0.22 + _r.uniform(-0.012, 0.012); oy = _r.uniform(-0.03, 0.03)
+        pts = []
+        for j in range(6):
+            u = j / 5; w = 0.01 * math.sin(u * 7 + i * 0.9) * u
+            pts.append((hx + ox + w + 0.014 * u * (1 if ox > 0 else -1), hy + oy - 0.012 * u, hz + 0.1 - L * u))
+        _curve_tube('wHair%d' % i, pts, _r.uniform(0.0009, 0.0014), 0.4, hair, res=6)
     # black mourning ribbon (luksa) pinned on the shroud
     blk = mat_basic('luksa', (0.01, 0.01, 0.01), 0.5)
     box('luksa', (0.05, 0.01, 0.09), (x + 0.12, y - 0.28, 1.6 if not peer else 1.5), blk, rot=(0, 0, 0.3))

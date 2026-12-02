@@ -29,12 +29,16 @@ def _claws(prefix, wrist, dirv, mat, n=4, L=0.17, spread=0.035, curl=-0.05):
     side = d.cross(Vector((0, 0, 1)))
     if side.length < 1e-3: side = Vector((1, 0, 0))
     side.normalize()
+    sphere(prefix + 'Palm', 0.026, tuple(w - d * 0.02), mat, scale=(1.2, 1.0, 0.55))   # (v2) a bony palm, not a fork
+    lens = [0.82, 1.0, 0.95, 0.78, 0.6]
     for i in range(n):
-        off = side * ((i - (n - 1) / 2) * spread)
-        p0 = w + off; p1 = p0 + d * L * 0.55 + Vector((0, 0, curl * 0.3)); p2 = p1 + d * L * 0.45 + Vector((0, 0, curl))
-        skin_body('%sF%d' % (prefix, i), [tuple(p0), tuple(p1), tuple(p2)], [(0, 1), (1, 2)], [0.011, 0.009, 0.006], mat, sub=1)
-        tip = p2 + (p2 - p1).normalized() * 0.04 + Vector((0, 0, -0.02))
-        _bone('%sN%d' % (prefix, i), tuple(p2), tuple(tip), 0.004, nail)
+        u = (i - (n - 1) / 2); off = side * (u * spread)
+        di = (d + side * u * 0.22).normalized()   # fingers splay apart
+        Li = L * lens[i % 5]
+        p0 = w + off; k1 = p0 + di * Li * 0.42 + Vector((0, 0, 0.012)); k2 = k1 + di * Li * 0.33 + Vector((0, 0, curl * 0.5)); p2 = k2 + di * Li * 0.25 + Vector((0, 0, curl))
+        skin_body('%sF%d' % (prefix, i), [tuple(p0), tuple(k1), tuple(k2), tuple(p2)], [(0, 1), (1, 2), (2, 3)], [0.0085, 0.0095, 0.0075, 0.005], mat, sub=2)   # knuckles
+        tip = p2 + (p2 - k2).normalized() * 0.035 + Vector((0, 0, -0.025))
+        _bone('%sN%d' % (prefix, i), tuple(p2), tuple(tip), 0.0035, nail)
 
 
 def build_tiktik(loc=(0, 0, 0), rotz=0.0, pose='perch', glow=1.0):
@@ -148,8 +152,9 @@ def build_barang(loc=(0, 0, 0), rotz=0.0, stage=4, glow=1.0, right_hand=True):
     skin split and crawling with black beetles; eyes are holes where the beetles come out. Built facing -y.
     stage 2: only eyes in the dark; stage 3: face + one hand on the edge; stage 4: leaning out, mouth open, both hands."""
     before = set(o.name for o in bpy.data.objects)
-    skin = mat_skin('brSkin', (0.12, 0.1, 0.075), (0.26, 0.22, 0.16), sss=0.15, rough=0.7)
-    skin.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.75
+    from entities import mat_wetskin, _curve_tube
+    skin = mat_wetskin('brSkin', (0.11, 0.095, 0.075), (0.22, 0.19, 0.15), vein=(0.06, 0.05, 0.05))   # (look-dev v2) withered, clammy
+    skin.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.55
     bm = beetle_mat()
     lean = {2: 0.0, 3: -0.06, 4: -0.18}.get(stage, 0.0)
     hx, hy, hz = 0.0, -0.05 + lean, 1.45
@@ -169,12 +174,18 @@ def build_barang(loc=(0, 0, 0), rotz=0.0, stage=4, glow=1.0, right_hand=True):
         tooth = mat_basic('brTooth', (0.32, 0.27, 0.18), 0.4)
         hair = mat_basic('brHair', (0.025, 0.022, 0.02), 0.85)   # thin black hair, matte
         rnd = random.Random(4)
-        for i in range(60):
-            L = rnd.uniform(0.3, 0.8); a = rnd.uniform(-1.5, 1.5); front = i % 9 == 0
-            cyl('brHairS%d' % i, 0.0014, L, (hx + 0.09 * math.sin(a), hy - (0.1 if front else -0.05 * math.cos(a) - 0.02), hz + 0.1 - L / 2), hair, verts=5)
+        hair.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.4   # greasy
+        for i in range(140):
+            L = rnd.uniform(0.35, 0.95); a = rnd.uniform(-1.6, 1.6); front = i % 7 == 0
+            sx, sy = hx + 0.085 * math.sin(a), hy - (0.09 if front else -0.05 * math.cos(a) - 0.02)
+            pts = [(sx + 0.004 * math.sin(i + k) * k + 0.01 * k * math.sin(a), sy - (0.012 * k if front else -0.008 * k), hz + 0.11 - L * k / 4) for k in range(5)]
+            _curve_tube('brHairS%d' % i, pts, rnd.uniform(0.0008, 0.0013), 0.4, hair, res=6)
         # neck and body inside the dark, wrapped in an old daster dress
-        dress = mat_noise('brDress', (0.05, 0.04, 0.035), (0.1, 0.08, 0.06), scale=12, rough=0.95, bump=0.1)
-        skin_body('brBody', [(hx, hy + 0.08, hz - 0.15), (hx, hy + 0.12, hz - 0.45), (hx, hy + 0.15, hz - 1.0)], [(0, 1), (1, 2)], [0.04, 0.16, 0.2], dress, sub=2)
+        dress = mat_floral('brDress', (0.03, 0.025, 0.022), (0.06, 0.045, 0.03), (0.02, 0.025, 0.02), scale=9)   # an old faded daster
+        skin_body('brNeck', [(hx, hy + 0.04, hz - 0.1), (hx, hy + 0.08, hz - 0.2)], [(0, 1)], [0.028, 0.035], skin, sub=2)
+        skin_body('brBody', [(hx, hy + 0.08, hz - 0.2), (hx, hy + 0.1, hz - 0.32), (hx, hy + 0.12, hz - 0.6), (hx, hy + 0.15, hz - 1.1)], [(0, 1), (1, 2), (2, 3)], [(0.13, 0.08), (0.15, 0.09), (0.13, 0.09), (0.2, 0.14)], dress, sub=2)
+        bd = bpy.data.objects['brBody']; dmw = bd.modifiers.new('folds', 'DISPLACE'); twd = bpy.data.textures.new('brFold', 'WOOD'); twd.wood_type = 'BANDS'; twd.noise_scale = 0.05
+        dmw.texture = twd; dmw.strength = 0.018; dmw.texture_coords = 'OBJECT'
         # mouth: open, black, beetles spilling (stage 4)
         mouth = mat_basic('brMouth', (0.01, 0.005, 0.004), 0.6)
         sphere('brMouth', 0.03, (hx, hy - 0.075, hz - 0.085), mouth, scale=(0.75, 0.5, 2.0 if stage >= 4 else 0.7))
@@ -194,10 +205,10 @@ def build_barang(loc=(0, 0, 0), rotz=0.0, stage=4, glow=1.0, right_hand=True):
         sphere('brGlint%d' % s, 0.005, (ex, hy - 0.09 if stage >= 3 else hy - 0.02, hz + 0.022), glint)
     # hands: long grey fingers over the edge of the flap
     if stage >= 3 and right_hand:
-        _claws('brHR', (0.2, hy - 0.06, 1.12), (0.05, -0.6, -0.2), skin, n=4, L=0.2, spread=0.03, curl=-0.08)
-        skin_body('brArmR', [(0.1, hy + 0.15, 1.0), (0.2, hy - 0.06, 1.12)], [(0, 1)], [0.03, 0.02], skin, sub=1)
+        _claws('brHR', (0.2, hy - 0.06, 1.12), (0.05, -0.6, -0.2), skin, n=4, L=0.22, spread=0.026, curl=-0.09)
+        skin_body('brArmR', [(0.12, hy + 0.08, hz - 0.22), (0.2, hy + 0.12, 1.0), (0.2, hy - 0.06, 1.12)], [(0, 1), (1, 2)], [0.03, 0.026, 0.02], skin, sub=2)   # shoulder, bony elbow, wrist
         scatter_beetles('brHRb', (0.22, hy - 0.12, 1.1), (0.08, 0.06), 6, 'z', seed=11, mat=bm)
     if stage >= 4:
-        _claws('brHL', (-0.22, hy - 0.08, 1.25), (-0.1, -0.6, -0.1), skin, n=4, L=0.22, spread=0.03, curl=-0.06)
-        skin_body('brArmL', [(-0.12, hy + 0.15, 1.1), (-0.22, hy - 0.08, 1.25)], [(0, 1)], [0.03, 0.02], skin, sub=1)
+        _claws('brHL', (-0.22, hy - 0.08, 1.25), (-0.1, -0.6, -0.1), skin, n=4, L=0.24, spread=0.026, curl=-0.07)
+        skin_body('brArmL', [(-0.12, hy + 0.08, hz - 0.22), (-0.24, hy + 0.1, 1.08), (-0.22, hy - 0.08, 1.25)], [(0, 1), (1, 2)], [0.03, 0.026, 0.02], skin, sub=2)
     return group_at(before, loc, rotz)

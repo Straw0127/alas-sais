@@ -11,9 +11,9 @@ wall = mat_noise('sWall', (0.09, 0.085, 0.07), (0.13, 0.12, 0.1), scale=4)
 plane('sFl', (8, 8), (0, 0, 0), mat=floor); plane('sWl', (8, 4), (0, 1.2, 2), rot=(math.radians(90), 0, 0), mat=wall)
 who = OPT.get('who', 'silip'); z = 1.55
 if who == 'silip': entities.build_manananggal(0, 0, 1.0, wing=1.0); tz = 1.55
-elif who == 'kumot': entities.build_kumot_batibat(0, 0); tz = 1.35
-else: entities2.build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); tz = 1.35
-a = math.radians(float(OPT.get('ang', 0))); d = 2.6
+elif who == 'kumot': entities.build_kumot_batibat(0, 0); tz = 1.2
+else: entities2.build_barang((0, 0, 0), 0.0, stage=4, glow=1.0); tz = 1.25
+a = math.radians(float(OPT.get('ang', 0))); d = 3.6 if who == 'kumot' else 1.6 if who == 'barang' else 2.6
 camera((d * math.sin(a), -d * math.cos(a), tz), (0, 0, tz - 0.1), lens=40)
 spot('key', (-1.2, -1.6, 2.6), (0, 0, 0), 260, angle=0.7, color=(1.0, 0.72, 0.45))
 bpy.data.objects['key'].rotation_euler = look_rot(Vector((-1.2, -1.6, 2.6)), Vector((0, 0, tz)))
