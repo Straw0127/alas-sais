@@ -12,11 +12,11 @@ var AS = (function () {
   // Chapter 2: the bedroom is off-limits; Malikmata (living room), Kalansing (kitchen) and Silip (the hall curtain).
   // ~4-minute nights. Nights 4-5: someone cuts the power from the living room side (fixed at the breaker with a memory puzzle).
   var NIGHTS2 = [
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [4, 7], kal: [0, 0], silip: [3, 5] }, blackouts: 0 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [5, 8], kal: [4, 7], silip: [4, 6] }, blackouts: 0 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
-    { hourSec: 40, lv: { kumot: [0, 0], malik: [8, 11], kal: [7, 10], silip: [7, 10] }, blackouts: 0, musicbox: true }
+    { hourSec: 70, lv: { kumot: [0, 0], malik: [4, 7], kal: [0, 0], silip: [3, 5] }, blackouts: 0 },
+    { hourSec: 70, lv: { kumot: [0, 0], malik: [5, 8], kal: [4, 7], silip: [4, 6] }, blackouts: 0 },
+    { hourSec: 70, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
+    { hourSec: 70, lv: { kumot: [0, 0], malik: [7, 10], kal: [6, 9], silip: [6, 9] }, blackouts: 0 },
+    { hourSec: 70, lv: { kumot: [0, 0], malik: [8, 11], kal: [7, 10], silip: [7, 10] }, blackouts: 0, musicbox: true }
   ];
   // Chapter 3: the whole house, five entities, 7 nights. Nights 3-5: the power is cut (breaker puzzle).
   // Nights 6-7: a real brownout all night, three candles, the flashlight is all you have; the nightmare versions.

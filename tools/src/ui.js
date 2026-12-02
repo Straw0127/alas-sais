@@ -395,7 +395,7 @@
     if (!game || paused) return;
     if (game.over) { handleEvents(); return; }
 
-    if (!(call && call.state === 'ring')) game.update(dt * (window.__AS_SPEED || 1));
+    if (!call) game.update(dt * (window.__AS_SPEED || 1));   // the clock (and the house) wait until the call has ended
     callTick(dt);
     handleEvents();
     if (!game) return;
@@ -1229,7 +1229,13 @@
         S.push(exit);
       }
     } else if (r === 'hall') {
-      if (g.chapter === 2) S.push({ id: 'bedroom', x: 17, y: 12, w: 14, h: 72, cls: 'off', label: '✕ ' + T('rooms').bedroom, tap: function () { hint(T('c2_forbidden'), 3); } });
+      if (g.chapter === 2) {   // Chapter 2: the hall, labelled like Chapter 1 (plain names on the places themselves)
+        S.push({ id: 'bedroom', x: 26, y: 20, w: 10, h: 62, cls: 'off', label: T('c2_lola_locked'), tap: function () { hint(T('c2_forbidden'), 3); } });
+        S.push({ id: 'kitchen', x: 44, y: 30, w: 12, h: 48, label: T('rooms').kitchen, tap: function () { go('kitchen', [50, 55]); } });
+        S.push({ id: 'living', x: 57.5, y: 24, w: 8, h: 56, label: T('c2_sala'), tap: function () { go('living', [62, 52]); } });
+        S.push({ id: 'curtain', x: 72, y: 16, w: 16, h: 66, label: T('c2_backdoor'), tap: function () { go('curtain', [80, 55]); } });
+        return S;
+      }
       else S.push({ id: 'bedroom', x: 17, y: 12, w: 14, h: 72, label: '◀ ' + T('rooms').bedroom, tap: function () { go('bedroom', [24, 55]); } });
       S.push({ id: 'kitchen', x: 43, y: 34, w: 14, h: 44, label: T('rooms').kitchen, tap: function () { go('kitchen', [50, 55]); } });
       S.push({ id: 'living', x: 58, y: 24, w: 11, h: 56, label: T('rooms').living + ' ▶', tap: function () { go('living', [62, 52]); } });
@@ -1255,6 +1261,9 @@
         if (!H.power && !g.dark) S.push({ id: 'breaker', x: kb[0], y: kb[1], w: kb[2], h: kb[3], cls: 'urgent', label: T('a_breaker'), tap: function () { if (g.chapter >= 2) puzzleOpen(); else act('breaker'); } });
         S.push(exit);
       }
+    } else if (r === 'curtain' && g.chapter === 2) {
+      S.push({ id: 'curtain', x: 0, y: 0, w: 100, h: 85, cls: 'gesture', gesture: true, label: T('s_curtain_use'), hold: 'curtain', preHold: function () { if (game && game.house.curtain) act('curtain'); }, dbl: function () { act('curtain'); } });
+      S.push(exit);
     } else if (r === 'curtain') {
       if (!H.curtain) S.push({ id: 'curtain', x: g.chapter >= 2 ? 20 : 10, y: 6, w: g.chapter >= 2 ? 52 : 80, h: 76, cls: 'hold', label: T('a_hold_curtain'), hold: 'curtain', dbl: function () { act('curtain'); }, hintTap: 'h_curtain' });
       else {
@@ -1293,7 +1302,7 @@
     var sig = (p.room || p.pos) + p.hidden + PK + S.map(function (s) { return s.id + s.label + (s.cls || ''); }).join('|') + lightAllowed();
     if (sig === hotSig) return;
     hotSig = sig; releaseHolds(); box.innerHTML = ''; 
-    box.classList.toggle('c1', isC1());   // Chapter 1 teaches the controls: its names and hints stay visible
+    box.classList.toggle('c1', isC1() || g.chapter === 2);   // Chapter 1 teaches the controls: its names and hints stay visible
     box.classList.add('reveal'); clearTimeout(box._rv); box._rv = setTimeout(function () { box.classList.remove('reveal'); }, 1400);
     box.classList.toggle('dim', g.night >= 3);
     // background: hold for flashlight (dark places) or breath (under the bed)
