@@ -507,7 +507,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 
 /* the torch-lit layer sits in a fixed frame: in Chapter 1 the beam's mask never moves, only the picture slides (cheap on phones) */
 #litWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px)}
+#litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 165px,rgba(0,0,0,.5) 210px,transparent 245px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 165px,rgba(0,0,0,.5) 210px,transparent 245px)}
 
 /* a bigger, more real phone in your hand */
 #phone{width:250px !important;height:500px}
@@ -2546,7 +2546,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     if (Math.random() < 0.35) play('floor_creak', { vol: 0.4 });
     black(0, 200); var c_ = $('cam'); if (c_) c_.style.filter = '';
     walkEnd();
-    if (game && game.p.room === 'hall' && game.night === 1 && !onArrive._hallHint) { onArrive._hallHint = 1; hint(T('h_light'), 4); }
+    if (game && game.chapter !== 2 && game.p.room === 'hall' && game.night === 1 && !onArrive._hallHint) { onArrive._hallHint = 1; hint(T('h_light'), 4); }
   }
   // swing the bedroom door: a cut-out of the closed door rotating on its hinge
   var DOOR = { x: 516, y: 198, w: 169, h: 374 }, DOOR3 = { x: 402, y: 236, w: 158, h: 300 }, DOOR3P = { x: 0.366, y: 0.255, w: 0.086, h: 0.595 };   // the bedroom door's box in the bedroom panorama
@@ -3006,7 +3006,7 @@ if (typeof module !== 'undefined') module.exports = C1;
     if (torch3) lk = litOK ? key + 'l' : key;   // candle nights: the same view lit by the torch (rendered), revealed under the beam
     var C2LIT = { hall2: 'hall2l', liv2: 'liv2l', liv2_m: 'liv2_ml' };
     if (g.chapter === 2) { torch3 = g.p.light && !g.p.travel; litOK = !!C2LIT[key]; lk = torch3 ? (C2LIT[key] || key) : null; }
-    css(li, 'filter', torch3 && (g.dark || g.chapter === 2) && !litOK ? 'brightness(3.6) saturate(.75) contrast(1.05)' : '');
+    css(li, 'filter', torch3 && (g.dark || g.chapter === 2) && !litOK ? 'brightness(3.6) saturate(.45) contrast(1.05)' : (isC1() || g.chapter === 2) ? 'brightness(1.15) saturate(.55) contrast(1.05)' : '');   // a white flashlight, not yellow
     if (lk) {
       if (li.getAttribute('data-k') !== lk) { li.src = IMGDIR(lk) + lk + '.jpg'; li.setAttribute('data-k', lk); li._ok = false; css(li, 'opacity', '0'); (li.decode ? li.decode() : Promise.resolve()).then(function () { if (li.getAttribute('data-k') === lk) li._ok = true; }, function () { li._ok = true; }); }
       var lkK = kOf(lk), bxo = beam[0] + pan.x * (lkK - 1) * 1280;
@@ -3014,8 +3014,9 @@ if (typeof module !== 'undefined') module.exports = C1;
       var c1b = isC1(); $('litWrap').classList.toggle('c1beam', c1b);
       // Chapter 1: the fixed mask on the frame shapes the beam; from the middle of the room the torch skips only the doorway
       // itself (a band of the panorama that slides with it), so the walls beside the door still light up
-      if (g.chapter === 2) m = 'radial-gradient(ellipse 600px 470px at ' + bxo + 'px ' + beam[1] + 'px, #000 0, #000 42%, rgba(0,0,0,.6) 70%, transparent 100%)';
-      if (c1b) m = game.p.pos === 'center' ? 'linear-gradient(90deg,#000 0,#000 34.5%,transparent 36%,transparent 45.5%,#000 47%,#000 100%)' : 'none';
+      if (g.chapter === 2) m = 'radial-gradient(circle at ' + bxo + 'px ' + beam[1] + 'px, #000 0, #000 165px, rgba(0,0,0,.5) 210px, transparent 245px)';
+      if (c1b) m = game.p.pos === 'center' ? 'linear-gradient(90deg,#000 0,#000 34.5%,transparent 36%,transparent 45.5%,#000 47%,#000 100%)' : game.p.pos === 'cabinet' ? 'radial-gradient(circle at 640px 330px, #000 0, #000 165px, rgba(0,0,0,.5) 210px, transparent 245px)' : 'none';
+      $('litWrap').classList.toggle('c1beam', c1b && game.p.pos === 'center');
       if (li._m !== m) { li._m = m; li.style.webkitMaskImage = li.style.maskImage = m; }
       // Chapter 1: from the middle of the room the torch does not reach through the doorway; the door stays dark
       css(li, 'opacity', li._ok === false ? '0' : '1');
@@ -3028,16 +3029,19 @@ if (typeof module !== 'undefined') module.exports = C1;
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
     var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
-    if (isC1() && !g.p.travel) { var pp = g.p.pos; c1A = pp === 'door' ? (g.house.candle ? 0 : 0.82) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }   // the renders are already dark (dead bulb)
+    if (isC1() && !g.p.travel) { var pp = g.p.pos, cOn = g.house.candle; c1A = pp === 'door' ? (cOn ? 0 : 0.82) : !cOn ? 0.96 : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }
+    var litC = lit || (isC1() && g.p.pos === 'cabinet' && g.p.flashT > 0 && !g.p.travel);   // the beam is on here   // the renders are already dark (dead bulb)
     var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
     if (c1A || fl) {
       css(dk, 'opacity', '1');
-      css(dk, 'background', fl ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,250,235,.45) 0, rgba(255,245,225,.18) 260px, rgba(0,0,0,' + (c1A * 0.4).toFixed(2) + ') 560px)' : lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,215,.05) 0, rgba(0,0,0,' + (c1A * 0.15).toFixed(2) + ') 90px, rgba(0,0,0,' + (c1A * 0.7).toFixed(2) + ') 180px, rgba(0,0,0,' + c1A + ') 300px)' : 'rgba(0,0,0,' + c1A + ')');
+      css(dk, 'background', fl ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.4) 0, rgba(255,255,255,.12) 200px, rgba(0,0,0,' + (c1A * 0.6).toFixed(2) + ') 260px, rgba(0,0,0,' + c1A + ') 420px)' : litC ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.09) 0, rgba(255,255,255,.04) 150px, rgba(0,0,0,0) 165px, rgba(0,0,0,' + (c1A * 0.8).toFixed(2) + ') 215px, rgba(0,0,0,' + c1A + ') 250px)' : 'rgba(0,0,0,' + c1A + ')');   // a clean white circle; outside it only the candle's light (or black)
     } else if (needDark) {
       css(dk, 'opacity', '1');
       css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.35)'));
-    } else if (lit && g.chapter === 2) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(ellipse 640px 500px at ' + bx + 'px ' + by + 'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) 40%, rgba(0,0,0,.5) 72%, rgba(0,0,0,.82) 100%)');
-    } else if (lit) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,210,.16) 0, rgba(255,240,210,.06) 170px, rgba(0,0,0,.25) 420px)'); }
+    } else if (lit && g.chapter === 2) { var oA = g.p.room === 'kitchen' && g.house.candle ? 0.25 : g.p.room === 'living' && g.house.tv ? 0.3 : 0.96;   // outside the circle: the candle or the TV, else black
+      css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.09) 0, rgba(255,255,255,.04) 150px, rgba(0,0,0,0) 165px, rgba(0,0,0,' + (oA * 0.8).toFixed(2) + ') 215px, rgba(0,0,0,' + oA + ') 250px)');
+    } else if (lit && isC1()) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.17) 0, rgba(255,255,255,.09) 160px, rgba(255,255,255,0) 245px)');   // candle on: the white circle over the candlelit room
+    } else if (lit && !isC1()) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,210,.16) 0, rgba(255,240,210,.06) 170px, rgba(0,0,0,.25) 420px)'); }
     else css(dk, 'opacity', '0');
     // the flashlight's look (FNAF 4): where is it shining, and how wide
     var tf = $('torchfx'), tOn = false, tw = 46, th = 64, tx = bx, ty = by;
@@ -3049,7 +3053,7 @@ if (typeof module !== 'undefined') module.exports = C1;
       } else if (g.chapter === 2 && g.p.light) { tOn = true; tw = 52; th = 72; }
     }
     if (tf) {
-      tf.classList.toggle('on', tOn);
+      tf.classList.toggle('on', false); tOn = false;   // (the warm FNAF overlay is off: the beam is a clean white circle)
       if (tOn) { var tv_ = (tx / 12.8).toFixed(1) + '%|' + (ty / 7.2).toFixed(1) + '%|' + tw + '%|' + th + '%'; if (tf._v !== tv_) { tf._v = tv_; var a_ = tv_.split('|'); tf.style.setProperty('--bx', a_[0]); tf.style.setProperty('--by', a_[1]); tf.style.setProperty('--tw', a_[2]); tf.style.setProperty('--th', a_[3]); } }
     }
     css($('fog'), 'opacity', (!isC1() && g.p.room === 'curtain' && !g.house.curtain && g.s.st === 4 && !g.p.travel) ? '1' : '0');

@@ -493,7 +493,7 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 
 /* the torch-lit layer sits in a fixed frame: in Chapter 1 the beam's mask never moves, only the picture slides (cheap on phones) */
 #litWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 120px,rgba(0,0,0,.6) 190px,transparent 280px)}
+#litWrap.c1beam{-webkit-mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 165px,rgba(0,0,0,.5) 210px,transparent 245px);mask-image:radial-gradient(circle at 50% 45.8%,#000 0,#000 165px,rgba(0,0,0,.5) 210px,transparent 245px)}
 
 /* a bigger, more real phone in your hand */
 #phone{width:250px !important;height:500px}
