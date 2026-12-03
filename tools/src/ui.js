@@ -1067,7 +1067,15 @@
     if (torch3) lk = litOK ? key + 'l' : key;   // candle nights: the same view lit by the torch (rendered), revealed under the beam
     var C2LIT = { hall2: 'hall2l', liv2: 'liv2l', liv2_m: 'liv2_ml' };
     if (g.chapter === 2) { torch3 = g.p.light && !g.p.travel; litOK = !!C2LIT[key]; lk = torch3 ? (C2LIT[key] || key) : null; }
-    css(li, 'filter', torch3 && (g.dark || g.chapter === 2) && !litOK ? 'brightness(3.6) saturate(.45) contrast(1.05)' : (isC1() || g.chapter === 2) ? 'brightness(1.15) saturate(.55) contrast(1.05)' : '');   // a white flashlight, not yellow
+    // no lit render for this view (curtain open, the window, the kitchen with its candle out): the beam shows the room
+    // from its candlelit render (or the same view, brightened), so what you shine on is always visible
+    var fbF = '';
+    if (isC1() && g.p.light && !g.p.travel && !lk) {
+      var mm = /^c1p_hub_([oc])0?$/.exec(key);
+      if (mm) { lk = 'c1p_hub_' + mm[1]; fbF = 'brightness(1.7) saturate(.5) contrast(1.05)'; }
+    }
+    if (g.chapter === 2 && torch3 && key === 'kitchen2_c0') { lk = 'kitchen2_c'; fbF = 'brightness(1.5) saturate(.5) contrast(1.05)'; }
+    css(li, 'filter', fbF || (torch3 && (g.dark || g.chapter === 2) && !litOK ? 'brightness(3.6) saturate(.45) contrast(1.05)' : (isC1() || g.chapter === 2) ? 'brightness(1.15) saturate(.55) contrast(1.05)' : ''));   // a white flashlight, not yellow
     if (lk) {
       if (li.getAttribute('data-k') !== lk) { li.src = IMGDIR(lk) + lk + '.jpg'; li.setAttribute('data-k', lk); li._ok = false; css(li, 'opacity', '0'); (li.decode ? li.decode() : Promise.resolve()).then(function () { if (li.getAttribute('data-k') === lk) li._ok = true; }, function () { li._ok = true; }); }
       var lkK = kOf(lk), bxo = beam[0] + pan.x * (lkK - 1) * 1280;
@@ -1090,7 +1098,7 @@
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
     var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
-    if (isC1() && !g.p.travel) { var pp = g.p.pos, cOn = g.house.candle; c1A = pp === 'door' ? (cOn ? 0 : 0.82) : !cOn ? 0.96 : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) : pp === 'cabinet' ? 0.4 : 0; }
+    if (isC1() && !g.p.travel) { var pp = g.p.pos, cOn = g.house.candle; c1A = pp === 'door' ? (cOn ? 0 : 0.82) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) + (cOn ? 0 : 0.25) : !cOn ? 0.96 : pp === 'cabinet' ? 0.4 : 0; }   // the window: no flashlight, but never pitch black (her shadow must show)
     var litC = lit || (isC1() && g.p.pos === 'cabinet' && g.p.flashT > 0 && !g.p.travel);   // the beam is on here   // the renders are already dark (dead bulb)
     var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
     if (c1A || fl) {
@@ -1463,7 +1471,7 @@
     }
     return S;
   }
-  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && p.pos !== 'door'; }   // the bulb is dead: the flashlight works anywhere in the room (at the door it is the peek)
+  function c1LightAllowed() { var p = game.p; return p.pos !== 'bed' && p.pos !== 'door' && p.pos !== 'window'; }   // the bulb is dead: the flashlight works anywhere in the room (at the door it is the peek)
   function c1Go(pos) { if (!game || game.p.travel) return; act('go', pos); }
   // synced footsteps: one short step per head-bob down, wood floor, small room reverb
   function steps(n, ms, surface, run) {
