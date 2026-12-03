@@ -1098,7 +1098,7 @@
     var needDark = dark || (g.p.room === 'curtain' && g.house.curtain) || g.p.room === 'hall' && !g.house.power || (isC1() && g.p.pos === 'cabinet');
     var bx = beam[0], by = beam[1];
     var c1A = 0;   // Chapter 1, dead bulb: the door is black unless you shine your light; the window and aparador are dim
-    if (isC1() && !g.p.travel) { var pp = g.p.pos, cOn = g.house.candle; c1A = pp === 'door' ? (cOn ? 0 : 0.82) : pp === 'window' ? (g.house.curtain ? 0.2 : 0.35) + (cOn ? 0 : 0.25) : !cOn ? 0.96 : pp === 'cabinet' ? 0.4 : 0; }   // the window: no flashlight, but never pitch black (her shadow must show)
+    if (isC1() && !g.p.travel) { var pp = g.p.pos, cOn = g.house.candle; c1A = pp === 'door' ? (cOn ? 0 : 0.82) : pp === 'window' ? (g.house.curtain ? (cOn ? 0.72 : 0.82) : (cOn ? 0.08 : 0.7)) : !cOn ? 0.96 : pp === 'cabinet' ? 0.4 : 0; }   // the window: no flashlight, but never pitch black (her shadow must show)
     var litC = lit || (isC1() && g.p.pos === 'cabinet' && g.p.flashT > 0 && !g.p.travel);   // the beam is on here   // the renders are already dark (dead bulb)
     var fl = isC1() && performance.now() < flashUntil && g.p.pos !== 'door';   // a flash: the beam blazes for a moment
     if (c1A || fl) {
@@ -1106,7 +1106,7 @@
       css(dk, 'background', fl ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.4) 0, rgba(255,255,255,.12) 200px, rgba(0,0,0,' + (c1A * 0.6).toFixed(2) + ') 260px, rgba(0,0,0,' + c1A + ') 420px)' : litC ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.09) 0, rgba(255,255,255,.04) 150px, rgba(0,0,0,0) 165px, rgba(0,0,0,' + (c1A * 0.8).toFixed(2) + ') 215px, rgba(0,0,0,' + c1A + ') 250px)' : 'rgba(0,0,0,' + c1A + ')');   // a clean white circle; outside it only the candle's light (or black)
     } else if (needDark) {
       css(dk, 'opacity', '1');
-      css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.35)'));
+      css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : g.chapter === 2 && g.p.room === 'curtain' ? 'rgba(0,0,0,.68)' : 'rgba(0,0,0,.35)'));   // Chapter 2: the night outside the back door is dark
     } else if (lit && g.chapter === 2) { var oA = g.p.room === 'kitchen' && g.house.candle ? 0.25 : g.p.room === 'living' && g.house.tv ? 0.3 : 0.96;   // outside the circle: the candle or the TV, else black
       css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.09) 0, rgba(255,255,255,.04) 150px, rgba(0,0,0,0) 165px, rgba(0,0,0,' + (oA * 0.8).toFixed(2) + ') 215px, rgba(0,0,0,' + oA + ') 250px)');
     } else if (lit && isC1()) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,255,255,.17) 0, rgba(255,255,255,.09) 160px, rgba(255,255,255,0) 245px)');   // candle on: the white circle over the candlelit room

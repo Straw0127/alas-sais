@@ -70,7 +70,7 @@ for src in sorted(glob.glob(R + '*.png')):
     target = 0.09 if k.startswith(('scare', 'hero', 'ext', 'js_')) else 0.15
     if lum < target and k not in KEEP_DARK:
         a = a ** max(np.log(target) / np.log(max(lum, 1e-3)), 0.5)
-    GAIN = {'hall2': 2.6, 'kitchen2_c0': 1.8, 'living_tvoff': 2.3, 'menu_living_tvoff': 2.0, 'living_tvoff_c': 1.3, 'sofa_tvoff': 2.0, 'sofa_tvoff_c': 1.3}   # the dark sala must still be readable
+    GAIN = {'c2cur_closed': 1.6, 'c2cur_shadow': 1.6, 'hall2': 2.6, 'kitchen2_c0': 1.8, 'living_tvoff': 2.3, 'menu_living_tvoff': 2.0, 'living_tvoff_c': 1.3, 'sofa_tvoff': 2.0, 'sofa_tvoff_c': 1.3}   # the dark sala must still be readable
     if k in GAIN: a = np.clip(a * GAIN[k], 0, 1)
     tmp = '/tmp/lift_' + k + '.png'
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(tmp)
