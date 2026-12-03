@@ -1074,6 +1074,7 @@
       var c1b = isC1(); $('litWrap').classList.toggle('c1beam', c1b);
       // Chapter 1: the fixed mask on the frame shapes the beam; from the middle of the room the torch skips only the doorway
       // itself (a band of the panorama that slides with it), so the walls beside the door still light up
+      if (g.chapter === 2) m = 'radial-gradient(ellipse 600px 470px at ' + bxo + 'px ' + beam[1] + 'px, #000 0, #000 42%, rgba(0,0,0,.6) 70%, transparent 100%)';
       if (c1b) m = game.p.pos === 'center' ? 'linear-gradient(90deg,#000 0,#000 34.5%,transparent 36%,transparent 45.5%,#000 47%,#000 100%)' : 'none';
       if (li._m !== m) { li._m = m; li.style.webkitMaskImage = li.style.maskImage = m; }
       // Chapter 1: from the middle of the room the torch does not reach through the doorway; the door stays dark
@@ -1095,8 +1096,22 @@
     } else if (needDark) {
       css(dk, 'opacity', '1');
       css(dk, 'background', lit ? 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,244,220,.06) 0, rgba(0,0,0,0) 170px, rgba(0,0,0,.45) 280px, rgba(0,0,0,.9) 470px)' : (dark ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.35)'));
+    } else if (lit && g.chapter === 2) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(ellipse 640px 500px at ' + bx + 'px ' + by + 'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) 40%, rgba(0,0,0,.5) 72%, rgba(0,0,0,.82) 100%)');
     } else if (lit) { css(dk, 'opacity', '1'); css(dk, 'background', 'radial-gradient(circle at ' + bx + 'px ' + by + 'px, rgba(255,240,210,.16) 0, rgba(255,240,210,.06) 170px, rgba(0,0,0,.25) 420px)'); }
     else css(dk, 'opacity', '0');
+    // the flashlight's look (FNAF 4): where is it shining, and how wide
+    var tf = $('torchfx'), tOn = false, tw = 46, th = 64, tx = bx, ty = by;
+    if (!g.p.travel && !g.over) {
+      if (isC1()) {
+        if (g.p.pos === 'door' && g.p.peek > 0) { tOn = true; tx = 640; ty = 340; tw = 58; th = 80; }
+        else if (g.p.pos === 'cabinet' && g.p.flashT > 0) { tOn = true; tx = 640; ty = 330; tw = 54; th = 78; }
+        else if (g.p.light) tOn = true;
+      } else if (g.chapter === 2 && g.p.light) { tOn = true; tw = 52; th = 72; }
+    }
+    if (tf) {
+      tf.classList.toggle('on', tOn);
+      if (tOn) { var tv_ = (tx / 12.8).toFixed(1) + '%|' + (ty / 7.2).toFixed(1) + '%|' + tw + '%|' + th + '%'; if (tf._v !== tv_) { tf._v = tv_; var a_ = tv_.split('|'); tf.style.setProperty('--bx', a_[0]); tf.style.setProperty('--by', a_[1]); tf.style.setProperty('--tw', a_[2]); tf.style.setProperty('--th', a_[3]); } }
+    }
     css($('fog'), 'opacity', (!isC1() && g.p.room === 'curtain' && !g.house.curtain && g.s.st === 4 && !g.p.travel) ? '1' : '0');
     var nowG = performance.now(); if (!(nowG < setView._g)) { setView._g = nowG + 140; $('grain').style.backgroundPosition = (Math.random() * 160 | 0) + 'px ' + (Math.random() * 160 | 0) + 'px'; }
     flkPlace = flkWhere();
@@ -1480,7 +1495,8 @@
         setView(true, !d.moved);
         if (d.st === 3) { play('wheeze', { vol: 1 }); jolt(); flashRed(); }
         break;
-      case 'peek_off': setView(true, true); break;
+      case 'peek_off': if (!d || !d.auto) play('flashlight_click', { vol: 0.35 }); setView(true, true); break;
+      case 'flash_off': play('flashlight_click', { vol: 0.35 }); setView(true, true); break;
       case 'flash': flashUntil = performance.now() + 450; play('flashlight_click', { vol: 0.5 }); break;
       case 'kumot_startled': break;   // you saw her: nothing more to hear, she is about to come
       case 'silip_tear': play('curtain_open_pull', { vol: 1 }); break;

@@ -107,26 +107,28 @@ var C1 = (function () {
           if (g.house.curtain) { g.house.curtain = false; emit('curtain_close'); if (g.s.phase === 'seen') { g.s.phase = ''; emit('silip_grip'); } }
           else { g.house.curtain = true; emit('curtain_open'); if (g.s.st === 3) seen(); }
           return true;
-        case 'flash':   // the aparador: one bright flash (double-tap); twice and Barang shrinks back a step
-          if (p.pos !== 'cabinet' || p.flashT > 0) return false;
-          p.flashT = 0.45; emit('flash'); return true;
+        case 'flash':   // the aparador: double-tap switches the flashlight on / off. Each time it comes on counts; kept on, it pushes her back too
+          if (p.pos !== 'cabinet') return false;
+          if (p.flashT > 0) { p.flashT = 0; emit('flash_off'); return true; }
+          p.flashT = 1e6; emit('flash'); return true;
         case 'peek':   // the door: one flash down the dark hall (double-tap); it shows her for a moment, then black again
-          if (p.pos !== 'door' || p.peek > 0 || p.holdDoor) return false;
+          if (p.pos !== 'door' || p.holdDoor) return false;
+          if (p.peek > 0) { p.peek = 0; emit('peek_off'); return true; }   // double-tap again: the flashlight off
           if (g.k.on && g.k.st === 3 && g.k.provoked) { die('kumot'); return true; }   // you lit her up at the door, then again: she takes you
-          p.peek = 0.9; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; emit('peek', { st: p.peekSt });
+          p.peek = 1e6; p.peekSt = g.k.on ? Math.min(3, g.k.st) : 0; emit('peek', { st: p.peekSt });   // on until you double-tap again
           if (g.k.on && g.k.st >= 1 && g.k.st <= 2) { g.k.flashN = (g.k.flashN || 0) + 1; if (g.k.flashN >= 2) { g.k.flashN = 0; g.k.st = 0; g.k.t = 9; g.k.provoked = false; emit('kumot_back'); } }   // light her up twice in the hall: she goes back
           if (g.k.st === 3) { g.k.provoked = true; g.k.win = Math.min(g.k.win, 1.6); emit('kumot_startled'); }   // FNAF4: never light her at the door. Now flashing again or shutting the door ends you, and she comes in anyway
           return true;
       }
       return false;
     };
-    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; p.autoLight = false; emit('light', { on: false, silent: true }); } }
+    function releaseAll() { var p = g.p; if (p.peek > 0) { p.peek = 0; emit('peek_off'); } if (p.flashT > 0) { p.flashT = 0; emit('flash_off'); } if (p.holdDoor) { p.holdDoor = false; emit('door_release'); } p.holdCurtain = false; p.holdBreath = false; if (p.light) { p.light = false; p.autoLight = false; emit('light', { on: false, silent: true }); } }
     g.hold = function (what, on) {
       var p = g.p; if (g.over || p.travel) { if (!on) { p.holdDoor = p.holdCurtain = p.holdBreath = false; p.light = false; } return; }
       if (what === 'door') {
         var v = !!on && p.pos === 'door';
         if (v && !p.holdDoor && g.k.on && g.k.st === 3 && g.k.provoked) { die('kumot'); return; }
-        if (v && !p.holdDoor) { emit('door_shut'); p.peek = 0; }
+        if (v && !p.holdDoor) { emit('door_shut'); if (p.peek > 0) { p.peek = 0; emit('peek_off'); } }
         if (!v && p.holdDoor) emit('door_release');
         p.holdDoor = v;
       } else if (what === 'wind') { var w_ = !!on && g.musicbox && p.pos === 'center'; if (w_ !== !!p.winding) emit('winding', { on: w_ }); p.winding = w_; }
@@ -209,7 +211,7 @@ var C1 = (function () {
       b.wasLit = lit;
       if (lit && b.st > 0) {
         b.flash += dt;
-        if (b.flash >= 1.4) { b.st--; b.flash = 0; b.t = 8; b.atk = 0; emit('barang_back', { st: b.st }); }
+        if (b.flash >= 2.4) { b.st--; b.flash = 0; b.t = 8; b.atk = 0; emit('barang_back', { st: b.st }); }   // kept lit, it backs off slowly
       } else b.flash = Math.max(0, b.flash - dt * 0.5);
       if (b.st < 4) {
         b.t -= dt;
@@ -235,7 +237,12 @@ var C1 = (function () {
       if (p.peek > 0) {   // the flash down the hall: a moment, then black
         p.peek -= dt;
         if (p.peek <= 0) { p.peek = 0; emit('peek_off', { auto: true }); }
-        else { var ps = g.k.on ? Math.min(3, g.k.st) : 0; if (ps !== p.peekSt) { p.peekSt = ps; emit('peek', { st: ps, moved: true }); } }
+        else {
+          var ps = g.k.on ? Math.min(3, g.k.st) : 0; if (ps !== p.peekSt) { p.peekSt = ps; emit('peek', { st: ps, moved: true }); }
+          var k_ = g.k;   // the light left on down the hall: her shadow backs off after a while; and if she reaches the door while it is on, she is provoked
+          if (k_.on && k_.st >= 1 && k_.st <= 2) { k_.litT = (k_.litT || 0) + dt; if (k_.litT >= 1.6) { k_.litT = 0; k_.flashN = 0; k_.st = 0; k_.t = 9; k_.provoked = false; emit('kumot_back'); } } else k_.litT = 0;
+          if (k_.on && k_.st === 3 && !k_.provoked) { k_.provoked = true; k_.win = Math.min(k_.win, 1.6); emit('kumot_startled'); }
+        }
       }
       if (p.holdBreath) { p.breath -= dt; if (p.breath <= 0) { p.breath = 0; p.holdBreath = false; emit('gasp'); } }
       else p.breath = Math.min(p.breathMax, p.breath + dt * 2.2);
