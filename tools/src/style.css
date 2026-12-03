@@ -590,3 +590,4 @@ h1.logo,#intro-n,.over h1,.cred-title,.chnum{background-image:url(assets/ui/tex_
 @keyframes tflick{0%,100%{opacity:1}37%{opacity:.96}38%{opacity:.78}39%{opacity:.97}71%{opacity:.9}72%{opacity:1}88%{opacity:.86}89%{opacity:.98}}
 html.reduce #torchfx.on,body.reduce #torchfx.on{animation:none}
 #hud{visibility:hidden}body.ingame #hud{visibility:visible}
+#phone{left:34px !important;bottom:36px !important}   /* fully on screen, also when the stage is rotated or cropped on phones */

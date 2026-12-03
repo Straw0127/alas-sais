@@ -1665,6 +1665,7 @@
     document.querySelectorAll('.spot.focus').forEach(function (s) { s.classList.remove('focus'); });
   }
   function callTick(dt) {
+    if (call && call.state === 'ring') { call.rt = (call.rt || 0) + dt; if (call.rt > 9) answerCall(); return; }   // never stuck ringing: it picks up by itself
     if (!call || call.state !== 'talk') return;
     call.t += dt; var s = Math.floor(call.t); clockImg($('ph-time'), '0' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60));
     if (call.speaking) return;
